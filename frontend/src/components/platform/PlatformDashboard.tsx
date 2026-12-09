@@ -58,7 +58,7 @@ export default function PlatformDashboard() {
         <div className="platform-hero mb-6 flex flex-wrap items-center justify-between gap-5">
           <div>
             <p className="mb-2 text-sm font-bold uppercase tracking-[.15em] text-emerald-100">
-              Smart CanteenAI Control Plane
+              Smart MosqueAI Control Plane
             </p>
             <h1 className="m-0 text-3xl font-extrabold">Platform Overview</h1>
             <p className="mb-0 mt-2 max-w-2xl text-sm text-emerald-50/85">

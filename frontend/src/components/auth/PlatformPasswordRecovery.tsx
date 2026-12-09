@@ -161,7 +161,7 @@ export default function PlatformPasswordRecovery() {
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="platform-recovery-title">
         <div className="auth-brand" aria-hidden="true">C</div>
-        <p className="auth-eyebrow">Smart CanteenAI Platform</p>
+        <p className="auth-eyebrow">Smart MosqueAI Platform</p>
         <h1 id="platform-recovery-title">{titles[step]}</h1>
         <p className="auth-description">{descriptions[step]}</p>
         {error && <p className="auth-error" role="alert">{error}</p>}

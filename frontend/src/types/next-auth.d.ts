@@ -6,6 +6,8 @@ declare module 'next-auth' {
       id: string;
       role: 'user' | 'admin' | 'platform_admin';
       tenantSlug?: string;
+      membershipRole?: string;
+      permissions: string[];
       phone?: string;
       token_no?: string;
       photo?: string;
@@ -16,6 +18,8 @@ declare module 'next-auth' {
   interface User {
     role: 'user' | 'admin' | 'platform_admin';
     tenantSlug?: string;
+    membershipRole?: string;
+    permissions?: string[];
     apiToken: string;
     phone?: string;
     token_no?: string;
@@ -28,6 +32,8 @@ declare module 'next-auth/jwt' {
   interface JWT {
     role?: 'user' | 'admin' | 'platform_admin';
     tenantSlug?: string;
+    membershipRole?: string;
+    permissions?: string[];
     apiToken?: string;
     phone?: string;
     token_no?: string;

@@ -6,6 +6,8 @@ type LoginRole = 'user' | 'admin' | 'platform_admin';
 type LoginUser = User & {
   role: LoginRole;
   tenantSlug?: string;
+  membershipRole?: string;
+  permissions?: string[];
   email?: string | null;
   phone?: string;
   token_no?: string;
@@ -15,94 +17,71 @@ type LoginUser = User & {
 };
 
 async function authorizeLogin(credentials: Record<string, string>): Promise<LoginUser | null> {
-  const role: LoginRole = credentials.role === 'platform_admin'
-    ? 'platform_admin'
-    : credentials.role === 'admin'
-      ? 'admin'
-      : 'user';
+  const requestedPlatformRole = credentials.role === 'platform_admin';
   const username = credentials.username?.trim();
   const password = credentials.password;
   const tenantSlug = credentials.tenantSlug?.trim().toLowerCase();
 
   if (!username || !password) return null;
-  if (role !== 'platform_admin' && !tenantSlug) return null;
+  if (!requestedPlatformRole && !tenantSlug) return null;
 
   try {
-    let response: Response;
-    if (role === 'platform_admin') {
-      response = await fetch(`${API_BACKEND_URL}platform/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-        cache: 'no-store',
-      });
-    } else if (role === 'admin') {
-      const body = new FormData();
-      body.append('username', username);
-      body.append('password', password);
-      response = await fetch(`${API_BACKEND_URL}admin_login`, {
-        method: 'POST',
-        headers: { 'X-Tenant-Slug': tenantSlug! },
-        body,
-        cache: 'no-store',
-      });
-    } else {
-      response = await fetch(`${API_BACKEND_URL}login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Tenant-Slug': tenantSlug! },
-        body: JSON.stringify({ username, password, ...(credentials.otp ? { otp: credentials.otp } : {}) }),
-        cache: 'no-store',
-      });
-    }
+    const response = await fetch(`${API_BACKEND_URL}auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: username,
+        password,
+        ...(tenantSlug ? { mosqueSlug: tenantSlug } : {}),
+      }),
+      cache: 'no-store',
+    });
 
     if (!response.ok) {
       return null;
     }
 
     const data: unknown = await response.json();
-    let user: LoginUser | null = null;
+    if (!data || typeof data !== 'object') return null;
+    const result = data as Record<string, unknown>;
+    const account = result.user;
     if (
-      role === 'user' &&
-      Array.isArray(data) &&
-      data[0] === 'user' &&
-      data[1] &&
-      typeof data[1] === 'object'
-    ) {
-      const record = data[1] as Record<string, unknown>;
-      if (typeof record.api_token !== 'string' || record.role !== 'user') return null;
-      user = {
-        id: String(record.id),
-        name: String(record.name || username),
+      typeof result.accessToken !== 'string'
+      || !account
+      || typeof account !== 'object'
+    ) return null;
+    const record = account as Record<string, unknown>;
+    if (typeof record.id !== 'string' || typeof record.name !== 'string') return null;
+
+    if (requestedPlatformRole) {
+      if (record.isPlatformAdmin !== true) return null;
+      return {
+        id: record.id,
+        name: record.name,
         email: typeof record.email === 'string' ? record.email : null,
-        role,
-        tenantSlug,
-        token_no: typeof record.token_no === 'number' || typeof record.token_no === 'string'
-          ? String(record.token_no)
-          : undefined,
-        photo: typeof record.photo === 'string' ? record.photo : undefined,
-        address: typeof record.address === 'string' ? record.address : undefined,
-        apiToken: record.api_token,
+        role: 'platform_admin',
+        permissions: [],
+        apiToken: result.accessToken,
       };
-    } else if (role !== 'user' && data && typeof data === 'object') {
-      const record = data as Record<string, unknown>;
-      if (record.id !== undefined && record.role === role && typeof record.api_token === 'string') {
-        user = {
-          id: String(record.id),
-          name: username,
-          email: typeof record.email === 'string' ? record.email : null,
-          phone: typeof record.phone === 'string' ? record.phone : undefined,
-          role,
-          tenantSlug,
-          apiToken: record.api_token,
-        };
-      }
     }
 
-    if (!user) {
-      return null;
-    }
-
-    return user;
+    const membership = record.membership;
+    if (!membership || typeof membership !== 'object') return null;
+    const member = membership as Record<string, unknown>;
+    if (typeof member.mosqueSlug !== 'string' || typeof member.role !== 'string') return null;
+    const role: LoginRole = member.role === 'MOSQUE_ADMIN' ? 'admin' : 'user';
+    return {
+      id: record.id,
+      name: record.name,
+      email: typeof record.email === 'string' ? record.email : null,
+      role,
+      tenantSlug: member.mosqueSlug,
+      membershipRole: member.role,
+      permissions: Array.isArray(member.permissions)
+        ? member.permissions.filter((permission): permission is string => typeof permission === 'string')
+        : [],
+      apiToken: result.accessToken,
+    };
   } catch (error) {
     console.error('Authentication service request failed:', error);
     throw new Error('Authentication service is unavailable.');
@@ -115,7 +94,7 @@ export const authOptions: NextAuthOptions = {
   pages: { signIn: '/login' },
   providers: [
     CredentialsProvider({
-      name: 'Canteen account',
+      name: 'Mosque account',
       credentials: {
         role: { label: 'Account type', type: 'text' },
         username: { label: 'Username', type: 'text' },
@@ -139,6 +118,8 @@ export const authOptions: NextAuthOptions = {
         token.address = account.address;
         token.apiToken = account.apiToken;
         token.tenantSlug = account.tenantSlug;
+        token.membershipRole = account.membershipRole;
+        token.permissions = account.permissions;
       }
       return token;
     },
@@ -157,6 +138,8 @@ export const authOptions: NextAuthOptions = {
         session.user.token_no = token.token_no;
         session.user.photo = token.photo;
         session.user.address = token.address;
+        session.user.membershipRole = token.membershipRole;
+        session.user.permissions = token.permissions ?? [];
       }
       return session;
     },

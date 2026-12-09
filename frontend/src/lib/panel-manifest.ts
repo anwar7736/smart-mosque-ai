@@ -32,12 +32,9 @@ export function createPanelManifest({
     related_applications: [{ platform: 'webapp', url: manifestUrl, id }],
     background_color: '#f4f7fb',
     theme_color: themeColor,
-    categories: ['business', 'productivity'],
+    categories: ['community', 'productivity'],
     icons: [
-      { src: '/canteen-icon.svg', sizes: 'any', type: 'image/svg+xml' },
-      { src: '/logo192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/logo512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+      { src: '/mosque-icon.svg', sizes: 'any', type: 'image/svg+xml' },
     ],
   };
 }

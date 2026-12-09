@@ -1,38 +1,28 @@
 {
-  "short_name": "Member",
-  "name": "Smart CanteenAI",
-  "id": "/canteen-member-app",
+  "short_name": "Mosque",
+  "name": "Smart MosqueAI",
+  "id": "/mosque-member-app",
   "related_applications": [
     {
       "platform": "webapp",
       "url": "/manifest.json",
-      "id": "/canteen-member-app"
+      "id": "/mosque-member-app"
     }
   ],
   "icons": [
     {
-      "src": "canteen-icon.svg",
+      "src": "mosque-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
-    },
-    {
-      "src": "logo192.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "logo512.png",
-      "type": "image/png",
-      "sizes": "512x512"
     }
   ],
-  "start_url": "/?pwa_app=canteen-member",
+  "start_url": "/?pwa_app=mosque-member",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#101827",
   "background_color": "#f4f7fb",
-  "description": "Smart CanteenAI brings canteen services together",
+  "description": "Mosque services, prayer schedules, and community giving.",
   "display_override": ["standalone", "minimal-ui"],
-  "categories": ["food", "business", "productivity"]
+  "categories": ["community", "lifestyle", "productivity"]
 }

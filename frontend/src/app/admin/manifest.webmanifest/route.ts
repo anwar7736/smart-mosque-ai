@@ -4,12 +4,12 @@ import type { MetadataRoute } from 'next';
 export async function GET() {
   const manifest: MetadataRoute.Manifest = createPanelManifest({
     id: '/admin/admin-app',
-    name: 'Smart CanteenAI Admin',
-    shortName: 'Canteen Admin',
-    startUrl: '/admin/?pwa_app=canteen-admin',
+    name: 'Smart MosqueAI Admin',
+    shortName: 'Mosque Admin',
+    startUrl: '/admin/?pwa_app=mosque-admin',
     scope: '/admin/',
     manifestUrl: '/admin/manifest.webmanifest',
-    description: 'Smart CanteenAI administration panel.',
+    description: 'Smart MosqueAI administration panel.',
     themeColor: '#1e293b',
   });
 

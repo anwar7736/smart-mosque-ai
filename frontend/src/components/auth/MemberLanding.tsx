@@ -25,7 +25,7 @@ export default function MemberLanding() {
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="landing-title">
         <div className="auth-brand" aria-hidden="true">C</div>
-        <p className="auth-eyebrow">Smart CanteenAI</p>
+        <p className="auth-eyebrow">Smart MosqueAI</p>
         <h1 id="landing-title">Run your canteen in one place</h1>
         <p className="auth-description">
           Manage meals, members, orders and statements with a workspace built for your canteen.

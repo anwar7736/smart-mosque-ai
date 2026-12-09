@@ -6,20 +6,20 @@ import '../assets/css/fontawesome.css';
 import 'react-quill-new/dist/quill.snow.css';
 import 'select2/dist/css/select2.min.css';
 import './globals.css';
+import './mosque.css';
 import Providers from './providers';
 
 export const metadata: Metadata = {
-  title: 'Smart CanteenAI',
-  description: 'Smart CanteenAI brings canteen services together.',
+  title: 'Smart MosqueAI',
+  description: 'Mosque services, prayer schedules, and community giving.',
   manifest: '/manifest.json',
   icons: {
-    icon: '/canteen-icon.svg',
-    apple: '/apple-touch-icon.png',
+    icon: '/mosque-icon.svg',
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Smart CanteenAI',
+    title: 'Smart MosqueAI',
   },
 };
 

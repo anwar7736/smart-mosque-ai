@@ -1,0 +1,348 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+}
+
+enum DonationType {
+  DAILY
+  WEEKLY
+  INDIVIDUAL
+}
+
+enum DonationStatus {
+  PENDING
+  PAID
+  MANUAL
+  FAILED
+  REFUNDED
+}
+
+enum DonationChannel {
+  PUBLIC_ONLINE
+  ADMIN_ENTRY
+}
+
+enum PaymentMethod {
+  SSLCOMMERZ
+  CASH
+  BANK_TRANSFER
+  OTHER
+}
+
+enum AssistantDraftStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum VolunteerAssignmentStatus {
+  PLANNED
+  ACCEPTED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id              String       @id @default(cuid())
+  email           String       @unique
+  name            String
+  passwordHash    String
+  phone           String?
+  isPlatformAdmin Boolean      @default(false)
+  disabledAt      DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  memberships     Membership[]
+  auditLogs       AuditLog[]
+  assistantDrafts AssistantDraft[]
+
+  @@index([isPlatformAdmin, disabledAt])
+}
+
+model Mosque {
+  id                        String       @id @default(cuid())
+  slug                      String       @unique
+  name                      String
+  description               String?
+  address                   String
+  city                      String
+  country                   String       @default("Bangladesh")
+  latitude                  Float?
+  longitude                 Float?
+  phone                     String?
+  email                     String?
+  website                   String?
+  timeZone                  String       @default("Asia/Dhaka")
+  isPublished               Boolean      @default(false)
+  isSuspended               Boolean      @default(false)
+  sslCommerzEnabled         Boolean      @default(false)
+  sslCommerzSandbox         Boolean      @default(true)
+  sslCommerzStoreId         String?
+  sslCommerzPasswordCipher  String?
+  createdAt                 DateTime     @default(now())
+  updatedAt                 DateTime     @updatedAt
+  memberships               Membership[]
+  roles                     Role[]
+  donationFunds             DonationFund[]
+  donations                 Donation[]
+  expenses                  Expense[]
+  assets                    Asset[]
+  events                    Event[]
+  volunteers                VolunteerProfile[]
+  prayerSchedules           PrayerSchedule[]
+  assistantDrafts           AssistantDraft[]
+  auditLogs                 AuditLog[]
+
+  @@index([isPublished, isSuspended, city])
+  @@index([latitude, longitude])
+}
+
+model Role {
+  id          String       @id @default(cuid())
+  mosqueId    String
+  key         String
+  name        String
+  permissions String[]
+  isSystem    Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  mosque      Mosque       @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  memberships Membership[]
+
+  @@unique([mosqueId, key])
+  @@index([mosqueId])
+}
+
+model Membership {
+  id           String           @id @default(cuid())
+  userId       String
+  mosqueId     String
+  roleId       String
+  status       MembershipStatus @default(ACTIVE)
+  joinedAt     DateTime         @default(now())
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mosque       Mosque           @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  role         Role             @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  donations    Donation[]       @relation("DonationDonor")
+  createdDonations Donation[]   @relation("DonationCreator")
+  expenses     Expense[]
+  assets       Asset[]
+  events       Event[]
+  volunteer    VolunteerProfile?
+  prayerSchedules PrayerSchedule[]
+  auditLogs    AuditLog[]
+  assistantDrafts AssistantDraft[]
+
+  @@unique([userId, mosqueId])
+  @@index([mosqueId, status])
+  @@index([roleId])
+}
+
+model DonationFund {
+  id        String     @id @default(cuid())
+  mosqueId  String
+  name      String
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  mosque    Mosque     @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  donations Donation[]
+
+  @@unique([mosqueId, name])
+  @@index([mosqueId, isActive])
+}
+
+model Donation {
+  id                    String          @id @default(cuid())
+  mosqueId              String
+  fundId                String?
+  donorMembershipId     String?
+  createdByMembershipId String?
+  amount                Decimal         @db.Decimal(12, 2)
+  currency              String          @default("BDT")
+  type                  DonationType
+  channel               DonationChannel
+  paymentMethod         PaymentMethod
+  status                DonationStatus  @default(PENDING)
+  donorName             String?
+  donorEmail            String?
+  donorPhone            String?
+  isAnonymous           Boolean         @default(false)
+  note                  String?
+  transactionId         String?         @unique
+  gatewayValidationId   String?
+  donatedAt             DateTime        @default(now())
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  mosque                Mosque          @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  fund                  DonationFund?   @relation(fields: [fundId], references: [id], onDelete: SetNull)
+  donorMembership       Membership?     @relation("DonationDonor", fields: [donorMembershipId], references: [id], onDelete: SetNull)
+  createdByMembership   Membership?     @relation("DonationCreator", fields: [createdByMembershipId], references: [id], onDelete: SetNull)
+
+  @@index([mosqueId, donatedAt])
+  @@index([mosqueId, status, donatedAt])
+  @@index([mosqueId, type, donatedAt])
+  @@index([fundId, donatedAt])
+}
+
+model Expense {
+  id                    String      @id @default(cuid())
+  mosqueId              String
+  createdByMembershipId String?
+  category              String
+  description           String
+  amount                Decimal     @db.Decimal(12, 2)
+  receiptUrl            String?
+  incurredAt            DateTime
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+  mosque                Mosque      @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  createdByMembership   Membership? @relation(fields: [createdByMembershipId], references: [id], onDelete: SetNull)
+
+  @@index([mosqueId, incurredAt])
+  @@index([mosqueId, category, incurredAt])
+}
+
+model Asset {
+  id                    String      @id @default(cuid())
+  mosqueId              String
+  createdByMembershipId String?
+  name                  String
+  category              String
+  description           String?
+  location              String?
+  purchaseDate          DateTime?
+  purchaseValue         Decimal?    @db.Decimal(12, 2)
+  condition             String?
+  maintenanceNotes      String?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+  mosque                Mosque      @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  createdByMembership   Membership? @relation(fields: [createdByMembershipId], references: [id], onDelete: SetNull)
+
+  @@index([mosqueId, category])
+}
+
+model Event {
+  id                    String      @id @default(cuid())
+  mosqueId              String
+  createdByMembershipId String?
+  title                 String
+  description           String?
+  location              String?
+  startsAt              DateTime
+  endsAt                DateTime?
+  isPublished           Boolean     @default(false)
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+  mosque                Mosque      @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  createdByMembership   Membership? @relation(fields: [createdByMembershipId], references: [id], onDelete: SetNull)
+  assignments           VolunteerAssignment[]
+
+  @@index([mosqueId, startsAt, isPublished])
+}
+
+model VolunteerProfile {
+  id           String      @id @default(cuid())
+  mosqueId     String
+  membershipId String?     @unique
+  name         String
+  phone        String?
+  email        String?
+  skills       String[]
+  availability String?
+  notes        String?
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  mosque       Mosque      @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  membership   Membership? @relation(fields: [membershipId], references: [id], onDelete: SetNull)
+  assignments  VolunteerAssignment[]
+
+  @@index([mosqueId, isActive])
+}
+
+model VolunteerAssignment {
+  id          String           @id @default(cuid())
+  volunteerId String
+  eventId     String?
+  duty        String
+  startsAt    DateTime?
+  status      VolunteerAssignmentStatus @default(PLANNED)
+  createdAt   DateTime         @default(now())
+  volunteer   VolunteerProfile @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  event       Event?           @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([volunteerId, startsAt])
+  @@index([eventId])
+}
+
+model PrayerSchedule {
+  id                    String      @id @default(cuid())
+  mosqueId              String
+  updatedByMembershipId String?
+  date                  DateTime    @db.Date
+  fajrJamaat             String?
+  dhuhrJamaat            String?
+  asrJamaat              String?
+  maghribJamaat           String?
+  ishaJamaat              String?
+  jummahJamaat            String?
+  notes                  String?
+  updatedAt              DateTime    @updatedAt
+  mosque                 Mosque      @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  updatedByMembership    Membership? @relation(fields: [updatedByMembershipId], references: [id], onDelete: SetNull)
+
+  @@unique([mosqueId, date])
+  @@index([mosqueId, date])
+}
+
+model AssistantDraft {
+  id           String               @id @default(cuid())
+  mosqueId     String?
+  userId       String
+  membershipId String?
+  action       String
+  summary      String
+  payload      Json
+  status       AssistantDraftStatus @default(PENDING)
+  expiresAt    DateTime
+  createdAt    DateTime             @default(now())
+  confirmedAt  DateTime?
+  mosque       Mosque?              @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  membership   Membership?          @relation(fields: [membershipId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status, expiresAt])
+  @@index([mosqueId, createdAt])
+}
+
+model AuditLog {
+  id           String      @id @default(cuid())
+  mosqueId     String?
+  userId       String?
+  membershipId String?
+  action       String
+  entity       String
+  entityId     String?
+  details      Json?
+  ipAddress    String?
+  createdAt    DateTime    @default(now())
+  mosque       Mosque?     @relation(fields: [mosqueId], references: [id], onDelete: Cascade)
+  user         User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  membership   Membership? @relation(fields: [membershipId], references: [id], onDelete: SetNull)
+
+  @@index([mosqueId, createdAt])
+  @@index([userId, createdAt])
+  @@index([entity, entityId])
+}

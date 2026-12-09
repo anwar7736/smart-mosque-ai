@@ -9,11 +9,11 @@ export async function generateMetadata({
 
   return {
     manifest: '/manifest.json',
-    applicationName: 'Smart CanteenAI',
+    applicationName: 'Smart MosqueAI',
     appleWebApp: {
       capable: true,
       statusBarStyle: 'default',
-      title: 'Smart CanteenAI',
+      title: 'Smart MosqueAI',
     },
   };
 }

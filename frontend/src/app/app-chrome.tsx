@@ -25,7 +25,7 @@ type NavigatorWithInstalledRelatedApps = Navigator & {
   getInstalledRelatedApps?: () => Promise<InstalledRelatedApp[]>;
 };
 
-const PWA_LAUNCH_PANEL_KEY = 'canteen-pwa-launch-panel';
+const PWA_LAUNCH_PANEL_KEY = 'mosque-pwa-launch-panel';
 
 function isInstalledDisplayMode(displayMode: MediaQueryList) {
   const navigatorWithStandalone = navigator as Navigator & { standalone?: boolean };
@@ -34,7 +34,7 @@ function isInstalledDisplayMode(displayMode: MediaQueryList) {
 
 function getPwaLaunchPanelId() {
   const launchPanelId = new URLSearchParams(window.location.search).get('pwa_app');
-  if (launchPanelId && ['canteen-member', 'canteen-admin', 'platform-admin'].includes(launchPanelId)) {
+  if (launchPanelId && ['mosque-member', 'platform-admin'].includes(launchPanelId)) {
     window.sessionStorage.setItem(PWA_LAUNCH_PANEL_KEY, launchPanelId);
   }
   return window.sessionStorage.getItem(PWA_LAUNCH_PANEL_KEY);
@@ -48,7 +48,7 @@ async function hasInstalledRelatedApp(manifestId: string) {
     const installedApps = await navigatorWithInstalledApps.getInstalledRelatedApps();
     return installedApps.some((app) => app.platform === 'webapp' && app.id === manifestId);
   } catch (error) {
-    console.error('Unable to detect installed canteen app:', error);
+    console.error('Unable to detect installed mosque app:', error);
     return false;
   }
 }
@@ -63,21 +63,12 @@ function getPanelApp(pathname: string): PanelApp | null {
     };
   }
 
-  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-    return {
-      id: 'canteen-admin',
-      manifestId: '/admin/admin-app',
-      installLabel: 'Install App',
-      installedLabel: 'Smart CanteenAI admin app is installed.',
-    };
-  }
-
   const tenantMatch = pathname.match(/^\/t\/([^/]+)(\/.*)?$/);
   if (!tenantMatch) {
     return pathname === '/' || pathname === '/login'
       ? {
-          id: 'canteen-member',
-          manifestId: '/canteen-member-app',
+          id: 'mosque-member',
+          manifestId: '/mosque-member-app',
           installLabel: 'Install App',
           installedLabel: 'Member app is installed.',
         }
@@ -90,8 +81,8 @@ function getPanelApp(pathname: string): PanelApp | null {
   }
 
   return {
-    id: 'canteen-member',
-    manifestId: '/canteen-member-app',
+    id: 'mosque-member',
+    manifestId: '/mosque-member-app',
     installLabel: 'Install App',
     installedLabel: 'Member app is installed.',
   };
@@ -115,7 +106,7 @@ export default function AppChrome() {
     updateScrollTopVisibility();
     window.addEventListener('scroll', updateScrollTopVisibility, { passive: true });
 
-    const savedTheme = window.localStorage.getItem('canteen-theme');
+    const savedTheme = window.localStorage.getItem('mosque-theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const enabled = savedTheme ? savedTheme === 'dark' : prefersDark;
     setDark(enabled);
@@ -140,7 +131,7 @@ export default function AppChrome() {
       return;
     }
 
-    const storageKey = `canteen-pwa-installed:v2:${panelId}`;
+    const storageKey = `mosque-pwa-installed:v2:${panelId}`;
     setInstalledPanelId(panelId);
     const displayMode = window.matchMedia('(display-mode: standalone)');
     const pwaLaunchPanelId = getPwaLaunchPanelId();
@@ -200,7 +191,7 @@ export default function AppChrome() {
     const enabled = !dark;
     setDark(enabled);
     document.documentElement.classList.toggle('dark', enabled);
-    window.localStorage.setItem('canteen-theme', enabled ? 'dark' : 'light');
+    window.localStorage.setItem('mosque-theme', enabled ? 'dark' : 'light');
   };
 
   const installApp = async () => {
@@ -212,7 +203,7 @@ export default function AppChrome() {
     await installPrompt.prompt();
     const choice = await installPrompt.userChoice;
     if (choice.outcome === 'accepted' && panelId) {
-      window.localStorage.setItem(`canteen-pwa-installed:v2:${panelId}`, 'true');
+      window.localStorage.setItem(`mosque-pwa-installed:v2:${panelId}`, 'true');
       setInstalled(true);
     }
     setInstallPrompt(null);

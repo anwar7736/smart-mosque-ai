@@ -3,43 +3,43 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { demoPreviewEnabled } from './lib/demo-preview';
 import { IMPERSONATION_COOKIE } from './lib/impersonation-cookie';
 
-const publicAdminPaths = [
-  '/admin/login',
-  '/admin/email_verification',
-  '/admin/otp_verification',
-  '/admin/forget_password',
-];
-
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const tenantMatch = pathname.match(/^\/t\/([^/]+)(\/.*)?$/);
   const isPlatformRoute = pathname === '/platform' || pathname.startsWith('/platform/');
   const isRootAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
 
-  if (!tenantMatch && !isPlatformRoute && !isRootAdminRoute) return NextResponse.next();
+  if (isRootAdminRoute) {
+    const target = pathname === '/admin/login' ? '/platform/login' : '/platform';
+    return NextResponse.redirect(new URL(target, request.url));
+  }
+  if (
+    isPlatformRoute
+    && !['/platform', '/platform/login', '/platform/manifest.webmanifest'].includes(pathname)
+  ) {
+    return NextResponse.redirect(new URL('/platform', request.url));
+  }
+  if (pathname === '/signup' || pathname === '/member-signup') {
+    return NextResponse.redirect(new URL('/', request.url));
+  }
+  if (!tenantMatch && !isPlatformRoute) return NextResponse.next();
 
   const tenantSlug = tenantMatch ? decodeURIComponent(tenantMatch[1]) : null;
   const tenantBasePath = tenantMatch ? `/t/${tenantMatch[1]}` : '';
   const tenantPath = tenantMatch ? tenantMatch[2] || '/' : pathname;
-  const isAdminRoute = isPlatformRoute || isRootAdminRoute || tenantPath === '/admin' || tenantPath.startsWith('/admin/');
-  const isPublicRootAdminPath = isRootAdminRoute && (
-    publicAdminPaths.includes(pathname) ||
-    pathname === '/admin/manifest.webmanifest'
-  );
+  const isAdminRoute = isPlatformRoute || tenantPath === '/admin' || tenantPath.startsWith('/admin/');
   const isPublicTenantPath = tenantMatch && (
     tenantPath === '/login' ||
     tenantPath === '/email_verification' ||
     tenantPath === '/otp_verification' ||
-    tenantPath === '/reset_password' ||
-    publicAdminPaths.some((path) => tenantPath === path)
+    tenantPath === '/reset_password'
   );
   const isPublicPlatformPath = isPlatformRoute && (
     pathname === '/platform/login' ||
-    pathname === '/platform/forgot-password' ||
     pathname === '/platform/manifest.webmanifest'
   );
 
-  if (isPublicRootAdminPath || isPublicTenantPath || isPublicPlatformPath) return NextResponse.next();
+  if (isPublicTenantPath || isPublicPlatformPath) return NextResponse.next();
   if (tenantMatch && !isAdminRoute && demoPreviewEnabled) return NextResponse.next();
 
   const token = await getToken({
@@ -71,16 +71,23 @@ export async function proxy(request: NextRequest) {
   ) {
     return NextResponse.next();
   }
+  if (
+    tenantMatch
+    && (token?.role === 'admin' || token?.role === 'user')
+    && token.tenantSlug === tenantSlug
+  ) {
+    return NextResponse.next();
+  }
 
   const signInPath = isPlatformRoute
     ? '/platform/login'
     : isRootAdminRoute
       ? '/admin/login'
-      : `${tenantBasePath}${isAdminRoute ? '/admin/login' : '/login'}`;
+      : '/login';
   const signInUrl = new URL(signInPath, request.url);
-  signInUrl.searchParams.set('callbackUrl', tenantMatch ? tenantPath : pathname);
+  signInUrl.searchParams.set('callbackUrl', tenantMatch ? `${tenantBasePath}${tenantPath}` : pathname);
   const pwaApp = request.nextUrl.searchParams.get('pwa_app');
-  if (pwaApp && ['canteen-member', 'canteen-admin', 'platform-admin'].includes(pwaApp)) {
+  if (pwaApp && ['mosque-member', 'mosque-admin', 'platform-admin'].includes(pwaApp)) {
     signInUrl.searchParams.set('pwa_app', pwaApp);
   }
   return NextResponse.redirect(signInUrl);
@@ -91,5 +98,8 @@ export const config = {
     '/admin/:path*',
     '/t/:path*',
     '/platform/:path*',
+    '/platform',
+    '/signup',
+    '/member-signup',
   ],
 };

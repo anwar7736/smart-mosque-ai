@@ -1,0 +1,43 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import { JwtStrategy } from './jwt.strategy';
+import { MosqueAccessGuard } from './mosque-access.guard';
+import { PermissionsGuard } from './permissions.guard';
+import { PlatformAdminGuard } from './platform-admin.guard';
+
+@Module({
+  imports: [
+    ConfigModule,
+    PassportModule,
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const secret = config.get<string>('JWT_SECRET');
+        if (!secret || secret.length < 32) {
+          throw new Error('JWT_SECRET must be configured with at least 32 characters.');
+        }
+        return { secret, signOptions: { expiresIn: '8h' } };
+      },
+    }),
+  ],
+  controllers: [AuthController],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    MosqueAccessGuard,
+    PermissionsGuard,
+    PlatformAdminGuard,
+  ],
+  exports: [
+    JwtModule,
+    MosqueAccessGuard,
+    PermissionsGuard,
+    PlatformAdminGuard,
+  ],
+})
+export class AuthModule {}

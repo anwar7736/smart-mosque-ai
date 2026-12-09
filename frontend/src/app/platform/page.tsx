@@ -1,10 +1,5 @@
-import PlatformDashboard from '../../components/platform/PlatformDashboard';
-import PlatformShell from '../../components/platform/PlatformShell';
+import MosquePlatformDashboard from '../../components/mosque/MosquePlatformDashboard';
 
 export default function PlatformPage() {
-  return (
-    <PlatformShell>
-      <PlatformDashboard />
-    </PlatformShell>
-  );
+  return <MosquePlatformDashboard />;
 }

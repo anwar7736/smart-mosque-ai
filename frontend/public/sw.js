@@ -1,13 +1,9 @@
-const CACHE_NAME = 'canteen-shell-v5';
+const CACHE_NAME = 'mosque-shell-v1';
 const APP_SHELL = [
   '/manifest.json',
-  '/admin/manifest.webmanifest',
   '/platform/manifest.webmanifest',
   '/offline.html',
-  '/canteen-icon.svg',
-  '/apple-touch-icon.png',
-  '/logo192.png',
-  '/logo512.png',
+  '/mosque-icon.svg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -22,7 +18,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('canteen-') && key !== CACHE_NAME)
+            .filter((key) => (key.startsWith('canteen-') || key.startsWith('mosque-')) && key !== CACHE_NAME)
             .map((key) => caches.delete(key))
         )
       )
@@ -38,7 +34,7 @@ self.addEventListener('push', (event) => {
     payload = { body: event.data ? event.data.text() : '' };
   }
 
-  const title = typeof payload.title === 'string' ? payload.title : 'Canteen update';
+  const title = typeof payload.title === 'string' ? payload.title : 'Mosque update';
   const body = typeof payload.body === 'string' ? payload.body : '';
   let url = '/';
   try {
@@ -53,8 +49,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: '/canteen-icon.svg',
-      badge: '/canteen-icon.svg',
+      icon: '/mosque-icon.svg',
+      badge: '/mosque-icon.svg',
       data: { url },
     })
   );

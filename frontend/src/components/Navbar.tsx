@@ -152,7 +152,7 @@ function NavigationBar() {
                             {shopLogo ? <img src={shopLogo} alt="" className="h-8 w-8 rounded-xl object-cover"/> : 'C'}
                         </div>
                         <div className="min-w-0">
-                            <div className="brand-title">{localStorage.getItem('shop_name') || 'Smart CanteenAI'}</div>
+                            <div className="brand-title">Smart MosqueAI</div>
                             <div className="brand-subtitle">Your canteen, in one place</div>
                         </div>
                     </div>

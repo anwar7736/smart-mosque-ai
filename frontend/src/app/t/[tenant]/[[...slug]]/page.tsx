@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import LegacyApp from '../../../legacy-app';
+import MosqueWorkspace from '../../../../components/mosque/MosqueWorkspace';
 
 export async function generateMetadata({
   params,
@@ -16,6 +16,11 @@ export async function generateMetadata({
   };
 }
 
-export default function TenantAppPage() {
-  return <LegacyApp />;
+export default async function TenantAppPage({
+  params,
+}: {
+  params: Promise<{ tenant: string; slug?: string[] }>;
+}) {
+  const { tenant } = await params;
+  return <MosqueWorkspace slug={tenant} />;
 }
