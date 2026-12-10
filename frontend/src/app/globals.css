@@ -3203,6 +3203,34 @@ body {
   gap: 8px;
 }
 
+.platform-backup-create-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--accent-strong);
+  border-radius: 9px;
+  padding: 8px 14px;
+  background: var(--accent-strong);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.platform-backup-create-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--accent);
+}
+
+.platform-backup-create-button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
 .responsive-data-mobile {
   display: none;
 }
@@ -3843,6 +3871,12 @@ body {
     padding: 6px 9px;
     font-size: 12px;
     white-space: nowrap;
+  }
+
+  .responsive-data-actions .platform-backup-create-button {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
   }
 
   .responsive-data-card {

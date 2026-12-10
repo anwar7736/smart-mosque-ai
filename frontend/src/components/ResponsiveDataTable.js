@@ -37,7 +37,16 @@ function escapeCsv(value) {
     return `"${safeText.replace(/"/g, '""')}"`;
 }
 
-function ResponsiveDataTable({columns = [], data = [], paginationPerPage = 5, ...props}) {
+function ResponsiveDataTable({
+    columns = [],
+    data = [],
+    paginationPerPage = 5,
+    hideExports = false,
+    searchLabel = 'Search Table',
+    searchPlaceholder = 'Search records...',
+    toolbarAction,
+    ...props
+}) {
     const [search, setSearch] = useState('');
     const [visibleCount, setVisibleCount] = useState(paginationPerPage);
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
@@ -143,7 +152,7 @@ function ResponsiveDataTable({columns = [], data = [], paginationPerPage = 5, ..
         <div className="responsive-data-table">
             <div className="responsive-data-toolbar">
                 <label className="responsive-data-search">
-                    <span>Search Table</span>
+                    <span>{searchLabel}</span>
                     <input
                         type="search"
                         value={search}
@@ -151,20 +160,25 @@ function ResponsiveDataTable({columns = [], data = [], paginationPerPage = 5, ..
                             setSearch(event.target.value);
                             setVisibleCount(paginationPerPage);
                         }}
-                        placeholder="Search records..."
+                        placeholder={searchPlaceholder}
                     />
                 </label>
                 <div className="responsive-data-actions">
-                    <button type="button" className="btn btn-outline-success btn-sm responsive-data-export-csv" onClick={exportCsv}>Export CSV</button>
-                    <button
-                        type="button"
-                        className="btn btn-outline-success btn-sm responsive-data-export-excel"
-                        onClick={exportExcel}
-                        disabled={exportColumns.length === 0}
-                    >
-                        Download Excel
-                    </button>
-                    <button type="button" className="btn btn-outline-secondary btn-sm responsive-data-print" onClick={printTable}>Print</button>
+                    {!hideExports && (
+                        <>
+                            <button type="button" className="btn btn-outline-success btn-sm responsive-data-export-csv" onClick={exportCsv}>Export CSV</button>
+                            <button
+                                type="button"
+                                className="btn btn-outline-success btn-sm responsive-data-export-excel"
+                                onClick={exportExcel}
+                                disabled={exportColumns.length === 0}
+                            >
+                                Download Excel
+                            </button>
+                            <button type="button" className="btn btn-outline-secondary btn-sm responsive-data-print" onClick={printTable}>Print</button>
+                        </>
+                    )}
+                    {toolbarAction}
                 </div>
             </div>
             <div className="responsive-data-desktop">
