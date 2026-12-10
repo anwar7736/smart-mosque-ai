@@ -99,7 +99,7 @@ export default function MosquePlatformDashboard() {
     <main className="mosque-platform-page">
       <header className="mosque-workspace-topbar">
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>
-        <nav><Link href="/">Public directory</Link><button type="button" onClick={() => void signOut({ callbackUrl: '/' })}>Sign out</button></nav>
+        <nav><Link href="/">Public directory</Link><Link href="/platform/backups">Backup</Link><button type="button" onClick={() => void signOut({ callbackUrl: '/' })}>Sign out</button></nav>
       </header>
       <div className="mosque-platform-content">
         <div className="mosque-workspace-title">

@@ -10,6 +10,7 @@ import { DonationsModule } from './donations/donations.module';
 import { OperationsModule } from './operations/operations.module';
 import { AssistantModule } from './assistant/assistant.module';
 import { PaymentsModule } from './payments/payments.module';
+import { BackupsModule } from './backups/backups.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { PaymentsModule } from './payments/payments.module';
     OperationsModule,
     AssistantModule,
     PaymentsModule,
+    BackupsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

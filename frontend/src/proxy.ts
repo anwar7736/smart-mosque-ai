@@ -15,7 +15,7 @@ export async function proxy(request: NextRequest) {
   }
   if (
     isPlatformRoute
-    && !['/platform', '/platform/login', '/platform/manifest.webmanifest'].includes(pathname)
+    && !['/platform', '/platform/login', '/platform/backups', '/platform/manifest.webmanifest'].includes(pathname)
   ) {
     return NextResponse.redirect(new URL('/platform', request.url));
   }

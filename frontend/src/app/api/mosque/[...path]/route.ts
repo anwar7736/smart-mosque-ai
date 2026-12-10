@@ -75,13 +75,24 @@ async function proxy(
       headers,
       body: method === 'GET' || method === 'HEAD' ? undefined : await request.arrayBuffer(),
       cache: 'no-store',
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(
+        path.length === 2 && path[0] === 'platform' && path[1] === 'backups' && method === 'POST'
+          ? 300_000
+          : 25_000,
+      ),
     });
     const responseHeaders = new Headers({ 'Cache-Control': 'no-store, private' });
-    const responseType = response.headers.get('content-type');
-    if (responseType) responseHeaders.set('Content-Type', responseType);
+    const isBackupDownload = method === 'GET'
+      && path[0] === 'platform'
+      && path[1] === 'backups'
+      && path.length === 4
+      && path[3] === 'download';
+    for (const header of ['content-type', 'content-disposition', 'content-length']) {
+      const value = response.headers.get(header);
+      if (value) responseHeaders.set(header, value);
+    }
     if (response.status === 204) return new NextResponse(null, { status: 204, headers: responseHeaders });
-    return new NextResponse(await response.arrayBuffer(), {
+    return new NextResponse(isBackupDownload ? response.body : await response.arrayBuffer(), {
       status: response.status,
       headers: responseHeaders,
     });

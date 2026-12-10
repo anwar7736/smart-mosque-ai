@@ -24,6 +24,7 @@ Set the Neon pooled connection string in `DATABASE_URL` and its direct connectio
 - `PLATFORM_ADMIN_EMAIL` and `PLATFORM_ADMIN_PASSWORD`: initial platform administrator credentials (password must be at least 12 characters)
 - `GEMINI_API_KEY`: optional; enables AI assistant responses
 - `API_PUBLIC_URL` and `FRONTEND_URL`: public callback and browser URLs in deployed environments
+- `PG_DUMP_PATH`, `BACKUP_DIRECTORY`, and `UPLOADS_DIRECTORY`: PostgreSQL client executable, private backup storage, and the directory containing uploaded files
 
 Generate random secrets with Node.js:
 
@@ -73,3 +74,5 @@ Use `npm run prisma:migrate` for local development migrations. For an already-re
 - AI assistant drafts for supported updates, with permission checks, explicit confirmation, and audit records
 
 Online payments require the mosque's own SSLCommerz merchant credentials and publicly reachable HTTPS callback URLs. AI features require a Gemini API key. External integrations are not enabled until their credentials are configured.
+
+Platform administrators can create, download, search, sort, and delete ZIP backups from `/platform/backups`. Each archive contains `databases/database.sql`, `files/`, a manifest, and restore notes. Install PostgreSQL client tools (`pg_dump`) on the API host first. Backups are stored on the configured server filesystem; download copies to a separate location because local backups are lost if that server or its disk is lost. Uploaded files are taken from `UPLOADS_DIRECTORY` (default `backend/uploads`); the current application does not yet accept local file uploads.
