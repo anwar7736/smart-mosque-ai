@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
   ) {
     return NextResponse.redirect(new URL('/platform', request.url));
   }
-  if (pathname === '/signup' || pathname === '/member-signup') {
+  if (pathname === '/member-signup') {
     return NextResponse.redirect(new URL('/', request.url));
   }
   if (!tenantMatch && !isPlatformRoute) return NextResponse.next();

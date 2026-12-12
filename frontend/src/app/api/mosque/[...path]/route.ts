@@ -9,6 +9,14 @@ const methods = new Set(['GET', 'POST', 'PATCH', 'PUT', 'DELETE']);
 
 function isPublicRoute(method: string, path: string[]) {
   if (method === 'GET' && path[0] === 'public' && path[1] === 'mosques') return true;
+  if (
+    method === 'POST'
+    && path.length === 4
+    && path[0] === 'public'
+    && path[1] === 'mosques'
+    && path[2] === 'registration'
+    && ['send-code', 'verify-code', 'complete'].includes(path[3])
+  ) return true;
   if (method === 'GET' && path.length === 3 && path[0] === 'public' && path[1] === 'payments') return true;
   if (method === 'POST' && path.length === 2 && path[0] === 'public' && path[1] === 'assistant') return true;
   if (

@@ -12,6 +12,7 @@ import SupportMessageReceipt from '../SupportMessageReceipt';
 import SupportChatMobileViewport from '../SupportChatMobileViewport';
 import SupportMessageActions from '../SupportMessageActions';
 import confirmAction from '../../utils/confirmAction';
+import cogoToast from '../../utils/cogoToast';
 
 type SupportMessage = {
   id: number;
@@ -321,8 +322,11 @@ export default function PlatformSupport() {
       setActiveConversation(result as SupportConversation);
       setReply('');
       setRefreshKey((current) => current + 1);
+      cogoToast.success('Reply sent.');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Unable to send your reply.');
+      const message = reason instanceof Error ? reason.message : 'Unable to send your reply.';
+      setError(message);
+      cogoToast.error(message);
     } finally {
       setSending(false);
     }
@@ -632,6 +636,8 @@ export default function PlatformSupport() {
                               <span className="support-messenger-bubble-author">{author}</span>
                               {editing ? (
                                 <textarea
+                                  name="reply"
+                                  required
                                   className="support-messenger-edit-input"
                                   value={editingMessageBody}
                                   onChange={(event) => setEditingMessageBody(event.target.value)}

@@ -5,6 +5,8 @@ import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import PasswordField from '../PasswordField';
+import cogoToast from '../../utils/cogoToast';
+import { fieldErrorId, validateFormFields } from '../../utils/form-validation';
 
 type LoginErrors = Partial<Record<'email' | 'password', string>>;
 
@@ -18,7 +20,10 @@ export default function PlatformLoginForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const nativeErrors = validateFormFields(event.currentTarget);
     const nextErrors: LoginErrors = {};
+    if (nativeErrors.email) nextErrors.email = nativeErrors.email;
+    if (nativeErrors.password) nextErrors.password = nativeErrors.password;
     if (!email.trim()) nextErrors.email = 'Enter your admin email.';
     if (!password) nextErrors.password = 'Enter your password.';
     setErrors(nextErrors);
@@ -35,15 +40,22 @@ export default function PlatformLoginForm() {
       });
       if (!result?.ok) {
         if (result?.error === 'CredentialsSignin') {
-          setErrors({ password: 'Email or password is incorrect.' });
+          const message = 'Email or password is incorrect.';
+          setErrors({ password: message });
+          cogoToast.error(message);
         } else {
-          setFormError('Unable to sign in. Please try again.');
+          const message = 'Unable to sign in. Please try again.';
+          setFormError(message);
+          cogoToast.error(message);
         }
         return;
       }
+      cogoToast.success('Signed in successfully.');
       router.replace('/platform');
     } catch {
-      setFormError('Unable to sign in. Please try again.');
+      const message = 'Unable to sign in. Please try again.';
+      setFormError(message);
+      cogoToast.error(message);
     } finally {
       setPending(false);
     }
@@ -61,6 +73,7 @@ export default function PlatformLoginForm() {
             <label htmlFor="platform-email">Admin email</label>
             <input
               id="platform-email"
+              name="email"
               type="email"
               className={`form-control${errors.email ? ' is-invalid' : ''}`}
               value={email}
@@ -71,11 +84,11 @@ export default function PlatformLoginForm() {
               }}
               autoComplete="username"
               aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? 'platform-email-error' : undefined}
+              aria-describedby={errors.email ? fieldErrorId('platform-email') : undefined}
               required
             />
             {errors.email && (
-              <p className="field-error" id="platform-email-error" role="alert">
+              <p className="field-error" id={fieldErrorId('platform-email')} role="alert">
                 {errors.email}
               </p>
             )}
@@ -84,6 +97,7 @@ export default function PlatformLoginForm() {
             <label htmlFor="platform-password">Password</label>
             <PasswordField
               id="platform-password"
+              name="password"
               className={`form-control${errors.password ? ' is-invalid' : ''}`}
               value={password}
               onChange={(event) => {
@@ -93,11 +107,11 @@ export default function PlatformLoginForm() {
               }}
               autoComplete="current-password"
               aria-invalid={Boolean(errors.password)}
-              aria-describedby={errors.password ? 'platform-password-error' : undefined}
+              aria-describedby={errors.password ? fieldErrorId('platform-password') : undefined}
               required
             />
             {errors.password && (
-              <p className="field-error" id="platform-password-error" role="alert">
+              <p className="field-error" id={fieldErrorId('platform-password')} role="alert">
                 {errors.password}
               </p>
             )}

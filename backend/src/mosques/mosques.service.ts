@@ -3,17 +3,23 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { hash } from 'bcryptjs';
-import { randomBytes } from 'node:crypto';
+import { compare, hash } from 'bcryptjs';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { AddMemberDto } from './dto/add-member.dto';
 import { ChangeMemberRoleDto, CreateRoleDto } from './dto/role.dto';
 import { UpdateMosqueStatusDto } from './dto/update-mosque-status.dto';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuthEmailService } from '../auth/email.service';
 import { writeAudit } from '../common/audit';
 import { encryptSecret } from '../common/secret-cipher';
 import { CreateMosqueDto } from './dto/create-mosque.dto';
 import { UpdateMosqueProfileDto } from './dto/update-mosque-profile.dto';
+import {
+  MosqueRegistrationCodeDto,
+  MosqueRegistrationDto,
+  MosqueRegistrationVerificationDto,
+} from './dto/mosque-registration.dto';
 
 const SYSTEM_ROLES = [
   { key: 'MOSQUE_ADMIN', name: 'Mosque Administrator', permissions: ['*'] },
@@ -58,7 +64,185 @@ const ALLOWED_PERMISSIONS = new Set([
 
 @Injectable()
 export class MosquesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly email: AuthEmailService,
+  ) {}
+
+  async sendRegistrationCode(input: MosqueRegistrationCodeDto) {
+    const email = normalizeEmail(input.email);
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    if (existingUser) {
+      throw new ConflictException('This email is already registered. Please sign in instead.');
+    }
+
+    const recent = await this.prisma.authVerification.findFirst({
+      where: {
+        purpose: 'MOSQUE_REGISTRATION',
+        email,
+        mosqueId: null,
+        createdAt: { gt: new Date(Date.now() - 60_000) },
+      },
+      select: { id: true },
+    });
+    if (recent) {
+      throw new ConflictException('Wait one minute before requesting another verification code.');
+    }
+
+    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    await this.email.sendVerificationCode(email, input.name.trim(), code);
+    await this.prisma.authVerification.create({
+      data: {
+        purpose: 'MOSQUE_REGISTRATION',
+        email,
+        name: input.name.trim(),
+        codeHash: await hash(code, 10),
+        codeExpiresAt: new Date(Date.now() + 10 * 60_000),
+      },
+    });
+    return { message: 'A verification code has been sent to your email.' };
+  }
+
+  async verifyRegistrationCode(input: MosqueRegistrationVerificationDto) {
+    const email = normalizeEmail(input.email);
+    const verification = await this.prisma.authVerification.findFirst({
+      where: {
+        purpose: 'MOSQUE_REGISTRATION',
+        email,
+        mosqueId: null,
+        consumedAt: null,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (
+      !verification
+      || !verification.codeHash
+      || verification.verifiedAt
+      || verification.codeExpiresAt <= new Date()
+      || verification.attempts >= 5
+    ) {
+      throw new ConflictException('The verification code is invalid or expired.');
+    }
+
+    const attempt = await this.prisma.authVerification.updateMany({
+      where: {
+        id: verification.id,
+        verifiedAt: null,
+        consumedAt: null,
+        attempts: { lt: 5 },
+        codeExpiresAt: { gt: new Date() },
+      },
+      data: { attempts: { increment: 1 } },
+    });
+    if (attempt.count !== 1 || !(await compare(input.otp, verification.codeHash))) {
+      throw new ConflictException('The verification code is invalid or expired.');
+    }
+
+    const token = randomBytes(32).toString('hex');
+    const verified = await this.prisma.authVerification.updateMany({
+      where: {
+        id: verification.id,
+        verifiedAt: null,
+        consumedAt: null,
+        codeExpiresAt: { gt: new Date() },
+      },
+      data: { verifiedAt: new Date(), tokenHash: tokenHash(token) },
+    });
+    if (verified.count !== 1) {
+      throw new ConflictException('The verification code is invalid or expired.');
+    }
+    return { registration_token: token };
+  }
+
+  async registerMosque(input: MosqueRegistrationDto) {
+    const email = normalizeEmail(input.email);
+    const verification = await this.prisma.authVerification.findFirst({
+      where: {
+        purpose: 'MOSQUE_REGISTRATION',
+        email,
+        mosqueId: null,
+        tokenHash: tokenHash(input.registration_token),
+        verifiedAt: { not: null },
+        consumedAt: null,
+        codeExpiresAt: { gt: new Date() },
+      },
+      select: { id: true },
+    });
+    if (!verification) {
+      throw new ConflictException('The registration request is invalid or expired.');
+    }
+
+    const passwordHash = await hash(input.password, 12);
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const consumed = await tx.authVerification.updateMany({
+          where: {
+            id: verification.id,
+            tokenHash: tokenHash(input.registration_token),
+            verifiedAt: { not: null },
+            consumedAt: null,
+            codeExpiresAt: { gt: new Date() },
+          },
+          data: { consumedAt: new Date() },
+        });
+        if (consumed.count !== 1) {
+          throw new ConflictException('The registration request is invalid or expired.');
+        }
+
+        const user = await tx.user.create({
+          data: {
+            email,
+            name: input.name.trim(),
+            passwordHash,
+            phone: input.phone?.trim() || null,
+          },
+          select: { id: true, name: true, email: true },
+        });
+        const slug = await this.availableMosqueSlug(tx, input.mosqueName);
+        const mosque = await tx.mosque.create({
+          data: {
+            slug,
+            name: input.mosqueName.trim(),
+            address: input.address.trim(),
+            city: input.city.trim(),
+            phone: input.phone?.trim() || null,
+            email,
+            isPublished: false,
+          },
+          select: { id: true, slug: true, name: true },
+        });
+        const adminRole = await this.createSystemRoles(tx, mosque.id);
+        const membership = await tx.membership.create({
+          data: {
+            userId: user.id,
+            mosqueId: mosque.id,
+            roleId: adminRole.id,
+            status: 'ACTIVE',
+          },
+          select: { id: true },
+        });
+        await this.createDefaultDonationFunds(tx, mosque.id);
+        await writeAudit(tx, {
+          userId: user.id,
+          membershipId: membership.id,
+          mosqueId: mosque.id,
+          action: 'mosque.self_registered',
+          entity: 'Mosque',
+          entityId: mosque.id,
+          details: { slug: mosque.slug },
+        });
+        return { mosque, user };
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('An account or mosque with these details already exists.');
+      }
+      throw error;
+    }
+  }
 
   async listPublic(query: string | undefined, city: string | undefined, lat?: number, lng?: number) {
     const mosques = await this.prisma.mosque.findMany({
@@ -254,18 +438,7 @@ export class MosquesService {
           select: { id: true, slug: true, name: true, city: true, isPublished: true },
         });
 
-        await tx.role.createMany({
-          data: SYSTEM_ROLES.map((role) => ({
-            mosqueId: mosque.id,
-            key: role.key,
-            name: role.name,
-            permissions: role.permissions,
-            isSystem: true,
-          })),
-        });
-        const adminRole = await tx.role.findUniqueOrThrow({
-          where: { mosqueId_key: { mosqueId: mosque.id, key: 'MOSQUE_ADMIN' } },
-        });
+        const adminRole = await this.createSystemRoles(tx, mosque.id);
         const admin = existingUser
           ? existingUser
           : await tx.user.create({
@@ -286,13 +459,7 @@ export class MosquesService {
           },
           select: { id: true },
         });
-        await tx.donationFund.createMany({
-          data: [
-            { mosqueId: mosque.id, name: 'General Fund' },
-            { mosqueId: mosque.id, name: 'Zakat' },
-            { mosqueId: mosque.id, name: 'Sadaqah' },
-          ],
-        });
+        await this.createDefaultDonationFunds(tx, mosque.id);
         await writeAudit(tx, {
           userId: platformUserId,
           mosqueId: mosque.id,
@@ -313,6 +480,42 @@ export class MosquesService {
       }
       throw error;
     }
+  }
+
+  private async createSystemRoles(tx: Prisma.TransactionClient, mosqueId: string) {
+    await tx.role.createMany({
+      data: SYSTEM_ROLES.map((role) => ({
+        mosqueId,
+        key: role.key,
+        name: role.name,
+        permissions: role.permissions,
+        isSystem: true,
+      })),
+    });
+    return tx.role.findUniqueOrThrow({
+      where: { mosqueId_key: { mosqueId, key: 'MOSQUE_ADMIN' } },
+    });
+  }
+
+  private async createDefaultDonationFunds(tx: Prisma.TransactionClient, mosqueId: string) {
+    await tx.donationFund.createMany({
+      data: [
+        { mosqueId, name: 'General Fund' },
+        { mosqueId, name: 'Zakat' },
+        { mosqueId, name: 'Sadaqah' },
+      ],
+    });
+  }
+
+  private async availableMosqueSlug(tx: Prisma.TransactionClient, name: string) {
+    const base = slugify(name) || `mosque-${randomBytes(4).toString('hex')}`;
+    let slug = base;
+    let suffix = 1;
+    while (await tx.mosque.findUnique({ where: { slug }, select: { id: true } })) {
+      suffix += 1;
+      slug = `${base}-${suffix}`;
+    }
+    return slug;
   }
 
   async updateProfile(
@@ -545,4 +748,21 @@ function normalizePermissions(permissions: string[]) {
     throw new ConflictException(`Unsupported permissions: ${invalid.join(', ')}.`);
   }
   return normalized;
+}
+
+function normalizeEmail(email: string) {
+  return email.trim().toLowerCase();
+}
+
+function tokenHash(token: string) {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+function slugify(value: string) {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }

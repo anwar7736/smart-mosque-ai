@@ -61,7 +61,7 @@ $ npm run test:cov
 
 ### Deploying on Vercel with Neon
 
-Set the Vercel project root directory to `backend`. The included Vercel function adapter serves the Nest API under `/api/*`; do not use `npm run start:prod` as the Vercel function entrypoint.
+Set the Vercel project root directory to `backend`. Vercel detects the NestJS application from `src/main.ts` and deploys it as a Function; keep the `NestFactory.create(AppModule)` bootstrap in that entrypoint. Do not configure a custom API rewrite or use `npm run start:prod` as the Vercel function entrypoint.
 
 Configure these Vercel environment variables for each deployment environment:
 
@@ -71,7 +71,7 @@ Configure these Vercel environment variables for each deployment environment:
 - `APP_ENCRYPTION_KEY`: 64 hexadecimal characters.
 - `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS`: deployed frontend origin(s).
 - `PLATFORM_ADMIN_EMAIL` and `PLATFORM_ADMIN_PASSWORD` when seeding the platform administrator.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME` for password-recovery email.
+- `RESEND_KEY`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME` for verification and password-recovery email. The sender domain must be verified in Resend.
 
 The install hook generates the Prisma client from the checked-in schema. Deploy Prisma migrations separately with `npm run prisma:deploy` using `DIRECT_URL`; do not run development migrations from a serverless function.
 

@@ -9,8 +9,14 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { MosquesService } from './mosques.service';
 import { CreateMosqueDto } from './dto/create-mosque.dto';
+import {
+  MosqueRegistrationCodeDto,
+  MosqueRegistrationDto,
+  MosqueRegistrationVerificationDto,
+} from './dto/mosque-registration.dto';
 import { UpdateMosqueProfileDto } from './dto/update-mosque-profile.dto';
 import { AddMemberDto } from './dto/add-member.dto';
 import { ChangeMemberRoleDto, CreateRoleDto } from './dto/role.dto';
@@ -27,6 +33,24 @@ import { AuthService } from '../auth/auth.service';
 @Controller('public/mosques')
 export class PublicMosquesController {
   constructor(private readonly mosques: MosquesService) {}
+
+  @Post('registration/send-code')
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  sendRegistrationCode(@Body() input: MosqueRegistrationCodeDto) {
+    return this.mosques.sendRegistrationCode(input);
+  }
+
+  @Post('registration/verify-code')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  verifyRegistrationCode(@Body() input: MosqueRegistrationVerificationDto) {
+    return this.mosques.verifyRegistrationCode(input);
+  }
+
+  @Post('registration/complete')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  registerMosque(@Body() input: MosqueRegistrationDto) {
+    return this.mosques.registerMosque(input);
+  }
 
   @Get()
   list(

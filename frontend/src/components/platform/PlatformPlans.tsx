@@ -12,6 +12,8 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import confirmAction from '../../utils/confirmAction';
+import cogoToast from '../../utils/cogoToast';
+import { validateFormFields } from '../../utils/form-validation';
 
 type Plan = {
   id: number;
@@ -215,6 +217,7 @@ export default function PlatformPlans() {
   async function savePlan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextFieldErrors = getNativeFieldErrors(event.currentTarget);
+    Object.assign(nextFieldErrors, validateFormFields(event.currentTarget));
     if (!draft.name.trim()) nextFieldErrors.name = 'Please enter a plan name.';
     if (Object.keys(nextFieldErrors).length > 0) {
       setFieldErrors(nextFieldErrors);
@@ -252,11 +255,15 @@ export default function PlatformPlans() {
         ? [...current, result]
         : current.map((plan) => plan.id === result.id ? result : plan)));
       closeForm();
+      cogoToast.success(editingPlanId === null ? 'Subscription plan created.' : 'Subscription plan updated.');
     } catch (reason: unknown) {
       if (reason instanceof PlanRequestError && Object.keys(reason.fieldErrors).length > 0) {
         setFieldErrors(reason.fieldErrors);
+        cogoToast.error('Please correct the highlighted plan fields.');
       } else {
-        setError(reason instanceof Error ? reason.message : 'Could not save subscription plan.');
+        const message = reason instanceof Error ? reason.message : 'Could not save subscription plan.';
+        setError(message);
+        cogoToast.error(message);
       }
     } finally {
       setSaving(false);

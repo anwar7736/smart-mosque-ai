@@ -1,10 +1,7 @@
-import { ValidationPipe } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
-import { AppModule } from './app.module';
 
-export async function createApp() {
-  const app = await NestFactory.create(AppModule);
+export function configureApp(app: INestApplication) {
   app.use(helmet());
   app.setGlobalPrefix('api');
   app.enableCors({
@@ -19,5 +16,4 @@ export async function createApp() {
     forbidNonWhitelisted: true,
     transform: true,
   }));
-  return app;
 }

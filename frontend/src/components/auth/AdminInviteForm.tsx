@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
 import PasswordField from '../PasswordField';
+import cogoToast from '../../utils/cogoToast';
+import { fieldErrorId, validateFormFields, type FormFieldErrors } from '../../utils/form-validation';
 
 type InviteDetails = { mosqueName: string; mosqueSlug: string; email: string; name: string };
 
@@ -12,6 +14,7 @@ export default function AdminInviteForm({ mosque, token }: { mosque: string; tok
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
 
@@ -43,7 +46,11 @@ export default function AdminInviteForm({ mosque, token }: { mosque: string; tok
           name: data.name,
         });
       } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : 'This setup invitation is invalid or expired.');
+        if (active) {
+          const message = cause instanceof Error ? cause.message : 'This setup invitation is invalid or expired.';
+          setError(message);
+          cogoToast.error(message);
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -60,12 +67,18 @@ export default function AdminInviteForm({ mosque, token }: { mosque: string; tok
     event.preventDefault();
     setError('');
     setNotice('');
+    setFieldErrors({});
+    const nativeErrors = validateFormFields(event.currentTarget);
+    if (Object.keys(nativeErrors).length) {
+      setFieldErrors(nativeErrors);
+      return;
+    }
     if (password.length < 12) {
-      setError('Use a password with at least 12 characters.');
+      setFieldErrors({ password: 'Use a password with at least 12 characters.' });
       return;
     }
     if (password !== confirmation) {
-      setError('The passwords do not match.');
+      setFieldErrors({ confirmation: 'The passwords do not match.' });
       return;
     }
     setPending(true);
@@ -77,9 +90,13 @@ export default function AdminInviteForm({ mosque, token }: { mosque: string; tok
       });
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(readMessage(result, 'The administrator account could not be set up.'));
-      setNotice(readMessage(result, 'Your mosque administrator account is ready. Sign in to continue.'));
+      const message = readMessage(result, 'Your mosque administrator account is ready. Sign in to continue.');
+      setNotice(message);
+      cogoToast.success(message);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The administrator account could not be set up.');
+      const message = cause instanceof Error ? cause.message : 'The administrator account could not be set up.';
+      setError(message);
+      cogoToast.error(message);
     } finally {
       setPending(false);
     }
@@ -107,13 +124,36 @@ export default function AdminInviteForm({ mosque, token }: { mosque: string; tok
           <form noValidate onSubmit={submit}>
             <div className="auth-field">
               <label htmlFor="admin-invite-password">Create password (12+ characters)</label>
-              <PasswordField id="admin-invite-password" className="form-control" autoComplete="new-password"
-                value={password} onChange={(event) => setPassword(event.target.value)} required />
+              <PasswordField id="admin-invite-password" name="password" className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`} autoComplete="new-password"
+                minLength={12}
+                value={password} onChange={(event) => {
+                  setPassword(event.target.value);
+                  setFieldErrors((current) => {
+                    const next = { ...current };
+                    delete next.password;
+                    return next;
+                  });
+                }}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? fieldErrorId('admin-invite-password') : undefined}
+                required />
+              {fieldErrors.password && <p className="field-error" id={fieldErrorId('admin-invite-password')} role="alert">{fieldErrors.password}</p>}
             </div>
             <div className="auth-field">
               <label htmlFor="admin-invite-confirmation">Confirm password</label>
-              <PasswordField id="admin-invite-confirmation" className="form-control" autoComplete="new-password"
-                value={confirmation} onChange={(event) => setConfirmation(event.target.value)} required />
+              <PasswordField id="admin-invite-confirmation" name="confirmation" className={`form-control${fieldErrors.confirmation ? ' is-invalid' : ''}`} autoComplete="new-password"
+                value={confirmation} onChange={(event) => {
+                  setConfirmation(event.target.value);
+                  setFieldErrors((current) => {
+                    const next = { ...current };
+                    delete next.confirmation;
+                    return next;
+                  });
+                }}
+                aria-invalid={Boolean(fieldErrors.confirmation)}
+                aria-describedby={fieldErrors.confirmation ? fieldErrorId('admin-invite-confirmation') : undefined}
+                required />
+              {fieldErrors.confirmation && <p className="field-error" id={fieldErrorId('admin-invite-confirmation')} role="alert">{fieldErrors.confirmation}</p>}
             </div>
             <button type="submit" className="btn btn-success auth-submit" disabled={pending}>
               {pending ? 'Setting up account…' : 'Complete account setup'}

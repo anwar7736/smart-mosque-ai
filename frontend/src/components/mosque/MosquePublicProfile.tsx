@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import { FormEvent, useEffect, useState } from 'react';
+import cogoToast from '../../utils/cogoToast';
+import { fieldErrorId, FormFieldErrors, validateFormFields } from '../../utils/form-validation';
 
 type MosqueProfileData = {
   slug: string;
@@ -43,6 +45,16 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
   const [donorPhone, setDonorPhone] = useState('');
   const [donating, setDonating] = useState(false);
   const [donationError, setDonationError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});
+
+  function clearFieldError(name: string) {
+    setFieldErrors((current) => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  }
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -64,6 +76,13 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
   async function donate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!mosque) return;
+    const form = event.currentTarget;
+    const validationErrors = validateFormFields(form);
+    setFieldErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      cogoToast.error('Please correct the highlighted fields.');
+      return;
+    }
     setDonating(true);
     setDonationError('');
     try {
@@ -85,7 +104,9 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
       }
       window.location.assign(result.checkoutUrl);
     } catch (cause) {
-      setDonationError(cause instanceof Error ? cause.message : 'Online donation could not be started.');
+      const message = cause instanceof Error ? cause.message : 'Online donation could not be started.';
+      setDonationError(message);
+      cogoToast.error(message);
       setDonating(false);
     }
   }
@@ -147,13 +168,64 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
           <p className="mosque-eyebrow">Support your community</p>
           <h2>Make a donation</h2>
           {mosque.sslCommerzEnabled ? (
-            <form onSubmit={donate} className="mosque-donation-form">
-              <label>Donation amount (BDT)<input type="number" min="10" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required /></label>
-              <label>Donation type<select value={type} onChange={(event) => setType(event.target.value)}><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option><option value="INDIVIDUAL">Individual</option></select></label>
-              {mosque.donationFunds.length > 0 && <label>Fund<select value={fundId} onChange={(event) => setFundId(event.target.value)}><option value="">General donation</option>{mosque.donationFunds.map((fund) => <option key={fund.id} value={fund.id}>{fund.name}</option>)}</select></label>}
-              <label>Your name<input value={donorName} onChange={(event) => setDonorName(event.target.value)} required minLength={2} /></label>
-              <label>Email<input type="email" value={donorEmail} onChange={(event) => setDonorEmail(event.target.value)} required /></label>
-              <label>Phone (optional)<input type="tel" value={donorPhone} onChange={(event) => setDonorPhone(event.target.value)} /></label>
+            <form noValidate onSubmit={donate} className="mosque-donation-form">
+              <label>
+                Donation amount (BDT)
+                <input
+                  name="amount"
+                  type="number"
+                  min="10"
+                  step="0.01"
+                  value={amount}
+                  aria-invalid={Boolean(fieldErrors.amount)}
+                  aria-describedby={fieldErrors.amount ? fieldErrorId('amount') : undefined}
+                  onChange={(event) => { setAmount(event.target.value); clearFieldError('amount'); }}
+                  required
+                />
+                {fieldErrors.amount && <span id={fieldErrorId('amount')} className="field-error" role="alert">{fieldErrors.amount}</span>}
+              </label>
+              <label>
+                Donation type
+                <select name="type" value={type} onChange={(event) => setType(event.target.value)}>
+                  <option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option><option value="INDIVIDUAL">Individual</option>
+                </select>
+              </label>
+              {mosque.donationFunds.length > 0 && (
+                <label>
+                  Fund
+                  <select name="fundId" value={fundId} onChange={(event) => setFundId(event.target.value)}>
+                    <option value="">General donation</option>
+                    {mosque.donationFunds.map((fund) => <option key={fund.id} value={fund.id}>{fund.name}</option>)}
+                  </select>
+                </label>
+              )}
+              <label>
+                Your name
+                <input
+                  name="donorName"
+                  value={donorName}
+                  aria-invalid={Boolean(fieldErrors.donorName)}
+                  aria-describedby={fieldErrors.donorName ? fieldErrorId('donorName') : undefined}
+                  onChange={(event) => { setDonorName(event.target.value); clearFieldError('donorName'); }}
+                  required
+                  minLength={2}
+                />
+                {fieldErrors.donorName && <span id={fieldErrorId('donorName')} className="field-error" role="alert">{fieldErrors.donorName}</span>}
+              </label>
+              <label>
+                Email
+                <input
+                  name="donorEmail"
+                  type="email"
+                  value={donorEmail}
+                  aria-invalid={Boolean(fieldErrors.donorEmail)}
+                  aria-describedby={fieldErrors.donorEmail ? fieldErrorId('donorEmail') : undefined}
+                  onChange={(event) => { setDonorEmail(event.target.value); clearFieldError('donorEmail'); }}
+                  required
+                />
+                {fieldErrors.donorEmail && <span id={fieldErrorId('donorEmail')} className="field-error" role="alert">{fieldErrors.donorEmail}</span>}
+              </label>
+              <label>Phone (optional)<input name="donorPhone" type="tel" value={donorPhone} onChange={(event) => setDonorPhone(event.target.value)} /></label>
               {donationError && <p className="mosque-inline-error" role="alert">{donationError}</p>}
               <button type="submit" className="mosque-primary-button" disabled={donating}>{donating ? 'Connecting to SSLCommerz…' : 'Continue to secure donation'}</button>
               <small>Payment is verified by the mosque&apos;s SSLCommerz merchant account.</small>
@@ -167,7 +239,7 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
         <p className="mosque-eyebrow">Community</p><h2>Upcoming events</h2>
         {mosque.events.length ? <div className="mosque-event-list">{mosque.events.map((event) => <article key={event.id}><strong>{event.title}</strong><time>{new Date(event.startsAt).toLocaleString()}</time>{event.location && <span>{event.location}</span>}{event.description && <p>{event.description}</p>}</article>)}</div> : <p className="mosque-empty-state">No public events have been posted yet.</p>}
       </section>
-      <footer className="mosque-footer"><Link href="/" className="mosque-brand">☾ Smart MosqueAI</Link><Link href="/platform/login">Platform administrator</Link></footer>
+      <footer className="mosque-footer"><Link href="/" className="mosque-brand">☾ Smart MosqueAI</Link></footer>
     </main>
   );
 }

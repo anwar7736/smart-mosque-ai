@@ -1,5 +1,5 @@
-import SignupForm from '../../components/auth/SignupForm';
+import MosqueRegistrationForm from '../../components/auth/MosqueRegistrationForm';
 
 export default function SignupPage() {
-  return <SignupForm />;
+  return <MosqueRegistrationForm />;
 }

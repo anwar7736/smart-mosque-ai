@@ -1,0 +1,1 @@
+ALTER TYPE "AuthVerificationPurpose" ADD VALUE 'MOSQUE_REGISTRATION';

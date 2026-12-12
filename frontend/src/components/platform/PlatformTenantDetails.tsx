@@ -16,6 +16,8 @@ import {
 import confirmAction from '../../utils/confirmAction';
 import ResponsiveDataTable from '../ResponsiveDataTable';
 import { getCurrentMonthDateRange } from '../../utils/dateRange';
+import cogoToast from '../../utils/cogoToast';
+import { validateFormFields } from '../../utils/form-validation';
 
 type Plan = { id: number; name: string; active: boolean; price: string | number; currency: string };
 type Tenant = {
@@ -226,6 +228,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
   async function saveTenant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const errors: Partial<Record<keyof TenantForm, string>> = {};
+    Object.assign(errors, validateFormFields(event.currentTarget));
     if (!tenantForm.name.trim()) errors.name = 'Enter a canteen name.';
     if (!tenantForm.slug.trim()) errors.slug = 'Enter a workspace slug.';
     if (!tenantForm.plan_id) errors.plan_id = 'Choose a subscription plan.';
@@ -271,6 +274,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         plan_id: String(updatedTenant.subscriptions?.[0]?.plan_id || ''),
       });
       setTenantErrors({});
+      cogoToast.success('Canteen settings saved.');
     } catch (reason) {
       const validationErrors = mapValidationErrors(reason);
       setTenantErrors({
@@ -280,7 +284,9 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         plan_id: firstError(validationErrors.plan_id),
       });
       if (!Object.keys(validationErrors).length) {
-        setPageError(reason instanceof Error ? reason.message : 'Could not update the canteen.');
+        const message = reason instanceof Error ? reason.message : 'Could not update the canteen.';
+        setPageError(message);
+        cogoToast.error(message);
       }
     } finally {
       setTenantPending(false);
@@ -319,6 +325,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
   async function saveUser(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const errors: UserErrors = {};
+    Object.assign(errors, validateFormFields(event.currentTarget));
     if (!userForm.name.trim()) errors.name = 'Enter a name.';
     if (!userForm.username.trim()) errors.username = 'Enter a username.';
     if (!userForm.email.trim()) errors.email = 'Enter an email address.';
@@ -365,6 +372,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         setUsersPage(1);
         setUsersRefreshKey((current) => current + 1);
       }
+      cogoToast.success(editingUser ? 'Tenant user updated.' : 'Tenant user created.');
       setTenant((current) => current ? {
         ...current,
         users_count: current.users_count + (editingUser ? 0 : 1),
@@ -384,7 +392,9 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         password_confirmation: firstError(validationErrors.password_confirmation),
       });
       if (!Object.keys(validationErrors).length) {
-        setPageError(reason instanceof Error ? reason.message : 'Could not save the user.');
+        const message = reason instanceof Error ? reason.message : 'Could not save the user.';
+        setPageError(message);
+        cogoToast.error(message);
       }
     } finally {
       setUserPending(false);
@@ -643,7 +653,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
           </div>
           <div className="auth-field">
             <label htmlFor="tenant-name">Canteen name</label>
-            <input id="tenant-name" className={`form-control${tenantErrors.name ? ' is-invalid' : ''}`}
+            <input id="tenant-name" name="name" required className={`form-control${tenantErrors.name ? ' is-invalid' : ''}`}
               value={tenantForm.name} aria-invalid={Boolean(tenantErrors.name)}
               aria-describedby={tenantErrors.name ? 'tenant-name-error' : undefined}
               onChange={(event) => {
@@ -654,7 +664,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
           </div>
           <div className="auth-field">
             <label htmlFor="tenant-slug">Workspace slug</label>
-            <input id="tenant-slug" className={`form-control${tenantErrors.slug ? ' is-invalid' : ''}`}
+            <input id="tenant-slug" name="slug" required className={`form-control${tenantErrors.slug ? ' is-invalid' : ''}`}
               value={tenantForm.slug} aria-invalid={Boolean(tenantErrors.slug)}
               aria-describedby={tenantErrors.slug ? 'tenant-slug-error' : undefined}
               onChange={(event) => {
@@ -665,7 +675,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
           </div>
           <div className="auth-field">
             <label htmlFor="tenant-status">Status</label>
-            <select id="tenant-status" className={`form-control${tenantErrors.status ? ' is-invalid' : ''}`}
+            <select id="tenant-status" name="status" required className={`form-control${tenantErrors.status ? ' is-invalid' : ''}`}
               value={tenantForm.status} aria-invalid={Boolean(tenantErrors.status)}
               aria-describedby={tenantErrors.status ? 'tenant-status-error' : undefined}
               onChange={(event) => setTenantForm((current) => ({ ...current, status: event.target.value as TenantForm['status'] }))}>
@@ -676,7 +686,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
           </div>
           <div className="auth-field">
             <label htmlFor="tenant-plan">Subscription plan</label>
-            <select id="tenant-plan" className={`form-control${tenantErrors.plan_id ? ' is-invalid' : ''}`}
+            <select id="tenant-plan" name="plan_id" required className={`form-control${tenantErrors.plan_id ? ' is-invalid' : ''}`}
               value={tenantForm.plan_id} aria-invalid={Boolean(tenantErrors.plan_id)}
               aria-describedby={tenantErrors.plan_id ? 'tenant-plan-error' : undefined}
               onChange={(event) => {
@@ -779,7 +789,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
               return (
                 <div className="auth-field" key={key}>
                   <label htmlFor={id}>{label}</label>
-                  <input id={id} type={type} className={`form-control${userErrors[key] ? ' is-invalid' : ''}`}
+                  <input id={id} name={key} type={type} required className={`form-control${userErrors[key] ? ' is-invalid' : ''}`}
                     value={userForm[key]} aria-invalid={Boolean(userErrors[key])}
                     aria-describedby={userErrors[key] ? `${id}-error` : undefined}
                     onChange={(event) => updateUserForm(key, event.target.value)} />
@@ -789,7 +799,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
             })}
             <div className="auth-field">
               <label htmlFor="tenant-user-role">Role</label>
-              <select id="tenant-user-role" className={`form-control${userErrors.role ? ' is-invalid' : ''}`}
+              <select id="tenant-user-role" name="role" required className={`form-control${userErrors.role ? ' is-invalid' : ''}`}
                 value={userForm.role} aria-invalid={Boolean(userErrors.role)}
                 aria-describedby={userErrors.role ? 'tenant-user-role-error' : undefined}
                 onChange={(event) => updateUserForm('role', event.target.value as UserForm['role'])}>
@@ -800,7 +810,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
             </div>
             <div className="auth-field">
               <label htmlFor="tenant-user-status">Status</label>
-              <select id="tenant-user-status" className={`form-control${userErrors.status ? ' is-invalid' : ''}`}
+              <select id="tenant-user-status" name="status" required className={`form-control${userErrors.status ? ' is-invalid' : ''}`}
                 value={userForm.status} aria-invalid={Boolean(userErrors.status)}
                 aria-describedby={userErrors.status ? 'tenant-user-status-error' : undefined}
                 onChange={(event) => updateUserForm('status', event.target.value as UserForm['status'])}>
@@ -811,7 +821,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
             </div>
             <div className="auth-field md:col-span-2">
               <label htmlFor="tenant-user-address">Address</label>
-              <textarea id="tenant-user-address" className={`form-control${userErrors.address ? ' is-invalid' : ''}`}
+              <textarea id="tenant-user-address" name="address" className={`form-control${userErrors.address ? ' is-invalid' : ''}`}
                 value={userForm.address} aria-invalid={Boolean(userErrors.address)}
                 aria-describedby={userErrors.address ? 'tenant-user-address-error' : undefined}
                 onChange={(event) => updateUserForm('address', event.target.value)} />

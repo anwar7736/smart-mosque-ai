@@ -1,6 +1,8 @@
 'use client';
 
 import { type FormEvent, useEffect, useState } from 'react';
+import cogoToast from '../../utils/cogoToast';
+import { validateFormFields } from '../../utils/form-validation';
 
 type SettingsResponse = {
   webhook_url: string;
@@ -173,6 +175,12 @@ export default function PlatformSettings() {
 
   async function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const nativeErrors = validateFormFields(event.currentTarget);
+    if (Object.keys(nativeErrors).length) {
+      setErrors(nativeErrors);
+      cogoToast.error('Please correct the highlighted settings.');
+      return;
+    }
     setSaving(true);
     setErrors({});
     setPageError('');
@@ -214,8 +222,11 @@ export default function PlatformSettings() {
       setSecretFeedback('');
       setSecretFeedbackError('');
       setSuccess(result.message || 'Assistant webhook settings saved.');
+      cogoToast.success(result.message || 'Assistant webhook settings saved.');
     } catch (reason: unknown) {
-      setPageError(reason instanceof Error ? reason.message : 'Could not save assistant settings.');
+      const message = reason instanceof Error ? reason.message : 'Could not save assistant settings.';
+      setPageError(message);
+      cogoToast.error(message);
     } finally {
       setSaving(false);
     }
@@ -232,8 +243,11 @@ export default function PlatformSettings() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Webhook connection test failed.');
       setTestMessage(result.message || 'The n8n webhook connection test succeeded.');
+      cogoToast.success(result.message || 'The n8n webhook connection test succeeded.');
     } catch (reason: unknown) {
-      setTestError(reason instanceof Error ? reason.message : 'Webhook connection test failed.');
+      const message = reason instanceof Error ? reason.message : 'Webhook connection test failed.';
+      setTestError(message);
+      cogoToast.error(message);
     } finally {
       setTesting(false);
     }
@@ -241,6 +255,12 @@ export default function PlatformSettings() {
 
   async function savePusherSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const nativeErrors = validateFormFields(event.currentTarget);
+    if (Object.keys(nativeErrors).length) {
+      setPusherErrors(nativeErrors);
+      cogoToast.error('Please correct the highlighted Pusher settings.');
+      return;
+    }
     setPusherSaving(true);
     setPusherErrors({});
     setPusherPageError('');
@@ -300,8 +320,11 @@ export default function PlatformSettings() {
       setPusherAppSecret('');
       setClearPusherSecret(false);
       setPusherSuccess(result.message || 'Pusher settings saved.');
+      cogoToast.success(result.message || 'Pusher settings saved.');
     } catch (reason: unknown) {
-      setPusherPageError(reason instanceof Error ? reason.message : 'Could not save Pusher settings.');
+      const message = reason instanceof Error ? reason.message : 'Could not save Pusher settings.';
+      setPusherPageError(message);
+      cogoToast.error(message);
     } finally {
       setPusherSaving(false);
     }

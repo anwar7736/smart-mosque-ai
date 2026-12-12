@@ -5,6 +5,7 @@ import { Button, Modal } from 'react-bootstrap';
 import dynamic from 'next/dynamic';
 import API from '../../api/API';
 import sanitizeRichText from '../../utils/sanitizeRichText';
+import cogoToast from '../../utils/cogoToast';
 
 const RichTextEditor = dynamic(() => import('../RichTextEditor'), {
   ssr: false,
@@ -315,9 +316,12 @@ export default function PlatformNotifications() {
       }
       setEditingNotice(null);
       setSuccess('Sent notice updated for all recipient tenants.');
+      cogoToast.success('Sent notice updated for all recipient tenants.');
       setSentRefreshKey((current) => current + 1);
     } catch (reason) {
-      setSentError(reason instanceof Error ? reason.message : 'Could not update this notice.');
+      const message = reason instanceof Error ? reason.message : 'Could not update this notice.';
+      setSentError(message);
+      cogoToast.error(message);
     } finally {
       setEditingNoticeBusy(false);
     }
@@ -341,6 +345,7 @@ export default function PlatformNotifications() {
         throw new Error(message);
       }
       setSuccess('Sent notice deleted from all recipient tenants.');
+      cogoToast.success('Sent notice deleted from all recipient tenants.');
       setSentRefreshKey((current) => current + 1);
     } catch (reason) {
       setSentError(reason instanceof Error ? reason.message : 'Could not delete this notice.');
@@ -391,7 +396,9 @@ export default function PlatformNotifications() {
       }
       setNoticeDraft(result);
     } catch (reason) {
-      setNoticeError(reason instanceof Error ? reason.message : 'Could not prepare this notice.');
+      const message = reason instanceof Error ? reason.message : 'Could not prepare this notice.';
+      setNoticeError(message);
+      cogoToast.error(message);
     } finally {
       setNoticeBusy(false);
     }
@@ -429,6 +436,7 @@ export default function PlatformNotifications() {
         throw new Error('The notice confirmation response was invalid.');
       }
       setSuccess(`Notice sent to ${result.tenant_count} active tenants and ${result.recipient_count} administrators.`);
+      cogoToast.success(`Notice sent to ${result.tenant_count} active tenants and ${result.recipient_count} administrators.`);
       setShowNoticeModal(false);
       setNoticeTitle('');
       setNoticeBody('');
@@ -436,7 +444,9 @@ export default function PlatformNotifications() {
       setNoticeDraft(null);
       setSentRefreshKey((current) => current + 1);
     } catch (reason) {
-      setNoticeError(reason instanceof Error ? reason.message : 'Could not send this notice.');
+      const message = reason instanceof Error ? reason.message : 'Could not send this notice.';
+      setNoticeError(message);
+      cogoToast.error(message);
     } finally {
       setNoticeBusy(false);
     }
@@ -646,7 +656,7 @@ export default function PlatformNotifications() {
               </div>
             </div>
           ) : (
-            <form id="platform-notice-form" onSubmit={prepareNotice} className="space-y-4">
+            <form id="platform-notice-form" noValidate onSubmit={prepareNotice} className="space-y-4">
               <p className="m-0 text-sm text-slate-400">
                 All active tenant administrators will receive this notice. You can review the recipient count before sending.
               </p>
@@ -659,6 +669,8 @@ export default function PlatformNotifications() {
                     setNoticeTitle(event.target.value);
                     setNoticeErrors((current) => ({...current, title: undefined}));
                   }}
+                  name="title"
+                  required
                   maxLength={255}
                   className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500"
                   aria-invalid={Boolean(noticeErrors.title)}
@@ -713,11 +725,13 @@ export default function PlatformNotifications() {
           <Modal.Title>Edit sent notice</Modal.Title>
         </Modal.Header>
         <Modal.Body className="bg-slate-900 text-slate-100">
-          <form id="edit-sent-notice-form" onSubmit={saveEditedNotice} className="space-y-4">
+          <form id="edit-sent-notice-form" noValidate onSubmit={saveEditedNotice} className="space-y-4">
             <div>
               <label htmlFor="sent-notice-title" className="mb-1 block text-sm font-semibold">Title</label>
               <input
                 id="sent-notice-title"
+                name="title"
+                required
                 value={editingNoticeTitle}
                 onChange={(event) => {
                   setEditingNoticeTitle(event.target.value);
@@ -726,8 +740,9 @@ export default function PlatformNotifications() {
                 maxLength={255}
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500"
                 aria-invalid={Boolean(editingNoticeErrors.title)}
+                aria-describedby={editingNoticeErrors.title ? 'sent-notice-title-error' : undefined}
               />
-              {editingNoticeErrors.title && <p className="mt-1 text-sm text-red-300" role="alert">{editingNoticeErrors.title}</p>}
+              {editingNoticeErrors.title && <p id="sent-notice-title-error" className="mt-1 text-sm text-red-300" role="alert">{editingNoticeErrors.title}</p>}
             </div>
             <div>
               <label htmlFor="sent-notice-body" className="mb-1 block text-sm font-semibold">Message</label>

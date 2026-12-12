@@ -7,7 +7,7 @@ import {
   savePaymentOptions,
   type PaymentOptions,
 } from '../../lib/payment-options';
-import { toast } from 'sonner';
+import cogoToast from '../../utils/cogoToast';
 
 export default function PaymentOptionsSettings() {
   const [settings, setSettings] = useState<PaymentOptions>(DEFAULT_PAYMENT_OPTIONS);
@@ -35,7 +35,7 @@ export default function PaymentOptionsSettings() {
     if (Object.keys(nextErrors).length > 0) return;
 
     savePaymentOptions(settings);
-    toast.success('Payment options saved on this device.');
+    cogoToast.success('Payment options saved on this device.');
   };
 
   return (
@@ -47,7 +47,7 @@ export default function PaymentOptionsSettings() {
           These demo settings are stored only in this browser; the current API has no payment-settings endpoint.
         </p>
       </div>
-      <form onSubmit={save} className="grid gap-5">
+      <form onSubmit={save} noValidate className="grid gap-5">
         <label className="flex items-start gap-3 rounded-xl border border-[var(--border)] p-4">
           <input
             type="checkbox"
@@ -64,14 +64,17 @@ export default function PaymentOptionsSettings() {
           <label htmlFor="payment-qr-payload" className="mb-2 block text-sm font-semibold">QR payment link or payload</label>
           <input
             id="payment-qr-payload"
+            name="qrPayload"
+            required={settings.qrEnabled}
             value={settings.qrPayload}
             onChange={(event) => update('qrPayload', event.target.value)}
             className={`form-control ${errors.qrPayload ? 'is-invalid' : ''}`}
             aria-invalid={Boolean(errors.qrPayload)}
+            aria-describedby={errors.qrPayload ? 'payment-qr-payload-error' : undefined}
             maxLength={1000}
             placeholder="https://..."
           />
-          {errors.qrPayload && <p className="field-error" role="alert">{errors.qrPayload}</p>}
+          {errors.qrPayload && <p id="payment-qr-payload-error" className="field-error" role="alert">{errors.qrPayload}</p>}
           <p className="mt-1 text-xs text-[var(--text-secondary)]">The QR encodes this text. Do not enter secret credentials.</p>
         </div>
         <label className="flex items-start gap-3 rounded-xl border border-[var(--border)] p-4">
@@ -90,14 +93,17 @@ export default function PaymentOptionsSettings() {
           <label htmlFor="manual-payment-account" className="mb-2 block text-sm font-semibold">Account or mobile payment number</label>
           <input
             id="manual-payment-account"
+            name="manualAccount"
+            required={settings.manualEnabled}
             value={settings.manualAccount}
             onChange={(event) => update('manualAccount', event.target.value)}
             className={`form-control ${errors.manualAccount ? 'is-invalid' : ''}`}
             aria-invalid={Boolean(errors.manualAccount)}
+            aria-describedby={errors.manualAccount ? 'manual-payment-account-error' : undefined}
             maxLength={100}
             placeholder="Enter the demo payment account"
           />
-          {errors.manualAccount && <p className="field-error" role="alert">{errors.manualAccount}</p>}
+          {errors.manualAccount && <p id="manual-payment-account-error" className="field-error" role="alert">{errors.manualAccount}</p>}
         </div>
         <div>
           <label htmlFor="manual-payment-instructions" className="mb-2 block text-sm font-semibold">Payment instructions</label>

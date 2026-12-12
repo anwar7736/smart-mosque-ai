@@ -6,6 +6,8 @@ import { getSession, signIn } from 'next-auth/react';
 import { FormEvent, useState } from 'react';
 import PasswordField from '../PasswordField';
 import Select2Field from '../Select2Field';
+import cogoToast from '../../utils/cogoToast';
+import { fieldErrorId, validateFormFields, type FormFieldErrors } from '../../utils/form-validation';
 
 type MosqueOption = { name: string; slug: string };
 
@@ -40,6 +42,7 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
   const [selectedSlug, setSelectedSlug] = useState('');
   const [step, setStep] = useState<'credentials' | 'mosque'>('credentials');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});
   const [pending, setPending] = useState(false);
 
   async function signInToMosque(slug: string) {
@@ -51,9 +54,11 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
       tenantSlug: slug,
     });
     if (!result?.ok) {
-      setError(result?.error === 'CredentialsSignin'
+      const message = result?.error === 'CredentialsSignin'
         ? 'Email or password is incorrect, or your membership is inactive.'
-        : 'Sign-in service is unavailable. Please try again.');
+        : 'Sign-in service is unavailable. Please try again.';
+      setError(message);
+      cogoToast.error(message);
       return;
     }
 
@@ -67,15 +72,18 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
     const safeCallback = callback?.startsWith(`${workspace}/`) || callback === workspace
       ? callback
       : workspace;
+    cogoToast.success('Signed in successfully.');
     router.replace(safeCallback);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
+    setFieldErrors({});
     if (step === 'mosque') {
       if (!selectedSlug) {
         setError('Choose a mosque workspace to continue.');
+        cogoToast.error('Choose a mosque workspace to continue.');
         return;
       }
       setPending(true);
@@ -89,8 +97,12 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
       return;
     }
 
-    if (!email.trim() || !password) {
-      setError('Enter your email and password.');
+    const nativeErrors = validateFormFields(event.currentTarget);
+    if (nativeErrors.email || nativeErrors.password || !email.trim() || !password) {
+      setFieldErrors({
+        email: !email.trim() ? 'Enter your email.' : nativeErrors.email,
+        password: !password ? 'Enter your password.' : nativeErrors.password,
+      });
       return;
     }
     setPending(true);
@@ -103,13 +115,17 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
       });
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(getErrorMessage(result, 'Email or password is incorrect.'));
+        const message = getErrorMessage(result, 'Email or password is incorrect.');
+        setError(message);
+        cogoToast.error(message);
         return;
       }
 
       const options = parseMosques(result);
       if (options.length === 0) {
-        setError('No active mosque membership was found for this account.');
+        const message = 'No active mosque membership was found for this account.';
+        setError(message);
+        cogoToast.error(message);
       } else if (options.length === 1) {
         await signInToMosque(options[0].slug);
       } else {
@@ -118,7 +134,9 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
         setStep('mosque');
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to verify your credentials.');
+      const message = cause instanceof Error ? cause.message : 'Unable to verify your credentials.';
+      setError(message);
+      cogoToast.error(message);
     } finally {
       setPending(false);
     }
@@ -141,13 +159,35 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
             <>
               <div className="auth-field">
                 <label htmlFor="mosque-login-email">Email</label>
-                <input id="mosque-login-email" className="form-control" type="email" autoComplete="username"
-                  value={email} onChange={(event) => setEmail(event.target.value)} required />
+                <input id="mosque-login-email" name="email" className={`form-control${fieldErrors.email ? ' is-invalid' : ''}`} type="email" autoComplete="username"
+                  value={email} onChange={(event) => {
+                    setEmail(event.target.value);
+                    setFieldErrors((current) => {
+                      const next = { ...current };
+                      delete next.email;
+                      return next;
+                    });
+                  }}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? fieldErrorId('mosque-login-email') : undefined}
+                  required />
+                {fieldErrors.email && <p className="field-error" id={fieldErrorId('mosque-login-email')} role="alert">{fieldErrors.email}</p>}
               </div>
               <div className="auth-field">
                 <label htmlFor="mosque-login-password">Password</label>
-                <PasswordField id="mosque-login-password" className="form-control" autoComplete="current-password"
-                  value={password} onChange={(event) => setPassword(event.target.value)} required />
+                <PasswordField id="mosque-login-password" name="password" className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`} autoComplete="current-password"
+                  value={password} onChange={(event) => {
+                    setPassword(event.target.value);
+                    setFieldErrors((current) => {
+                      const next = { ...current };
+                      delete next.password;
+                      return next;
+                    });
+                  }}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? fieldErrorId('mosque-login-password') : undefined}
+                  required />
+                {fieldErrors.password && <p className="field-error" id={fieldErrorId('mosque-login-password')} role="alert">{fieldErrors.password}</p>}
               </div>
               <button className="btn btn-success auth-submit" type="submit" disabled={pending}>
                 {pending ? 'Signing in…' : 'Sign in'}
@@ -185,9 +225,16 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
         {step === 'credentials' && (
           <>
             <Link className="auth-forgot" href="/forgot-password">Forgot password?</Link>
-            <p className="mt-4 text-center text-sm text-[var(--text-secondary)]">
-              Need an account? Ask your mosque administrator.
-            </p>
+            {role === 'user' && (
+              <p className="mt-4 text-center text-sm text-[var(--text-secondary)]">
+                Managing a mosque? <Link href="/signup">Register your mosque</Link>
+              </p>
+            )}
+            {role === 'user' && (
+              <p className="mt-2 text-center text-sm text-[var(--text-secondary)]">
+                Need a member account? Ask your mosque administrator.
+              </p>
+            )}
           </>
         )}
         <Link className="auth-forgot" href="/">Return to public mosque search</Link>

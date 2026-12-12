@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { signOut, useSession } from 'next-auth/react';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import cogoToast from '../../utils/cogoToast';
+import { fieldErrorId, FormFieldErrors, validateFormFields } from '../../utils/form-validation';
 
 type WorkspaceSection = 'overview' | 'donations' | 'expenses' | 'assets' | 'events' | 'volunteers' | 'prayer-schedule' | 'members' | 'assistant';
 type ApiRecord = Record<string, unknown>;
@@ -40,6 +42,7 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});
   const [assistantPrompt, setAssistantPrompt] = useState('');
   const [assistantAnswer, setAssistantAnswer] = useState('');
   const [assistantDraft, setAssistantDraft] = useState<DraftRecord | null>(null);
@@ -55,6 +58,25 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
     [permissionList],
   );
   const mosqueName = user?.tenantSlug === slug ? 'Mosque workspace' : 'Smart MosqueAI';
+
+  function clearFieldError(name: string) {
+    setFieldErrors((current) => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  }
+
+  function handleFormChange(event: FormEvent<HTMLFormElement>) {
+    const target = event.target;
+    if (
+      (target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)
+      && target.name
+    ) {
+      clearFieldError(target.name);
+    }
+  }
 
   const request = useCallback(async (path: string, init?: RequestInit): Promise<unknown> => {
     const response = await fetch(`/api/mosque/${path}`, {
@@ -125,6 +147,12 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
   async function submitResource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    const validationErrors = validateFormFields(form);
+    setFieldErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      cogoToast.error('Please correct the highlighted fields.');
+      return;
+    }
     const values = new FormData(form);
     const raw = Object.fromEntries(values.entries());
     const body: Record<string, unknown> = Object.fromEntries(
@@ -142,6 +170,7 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
         body.permissions = rolePermissions.split(',').map((value) => value.trim()).filter(Boolean);
         body.name = roleName;
         body.key = customRoleKey;
+        delete body.customRoleName;
       }
     } else if (section === 'volunteers' && form.dataset.form === 'assignment') {
       route = 'volunteers/assignments';
@@ -161,7 +190,9 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
         body: JSON.stringify(body),
       });
       form.reset();
+      setFieldErrors({});
       setNotice('Saved successfully.');
+      cogoToast.success('Saved successfully.');
       if (section === 'members' && form.dataset.form === 'role') {
         setRoleName('');
         setCustomRoleKey('CUSTOM_ROLE');
@@ -169,7 +200,9 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
       }
       await loadSection(section);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'The record could not be saved.');
+      const message = cause instanceof Error ? cause.message : 'The record could not be saved.';
+      setError(message);
+      cogoToast.error(message);
     } finally {
       setSaving(false);
     }
@@ -223,6 +256,12 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
   async function savePaymentSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    const validationErrors = validateFormFields(form);
+    setFieldErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      cogoToast.error('Please correct the highlighted fields.');
+      return;
+    }
     const values = new FormData(form);
     setSaving(true);
     setError('');
@@ -237,9 +276,13 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
         }),
       });
       form.reset();
+      setFieldErrors({});
       setNotice('Online donation settings saved. The merchant password remains encrypted and hidden.');
+      cogoToast.success('Online donation settings saved.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Online donation settings could not be saved.');
+      const message = cause instanceof Error ? cause.message : 'Online donation settings could not be saved.';
+      setError(message);
+      cogoToast.error(message);
     } finally {
       setSaving(false);
     }
@@ -247,6 +290,12 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
 
   async function askAssistant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const validationErrors = validateFormFields(event.currentTarget);
+    setFieldErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) {
+      cogoToast.error('Please correct the highlighted fields.');
+      return;
+    }
     setSaving(true);
     setError('');
     setNotice('');
@@ -265,8 +314,11 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
           setAssistantAnswer((current) => `${current}\n${JSON.stringify(result.data, null, 2)}`);
         }
       }
+      cogoToast.success('Assistant response is ready.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Assistant request failed.');
+      const message = cause instanceof Error ? cause.message : 'Assistant request failed.';
+      setError(message);
+      cogoToast.error(message);
     } finally {
       setSaving(false);
     }
@@ -320,7 +372,7 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
           <p className="mosque-workspace-role">{user.membershipRole?.replaceAll('_', ' ') ?? 'Member'}</p>
           <nav aria-label="Workspace sections">
             {visibleSections.map((item) => (
-              <button key={item} type="button" className={section === item ? 'active' : ''} onClick={() => { setSection(item); setError(''); setNotice(''); void loadSection(item); }}>
+              <button key={item} type="button" className={section === item ? 'active' : ''} onClick={() => { setSection(item); setError(''); setNotice(''); setFieldErrors({}); void loadSection(item); }}>
                 {sectionLabels[item]}
               </button>
             ))}
@@ -339,9 +391,21 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
           {!loading && section === 'assistant' && (
             <section className="mosque-panel-card mosque-workspace-assistant">
               <p>Ask about your mosque records or prepare a supported task. Any change is only saved after you review and confirm the draft.</p>
-              <form onSubmit={askAssistant}>
+              <form noValidate onSubmit={askAssistant} onChange={handleFormChange}>
                 <label htmlFor="workspace-assistant">Message</label>
-                <textarea id="workspace-assistant" rows={4} value={assistantPrompt} onChange={(event) => setAssistantPrompt(event.target.value)} placeholder="e.g. Record a 500 BDT individual donation today" required minLength={2} />
+                <textarea
+                  id="workspace-assistant"
+                  name="message"
+                  rows={4}
+                  value={assistantPrompt}
+                  aria-invalid={Boolean(fieldErrors.message)}
+                  aria-describedby={fieldErrors.message ? fieldErrorId('message') : undefined}
+                  onChange={(event) => setAssistantPrompt(event.target.value)}
+                  placeholder="e.g. Record a 500 BDT individual donation today"
+                  required
+                  minLength={2}
+                />
+                <InlineFieldError name="message" message={fieldErrors.message} />
                 <button className="mosque-primary-button" disabled={saving}>{saving ? 'Working…' : 'Ask Smart MosqueAI'}</button>
               </form>
               {assistantAnswer && <pre className="mosque-assistant-workspace-answer">{assistantAnswer}</pre>}
@@ -361,8 +425,12 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
                 <section className="mosque-panel-card mosque-workspace-form-card">
                   <h3>Configure online donations</h3>
                   <p>Your mosque&apos;s SSLCommerz merchant credentials are encrypted at rest. Leave the password blank to keep the current one.</p>
-                  <form onSubmit={savePaymentSettings} className="mosque-workspace-form">
-                    <label>Store ID<input name="storeId" autoComplete="off" required /></label>
+                  <form noValidate onSubmit={savePaymentSettings} onChange={handleFormChange} className="mosque-workspace-form">
+                    <label>
+                      Store ID
+                      <input name="storeId" autoComplete="off" required aria-invalid={Boolean(fieldErrors.storeId)} aria-describedby={fieldErrors.storeId ? fieldErrorId('storeId') : undefined} />
+                      <InlineFieldError name="storeId" message={fieldErrors.storeId} />
+                    </label>
                     <label>Store password<input name="storePassword" type="password" autoComplete="new-password" /></label>
                     <label className="mosque-platform-check"><input name="sandbox" type="checkbox" defaultChecked /> Use SSLCommerz sandbox</label>
                     <button className="mosque-primary-button" disabled={saving}>{saving ? 'Saving…' : 'Save payment settings'}</button>
@@ -382,22 +450,23 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
               {section !== 'members' && section !== 'prayer-schedule' && (
                 <section className="mosque-panel-card mosque-workspace-form-card">
                   <h3>{section === 'donations' ? 'Record a donation' : `Add ${sectionLabels[section].toLowerCase().replace(/s$/, '')}`}</h3>
-                  <form onSubmit={submitResource} className="mosque-workspace-form">
-                    <ResourceForm section={section} roles={roles} />
+                  <form noValidate onSubmit={submitResource} onChange={handleFormChange} className="mosque-workspace-form">
+                    <ResourceForm section={section} roles={roles} fieldErrors={fieldErrors} />
                     <button className="mosque-primary-button" disabled={saving}>{saving ? 'Saving…' : 'Save record'}</button>
                   </form>
                   {section === 'volunteers' && (
-                    <form data-form="assignment" onSubmit={submitResource} className="mosque-workspace-form">
+                    <form noValidate data-form="assignment" onSubmit={submitResource} onChange={handleFormChange} className="mosque-workspace-form">
                       <h4>Assign a volunteer</h4>
                       <label>Volunteer
-                        <select name="volunteerId" required defaultValue="">
+                        <select name="volunteerId" required defaultValue="" aria-invalid={Boolean(fieldErrors.volunteerId)} aria-describedby={fieldErrors.volunteerId ? fieldErrorId('volunteerId') : undefined}>
                           <option value="" disabled>Select volunteer</option>
                           {(records.volunteers ?? []).map((volunteer) => (
                             <option key={String(volunteer.id)} value={String(volunteer.id)}>{String(volunteer.name)}</option>
                           ))}
                         </select>
+                        <InlineFieldError name="volunteerId" message={fieldErrors.volunteerId} />
                       </label>
-                      <label>Duty<input name="duty" minLength={2} required /></label>
+                      <label>Duty<input name="duty" minLength={2} required aria-invalid={Boolean(fieldErrors.duty)} aria-describedby={fieldErrors.duty ? fieldErrorId('duty') : undefined} /><InlineFieldError name="duty" message={fieldErrors.duty} /></label>
                       <label>Related event (optional)
                         <select name="eventId" defaultValue="">
                           <option value="">No event</option>
@@ -415,9 +484,9 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
               {section === 'members' && can('roles:manage') && (
                 <section className="mosque-panel-card mosque-workspace-form-card">
                   <h3>Create a custom role</h3>
-                  <form data-form="role" onSubmit={submitResource} className="mosque-workspace-form">
-                    <label>Role name<input value={roleName} onChange={(event) => setRoleName(event.target.value)} required /></label>
-                    <label>Role key (uppercase, e.g. LIBRARIAN)<input value={customRoleKey} onChange={(event) => setCustomRoleKey(event.target.value.toUpperCase())} required /></label>
+                  <form noValidate data-form="role" onSubmit={submitResource} onChange={handleFormChange} className="mosque-workspace-form">
+                    <label>Role name<input name="customRoleName" value={roleName} onChange={(event) => setRoleName(event.target.value)} required aria-invalid={Boolean(fieldErrors.customRoleName)} aria-describedby={fieldErrors.customRoleName ? fieldErrorId('customRoleName') : undefined} /><InlineFieldError name="customRoleName" message={fieldErrors.customRoleName} /></label>
+                    <label>Role key (uppercase, e.g. LIBRARIAN)<input name="key" pattern="[A-Z][A-Z0-9_]*" value={customRoleKey} onChange={(event) => setCustomRoleKey(event.target.value.toUpperCase())} required aria-invalid={Boolean(fieldErrors.key)} aria-describedby={fieldErrors.key ? fieldErrorId('key') : undefined} /><InlineFieldError name="key" message={fieldErrors.key} /></label>
                     <label>Permissions (comma-separated)<input value={rolePermissions} onChange={(event) => setRolePermissions(event.target.value)} placeholder="events:read, prayer-schedule:read" /></label>
                     <button className="mosque-primary-button" disabled={saving}>Create role</button>
                   </form>
@@ -426,8 +495,8 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
               {section === 'prayer-schedule' && (
                 <section className="mosque-panel-card mosque-workspace-form-card">
                   <h3>Publish Jamaat times</h3>
-                  <form onSubmit={submitResource} className="mosque-workspace-form">
-                    <ResourceForm section={section} roles={roles} />
+                  <form noValidate onSubmit={submitResource} onChange={handleFormChange} className="mosque-workspace-form">
+                    <ResourceForm section={section} roles={roles} fieldErrors={fieldErrors} />
                     <button className="mosque-primary-button" disabled={saving}>Save schedule</button>
                   </form>
                 </section>
@@ -436,9 +505,9 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
                 <h3>{sectionLabels[section]}</h3>
                 {section === 'donations' && summary && <SummaryCards summary={summary} />}
                 {section === 'members' && can('members:create') && (
-                  <form onSubmit={submitResource} className="mosque-workspace-form mosque-member-create-form">
+                  <form noValidate onSubmit={submitResource} onChange={handleFormChange} className="mosque-workspace-form mosque-member-create-form">
                     <h4>Add a member</h4>
-                    <ResourceForm section="members" roles={roles} roleKey={memberRoleKey} onRoleChange={setMemberRoleKey} />
+                    <ResourceForm section="members" roles={roles} roleKey={memberRoleKey} onRoleChange={setMemberRoleKey} fieldErrors={fieldErrors} />
                     <button className="mosque-primary-button" disabled={saving}>Add member</button>
                   </form>
                 )}
@@ -481,15 +550,17 @@ function ResourceForm({
   roles,
   roleKey,
   onRoleChange,
+  fieldErrors,
 }: {
   section: WorkspaceSection;
   roles: ApiRecord[];
   roleKey?: string;
   onRoleChange?: (key: string) => void;
+  fieldErrors: FormFieldErrors;
 }) {
   if (section === 'donations') {
     return <>
-      <label>Amount (BDT)<input type="number" name="amount" min="0.01" step="0.01" required /></label>
+      <label>Amount (BDT)<input type="number" name="amount" min="0.01" step="0.01" required aria-invalid={Boolean(fieldErrors.amount)} aria-describedby={fieldErrors.amount ? fieldErrorId('amount') : undefined} /><InlineFieldError name="amount" message={fieldErrors.amount} /></label>
       <label>Donation frequency/type<select name="type" defaultValue="INDIVIDUAL"><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option><option value="INDIVIDUAL">Individual</option></select></label>
       <label>Donor name (optional)<input name="donorName" /></label>
       <label>Member ID (optional)<input name="donorMembershipId" /></label>
@@ -498,45 +569,45 @@ function ResourceForm({
   }
   if (section === 'expenses') {
     return <>
-      <label>Category<input name="category" required /></label>
-      <label>Description<input name="description" required /></label>
-      <label>Amount (BDT)<input type="number" name="amount" min="0.01" step="0.01" required /></label>
-      <label>Date<input type="date" name="incurredAt" required /></label>
-      <label>Receipt URL (HTTPS)<input type="url" name="receiptUrl" /></label>
+      <label>Category<input name="category" required aria-invalid={Boolean(fieldErrors.category)} aria-describedby={fieldErrors.category ? fieldErrorId('category') : undefined} /><InlineFieldError name="category" message={fieldErrors.category} /></label>
+      <label>Description<input name="description" required aria-invalid={Boolean(fieldErrors.description)} aria-describedby={fieldErrors.description ? fieldErrorId('description') : undefined} /><InlineFieldError name="description" message={fieldErrors.description} /></label>
+      <label>Amount (BDT)<input type="number" name="amount" min="0.01" step="0.01" required aria-invalid={Boolean(fieldErrors.amount)} aria-describedby={fieldErrors.amount ? fieldErrorId('amount') : undefined} /><InlineFieldError name="amount" message={fieldErrors.amount} /></label>
+      <label>Date<input type="date" name="incurredAt" required aria-invalid={Boolean(fieldErrors.incurredAt)} aria-describedby={fieldErrors.incurredAt ? fieldErrorId('incurredAt') : undefined} /><InlineFieldError name="incurredAt" message={fieldErrors.incurredAt} /></label>
+      <label>Receipt URL (HTTPS)<input type="url" name="receiptUrl" aria-invalid={Boolean(fieldErrors.receiptUrl)} aria-describedby={fieldErrors.receiptUrl ? fieldErrorId('receiptUrl') : undefined} /><InlineFieldError name="receiptUrl" message={fieldErrors.receiptUrl} /></label>
     </>;
   }
   if (section === 'assets') {
     return <>
-      <label>Asset name<input name="name" required /></label>
-      <label>Category<input name="category" required /></label>
+      <label>Asset name<input name="name" required aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? fieldErrorId('name') : undefined} /><InlineFieldError name="name" message={fieldErrors.name} /></label>
+      <label>Category<input name="category" required aria-invalid={Boolean(fieldErrors.category)} aria-describedby={fieldErrors.category ? fieldErrorId('category') : undefined} /><InlineFieldError name="category" message={fieldErrors.category} /></label>
       <label>Location<input name="location" /></label>
       <label>Condition<input name="condition" /></label>
-      <label>Purchase value (BDT)<input type="number" name="purchaseValue" min="0" step="0.01" /></label>
+      <label>Purchase value (BDT)<input type="number" name="purchaseValue" min="0" step="0.01" aria-invalid={Boolean(fieldErrors.purchaseValue)} aria-describedby={fieldErrors.purchaseValue ? fieldErrorId('purchaseValue') : undefined} /><InlineFieldError name="purchaseValue" message={fieldErrors.purchaseValue} /></label>
       <label>Purchase date<input type="date" name="purchaseDate" /></label>
       <label>Maintenance notes<input name="maintenanceNotes" /></label>
     </>;
   }
   if (section === 'events') {
     return <>
-      <label>Event title<input name="title" required /></label>
+      <label>Event title<input name="title" required aria-invalid={Boolean(fieldErrors.title)} aria-describedby={fieldErrors.title ? fieldErrorId('title') : undefined} /><InlineFieldError name="title" message={fieldErrors.title} /></label>
       <label>Location<input name="location" /></label>
-      <label>Starts at<input type="datetime-local" name="startsAt" required /></label>
-      <label>Ends at<input type="datetime-local" name="endsAt" /></label>
+      <label>Starts at<input type="datetime-local" name="startsAt" required aria-invalid={Boolean(fieldErrors.startsAt)} aria-describedby={fieldErrors.startsAt ? fieldErrorId('startsAt') : undefined} /><InlineFieldError name="startsAt" message={fieldErrors.startsAt} /></label>
+      <label>Ends at<input type="datetime-local" name="endsAt" aria-invalid={Boolean(fieldErrors.endsAt)} aria-describedby={fieldErrors.endsAt ? fieldErrorId('endsAt') : undefined} /><InlineFieldError name="endsAt" message={fieldErrors.endsAt} /></label>
       <label>Description<textarea name="description" rows={3} /></label>
     </>;
   }
   if (section === 'volunteers') {
     return <>
-      <label>Volunteer name<input name="name" required /></label>
+      <label>Volunteer name<input name="name" required aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? fieldErrorId('name') : undefined} /><InlineFieldError name="name" message={fieldErrors.name} /></label>
       <label>Phone<input name="phone" /></label>
-      <label>Email<input type="email" name="email" /></label>
+      <label>Email<input type="email" name="email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? fieldErrorId('email') : undefined} /><InlineFieldError name="email" message={fieldErrors.email} /></label>
       <label>Skills (comma-separated)<input name="skills" /></label>
       <label>Availability<input name="availability" /></label>
     </>;
   }
   if (section === 'prayer-schedule') {
     return <>
-      <label>Date<input type="date" name="date" required /></label>
+      <label>Date<input type="date" name="date" required aria-invalid={Boolean(fieldErrors.date)} aria-describedby={fieldErrors.date ? fieldErrorId('date') : undefined} /><InlineFieldError name="date" message={fieldErrors.date} /></label>
       <label>Fajr Jamaat<input type="time" name="fajrJamaat" /></label>
       <label>Dhuhr Jamaat<input type="time" name="dhuhrJamaat" /></label>
       <label>Asr Jamaat<input type="time" name="asrJamaat" /></label>
@@ -548,9 +619,9 @@ function ResourceForm({
   }
   if (section === 'members') {
     return <>
-      <label>Name<input name="name" required /></label>
-      <label>Email<input type="email" name="email" required /></label>
-      <label>Temporary password<input type="password" name="password" minLength={12} required /></label>
+      <label>Name<input name="name" required aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? fieldErrorId('name') : undefined} /><InlineFieldError name="name" message={fieldErrors.name} /></label>
+      <label>Email<input type="email" name="email" required aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? fieldErrorId('email') : undefined} /><InlineFieldError name="email" message={fieldErrors.email} /></label>
+      <label>Temporary password<input type="password" name="password" minLength={12} required aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? fieldErrorId('password') : undefined} /><InlineFieldError name="password" message={fieldErrors.password} /></label>
       <p>If this email already has an account, its current password stays unchanged.</p>
       <label>Role<select name="roleKey" value={roleKey ?? 'MEMBER'} onChange={(event) => onRoleChange?.(event.target.value)}>{roles.map((role) => <option key={String(role.key)} value={String(role.key)}>{String(role.name)}</option>)}</select></label>
     </>;
@@ -679,4 +750,9 @@ function readMessage(value: unknown, fallback: string): string {
     if (Array.isArray(message)) return message.filter((entry): entry is string => typeof entry === 'string').join(' ');
   }
   return fallback;
+}
+
+function InlineFieldError({ name, message }: { name: string; message?: string }) {
+  if (!message) return null;
+  return <span id={fieldErrorId(name)} className="field-error" role="alert">{message}</span>;
 }

@@ -3,6 +3,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import cogoToast from '../../utils/cogoToast';
+import { validateFormFields } from '../../utils/form-validation';
 
 type Plan = { id: number; name: string; price: string | number; currency: string };
 type FormValues = {
@@ -72,6 +74,7 @@ export default function PlatformTenantCreate() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: FormErrors = {};
+    Object.assign(nextErrors, validateFormFields(event.currentTarget));
     if (!values.tenant_name.trim()) nextErrors.tenant_name = 'Enter a canteen name.';
     if (!values.name.trim()) nextErrors.name = 'Enter the owner name.';
     if (!values.username.trim()) nextErrors.username = 'Enter a username.';
@@ -111,6 +114,7 @@ export default function PlatformTenantCreate() {
             Object.entries(validationErrors).map(([field, messages]) => [field, firstError(messages)])
           ) as FormErrors;
           setErrors(mapped);
+          cogoToast.error('Please correct the highlighted canteen details.');
           return;
         }
         const message = result && typeof result === 'object' && 'message' in result
@@ -121,9 +125,12 @@ export default function PlatformTenantCreate() {
       if (!result || typeof result !== 'object' || !('tenant' in result) || !result.tenant || typeof result.tenant !== 'object' || !('id' in result.tenant)) {
         throw new Error('The create-canteen response was invalid.');
       }
+      cogoToast.success('Canteen created successfully.');
       router.replace(`/platform/tenants/${String(result.tenant.id)}`);
     } catch (reason) {
-      setPageError(reason instanceof Error ? reason.message : 'Could not create the canteen.');
+      const message = reason instanceof Error ? reason.message : 'Could not create the canteen.';
+      setPageError(message);
+      cogoToast.error(message);
     } finally {
       setPending(false);
     }
@@ -151,7 +158,7 @@ export default function PlatformTenantCreate() {
         <form noValidate onSubmit={submit} className="platform-panel mt-5 grid gap-4 md:grid-cols-2">
           <div className="auth-field">
             <label htmlFor="tenant-name">Canteen name</label>
-            <input id="tenant-name" className={`form-control${errors.tenant_name ? ' is-invalid' : ''}`}
+            <input id="tenant-name" name="tenant_name" required className={`form-control${errors.tenant_name ? ' is-invalid' : ''}`}
               value={values.tenant_name} aria-invalid={Boolean(errors.tenant_name)}
               aria-describedby={errors.tenant_name ? 'tenant-name-error' : undefined}
               onChange={(event) => update('tenant_name', event.target.value)} />
@@ -159,7 +166,7 @@ export default function PlatformTenantCreate() {
           </div>
           <div className="auth-field">
             <label htmlFor="owner-name">Initial administrator name</label>
-            <input id="owner-name" className={`form-control${errors.name ? ' is-invalid' : ''}`}
+            <input id="owner-name" name="name" required className={`form-control${errors.name ? ' is-invalid' : ''}`}
               value={values.name} aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? 'owner-name-error' : undefined}
               onChange={(event) => update('name', event.target.value)} />
@@ -167,7 +174,7 @@ export default function PlatformTenantCreate() {
           </div>
           <div className="auth-field">
             <label htmlFor="owner-username">Administrator username</label>
-            <input id="owner-username" className={`form-control${errors.username ? ' is-invalid' : ''}`}
+            <input id="owner-username" name="username" required className={`form-control${errors.username ? ' is-invalid' : ''}`}
               value={values.username} aria-invalid={Boolean(errors.username)}
               aria-describedby={errors.username ? 'owner-username-error' : undefined}
               onChange={(event) => update('username', event.target.value)} />
@@ -175,7 +182,7 @@ export default function PlatformTenantCreate() {
           </div>
           <div className="auth-field">
             <label htmlFor="owner-email">Administrator email</label>
-            <input id="owner-email" type="email" className={`form-control${errors.email ? ' is-invalid' : ''}`}
+            <input id="owner-email" name="email" type="email" required className={`form-control${errors.email ? ' is-invalid' : ''}`}
               value={values.email} aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'owner-email-error' : undefined}
               onChange={(event) => update('email', event.target.value)} />
@@ -183,7 +190,7 @@ export default function PlatformTenantCreate() {
           </div>
           <div className="auth-field">
             <label htmlFor="owner-phone">Administrator phone</label>
-            <input id="owner-phone" type="tel" className={`form-control${errors.phone ? ' is-invalid' : ''}`}
+            <input id="owner-phone" name="phone" type="tel" required className={`form-control${errors.phone ? ' is-invalid' : ''}`}
               value={values.phone} aria-invalid={Boolean(errors.phone)}
               aria-describedby={errors.phone ? 'owner-phone-error' : undefined}
               onChange={(event) => update('phone', event.target.value)} />
@@ -191,7 +198,7 @@ export default function PlatformTenantCreate() {
           </div>
           <div className="auth-field">
             <label htmlFor="tenant-plan">Subscription plan</label>
-            <select id="tenant-plan" className={`form-control${errors.plan_id ? ' is-invalid' : ''}`}
+            <select id="tenant-plan" name="plan_id" required className={`form-control${errors.plan_id ? ' is-invalid' : ''}`}
               value={values.plan_id} aria-invalid={Boolean(errors.plan_id)}
               aria-describedby={errors.plan_id ? 'tenant-plan-error' : undefined}
               disabled={loadingPlans || plans.length === 0}
@@ -207,7 +214,7 @@ export default function PlatformTenantCreate() {
           </div>
           <div className="auth-field">
             <label htmlFor="owner-password">Initial password</label>
-            <input id="owner-password" type="password" autoComplete="new-password"
+            <input id="owner-password" name="password" type="password" required minLength={12} autoComplete="new-password"
               className={`form-control${errors.password ? ' is-invalid' : ''}`}
               value={values.password} aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'owner-password-error' : undefined}
@@ -216,7 +223,7 @@ export default function PlatformTenantCreate() {
           </div>
           <div className="auth-field">
             <label htmlFor="owner-password-confirmation">Confirm initial password</label>
-            <input id="owner-password-confirmation" type="password" autoComplete="new-password"
+            <input id="owner-password-confirmation" name="password_confirmation" type="password" required autoComplete="new-password"
               className={`form-control${errors.password_confirmation ? ' is-invalid' : ''}`}
               value={values.password_confirmation} aria-invalid={Boolean(errors.password_confirmation)}
               aria-describedby={errors.password_confirmation ? 'owner-password-confirmation-error' : undefined}

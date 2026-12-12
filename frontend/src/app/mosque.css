@@ -3,6 +3,8 @@
   --mosque-muted: #64736c;
   --mosque-green: #12664b;
   --mosque-deep-green: #0e4938;
+  --mosque-action: #24515c;
+  --mosque-action-hover: #173c46;
   --mosque-gold: #d7a94b;
   --mosque-line: #e4e9e3;
   --mosque-cream: #f7f8f2;
@@ -140,14 +142,14 @@
 }
 
 .mosque-primary-button {
-  background: var(--mosque-green);
+  background: var(--mosque-action);
   color: white !important;
   box-shadow: 0 8px 18px rgb(18 102 75 / 14%);
 }
 
 .mosque-primary-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: var(--mosque-deep-green);
+  background: var(--mosque-action-hover);
 }
 
 .mosque-secondary-button,
@@ -1358,7 +1360,7 @@
 }
 
 .auth-brand {
-  background: linear-gradient(145deg, #18735b 0%, #0c493e 100%);
+  background: linear-gradient(145deg, #34717b 0%, #153e48 100%);
   box-shadow: 0 8px 18px rgb(15 83 65 / 18%);
 }
 
@@ -1367,13 +1369,13 @@
 }
 
 .auth-card .auth-submit {
-  border-color: #145746;
-  background: #145746;
+  border-color: var(--mosque-action);
+  background: var(--mosque-action);
 }
 
 .auth-card .auth-submit:hover:not(:disabled) {
-  border-color: #0e4038;
-  background: #0e4038;
+  border-color: var(--mosque-action-hover);
+  background: var(--mosque-action-hover);
 }
 
 .mosque-workspace-topbar {
@@ -1724,4 +1726,273 @@
   .mosque-inline-error {
     display: none !important;
   }
+}
+
+html.dark {
+  --mosque-ink: #e6edf7;
+  --mosque-muted: #9aa8bb;
+  --mosque-green: #73d3ad;
+  --mosque-deep-green: #e4efe8;
+  --mosque-gold: #e5c779;
+  --mosque-line: #2a3848;
+  --mosque-cream: #182337;
+  --mosque-white: #121b2b;
+  --mosque-action: #356c74;
+  --mosque-action-hover: #28555d;
+}
+
+html.dark .mosque-home,
+html.dark .mosque-profile-page {
+  background: var(--app-bg);
+  color: var(--text-primary);
+}
+
+html.dark .mosque-nav nav a,
+html.dark .mosque-footer a {
+  color: var(--text-secondary) !important;
+}
+
+html.dark .mosque-nav nav .mosque-nav-cta {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--mosque-deep-green) !important;
+}
+
+html.dark .mosque-hero {
+  background:
+    radial-gradient(ellipse at 86% 20%, rgb(212 176 91 / 10%), transparent 32%),
+    linear-gradient(118deg, #101a22 0%, #14231f 100%);
+}
+
+html.dark .mosque-hero h1 span,
+html.dark .mosque-hero-trust,
+html.dark .mosque-result-city,
+html.dark .mosque-footer {
+  color: var(--text-secondary);
+}
+
+html.dark .mosque-search-form,
+html.dark .mosque-result-card,
+html.dark .mosque-empty-state,
+html.dark .mosque-qr-card,
+html.dark .mosque-schedule-list article,
+html.dark .mosque-event-list article {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+html.dark .mosque-search-form label,
+html.dark .mosque-assistant-card label,
+html.dark .mosque-donation-form label {
+  color: var(--text-primary);
+}
+
+html.dark .mosque-search-form input,
+html.dark .mosque-assistant-card textarea,
+html.dark .mosque-donation-form input,
+html.dark .mosque-donation-form select {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  color-scheme: dark;
+}
+
+html.dark .mosque-card-mark {
+  background: #19352f;
+}
+
+html.dark .mosque-assistant-section,
+html.dark .mosque-profile-hero {
+  background:
+    radial-gradient(ellipse at 90% 0, rgb(212 176 91 / 8%), transparent 35%),
+    #111c25;
+}
+
+html.dark .mosque-assistant-example {
+  color: var(--text-secondary);
+}
+
+html.dark .mosque-assistant-card,
+html.dark .mosque-panel-card {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+html.dark .mosque-donation-summary {
+  background: #19352f;
+  color: #d3efe3;
+}
+
+html.dark .mosque-workspace-page,
+html.dark .mosque-platform-page {
+  background:
+    radial-gradient(ellipse at 92% 3%, rgb(212 176 91 / 7%), transparent 28%),
+    var(--app-bg);
+  color: var(--text-primary);
+}
+
+html.dark .mosque-workspace-topbar {
+  border-bottom-color: var(--border);
+  background: rgb(18 27 43 / 94%);
+  color: var(--text-primary);
+}
+
+html.dark .mosque-workspace-topbar nav a,
+html.dark .mosque-workspace-topbar button,
+html.dark .mosque-workspace-topbar nav button {
+  color: var(--text-primary);
+}
+
+html.dark .mosque-workspace-sidebar {
+  border-color: var(--border);
+  background:
+    radial-gradient(circle at 0 0, rgb(194 157 74 / 10%), transparent 35%),
+    linear-gradient(165deg, #102d2c 0%, #091d20 100%);
+}
+
+html.dark .mosque-workspace-sidebar nav button {
+  color: #d5e2dc;
+}
+
+html.dark .mosque-workspace-sidebar nav button:hover,
+html.dark .mosque-workspace-sidebar nav button.active {
+  background: rgb(255 255 255 / 9%);
+  color: #fff;
+}
+
+html.dark .mosque-workspace-content,
+html.dark .mosque-platform-content {
+  color: var(--text-primary);
+}
+
+html.dark .mosque-workspace-form label,
+html.dark .mosque-record-list article > label {
+  color: var(--text-secondary);
+}
+
+html.dark .mosque-workspace-form input,
+html.dark .mosque-workspace-form select,
+html.dark .mosque-workspace-form textarea,
+html.dark .mosque-record-list select {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  color-scheme: dark;
+}
+
+html.dark .mosque-record-list article,
+html.dark .mosque-platform-table article {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+html.dark .mosque-record-list article > p {
+  border-color: var(--border);
+}
+
+html.dark .mosque-inline-error {
+  border-color: #63353a;
+  background: #321c24;
+  color: #ffb4ad;
+}
+
+html.dark .mosque-success-note {
+  background: #16392f;
+  color: #9be4c2;
+}
+
+html.dark .mosque-empty-state {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+}
+
+html.dark .mosque-status-pill {
+  background: #173a30;
+  color: #9be4c2 !important;
+}
+
+html.dark .mosque-status-pill.suspended {
+  background: #3a2028;
+  color: #ffb4ad !important;
+}
+
+html.dark .mosque-platform-actions a,
+html.dark .mosque-platform-actions button {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+html.dark .mosque-assistant-workspace-answer,
+html.dark .mosque-assistant-draft pre {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+html.dark .mosque-assistant-draft,
+html.dark .mosque-volunteer-assignments,
+html.dark .mosque-member-create-form {
+  border-color: var(--border);
+}
+
+html.dark .mosque-backup-warning {
+  border-color: #5b4926;
+  background: #302719;
+  color: #f0d99c;
+}
+
+html.dark .mosque-donation-qr-panel {
+  background: linear-gradient(145deg, #172438 0%, #14251f 100%);
+}
+
+html.dark .mosque-invite-modal {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+html.dark .mosque-modal-close,
+html.dark .admin-invite-email {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+html.dark .mosque-invite-qr {
+  border-color: var(--border);
+}
+
+html.dark .auth-page {
+  background:
+    radial-gradient(ellipse at 86% 12%, rgb(216 183 101 / 8%), transparent 30%),
+    linear-gradient(135deg, #0c1220 0%, #121d23 100%);
+}
+
+html.dark .auth-card {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+html.dark .auth-card h1 {
+  color: var(--text-primary);
+}
+
+html.dark .auth-eyebrow {
+  color: #e5c779;
+}
+
+html body form button:not([type="button"]):not([type="reset"]),
+html body form input[type="submit"] {
+  border-color: var(--mosque-action) !important;
+  background-color: var(--mosque-action) !important;
+  color: #fff !important;
+}
+
+html body form button:not([type="button"]):not([type="reset"]):hover:not(:disabled),
+html body form input[type="submit"]:hover:not(:disabled) {
+  border-color: var(--mosque-action-hover) !important;
+  background-color: var(--mosque-action-hover) !important;
 }

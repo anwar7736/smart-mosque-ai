@@ -14,6 +14,7 @@ import SupportChatMobileViewport from './SupportChatMobileViewport';
 import { useSupportRealtime, useSupportTyping, useSupportTypingIndicators, type SupportConversationReadEvent } from '../lib/support-realtime';
 import SupportMessageReceipt from './SupportMessageReceipt';
 import SupportMessageActions from './SupportMessageActions';
+import cogoToast from '../utils/cogoToast';
 
 type ChatPanel = 'member' | 'tenant-admin';
 
@@ -354,6 +355,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
         setSelectedId(data.id);
         setActiveConversation(data);
         await loadConversations();
+        cogoToast.success('Support conversation created.');
         return;
       }
 
@@ -367,8 +369,11 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
       setActiveConversation(data);
       setReply('');
       await loadConversations();
+      cogoToast.success('Message sent.');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Unable to send this message.');
+      const message = reason instanceof Error ? reason.message : 'Unable to send this message.';
+      setError(message);
+      cogoToast.error(message);
     } finally {
       setSending(false);
     }
@@ -505,6 +510,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
             <label className="support-messenger-search">
               <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" />
               <input
+                name="subject"
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -626,6 +632,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                     <div className="support-messenger-first-message-input">
                     <textarea
                       id="support-first-message"
+                      name="firstMessage"
                       value={firstMessage}
                       onChange={(event) => {
                         setFirstMessage(event.target.value);
@@ -825,6 +832,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
               <form noValidate onSubmit={sendMessage} className="support-messenger-composer">
                 <div className="support-messenger-input-wrap">
                   <textarea
+                    name="reply"
                     value={reply}
                     onChange={(event) => {
                       setReply(event.target.value);

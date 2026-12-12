@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
+import cogoToast from '../../utils/cogoToast';
 
 type MosqueSummary = {
   slug: string;
@@ -45,6 +46,7 @@ export default function MosquePublicHome() {
   const [question, setQuestion] = useState('');
   const [reply, setReply] = useState<AssistantReply | null>(null);
   const [assistantError, setAssistantError] = useState('');
+  const [assistantQuestionError, setAssistantQuestionError] = useState('');
   const [assistantBusy, setAssistantBusy] = useState(false);
   const [listening, setListening] = useState(false);
 
@@ -71,8 +73,11 @@ export default function MosquePublicHome() {
         throw new Error(readMessage(data, 'Could not load mosque search results.'));
       }
       setMosques(data as MosqueSummary[]);
+      cogoToast.success('Mosque search completed.');
     } catch (error) {
-      setSearchError(error instanceof Error ? error.message : 'Could not search mosques.');
+      const message = error instanceof Error ? error.message : 'Could not search mosques.';
+      setSearchError(message);
+      cogoToast.error(message);
     } finally {
       setSearching(false);
     }
@@ -81,7 +86,9 @@ export default function MosquePublicHome() {
   function useMyLocation() {
     setSearchError('');
     if (!navigator.geolocation) {
-      setSearchError('Location is not supported by this browser. Search by city or address instead.');
+      const message = 'Location is not supported by this browser. Search by city or address instead.';
+      setSearchError(message);
+      cogoToast.error(message);
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -93,15 +100,24 @@ export default function MosquePublicHome() {
         setCoordinates(location);
         void searchMosques(query, city, location);
       },
-      () => setSearchError('Location permission was not granted. You can still search by city or address.'),
+      () => {
+        const message = 'Location permission was not granted. You can still search by city or address.';
+        setSearchError(message);
+        cogoToast.error(message);
+      },
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 },
     );
   }
 
   async function askAssistant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (question.trim().length < 2) return;
+    if (question.trim().length < 2) {
+      setAssistantQuestionError('Enter at least 2 characters.');
+      cogoToast.error('Please correct the highlighted field.');
+      return;
+    }
     setAssistantBusy(true);
+    setAssistantQuestionError('');
     setAssistantError('');
     setReply(null);
     try {
@@ -118,8 +134,11 @@ export default function MosquePublicHome() {
         throw new Error(readMessage(data, 'The assistant could not answer right now.'));
       }
       setReply(data as AssistantReply);
+      cogoToast.success('Assistant response is ready.');
     } catch (error) {
-      setAssistantError(error instanceof Error ? error.message : 'The assistant could not answer right now.');
+      const message = error instanceof Error ? error.message : 'The assistant could not answer right now.';
+      setAssistantError(message);
+      cogoToast.error(message);
     } finally {
       setAssistantBusy(false);
     }
@@ -132,7 +151,9 @@ export default function MosquePublicHome() {
     };
     const Recognition = browserWindow.SpeechRecognition ?? browserWindow.webkitSpeechRecognition;
     if (!Recognition) {
-      setAssistantError('Voice input is not supported in this browser. Please type your question.');
+      const message = 'Voice input is not supported in this browser. Please type your question.';
+      setAssistantError(message);
+      cogoToast.error(message);
       return;
     }
     const recognition = new Recognition();
@@ -145,7 +166,9 @@ export default function MosquePublicHome() {
       setListening(false);
     };
     recognition.onerror = () => {
-      setAssistantError('Voice input could not be captured. Please try again or type your question.');
+      const message = 'Voice input could not be captured. Please try again or type your question.';
+      setAssistantError(message);
+      cogoToast.error(message);
       setListening(false);
     };
     recognition.onend = () => setListening(false);
@@ -224,9 +247,27 @@ export default function MosquePublicHome() {
           <div className="mosque-assistant-example">“Mohammadpur Limited Road 4-er kachhe kon masjid? Eshar Jamaat koytay?”</div>
         </div>
         <div className="mosque-assistant-card">
-          <form onSubmit={askAssistant}>
+          <form noValidate onSubmit={askAssistant}>
             <label htmlFor="mosque-assistant-question">Your question</label>
-            <textarea id="mosque-assistant-question" rows={3} value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask about nearby mosques, directions, or Jamaat times…" />
+            <textarea
+              id="mosque-assistant-question"
+              rows={3}
+              value={question}
+              aria-invalid={Boolean(assistantQuestionError)}
+              aria-describedby={assistantQuestionError ? 'mosque-assistant-question-error' : undefined}
+              onChange={(event) => {
+                setQuestion(event.target.value);
+                setAssistantQuestionError('');
+              }}
+              placeholder="Ask about nearby mosques, directions, or Jamaat times…"
+              required
+              minLength={2}
+            />
+            {assistantQuestionError && (
+              <span id="mosque-assistant-question-error" className="field-error" role="alert">
+                {assistantQuestionError}
+              </span>
+            )}
             <div className="mosque-assistant-controls">
               <button type="button" className="mosque-location-button" onClick={startVoiceInput} disabled={listening}>{listening ? 'Listening…' : 'Use voice'}</button>
               <button type="submit" className="mosque-primary-button" disabled={assistantBusy}>{assistantBusy ? 'Thinking…' : 'Ask assistant'}</button>
@@ -246,7 +287,6 @@ export default function MosquePublicHome() {
       <footer className="mosque-footer">
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>
         <p>Better information. Stronger local communities.</p>
-        <Link href="/platform/login">Platform administrator</Link>
       </footer>
     </main>
   );

@@ -3,9 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import PasswordField from '../PasswordField';
+import cogoToast from '../../utils/cogoToast';
+import { fieldErrorId, validateFormFields } from '../../utils/form-validation';
 
 type RecoveryStep = 'email' | 'otp' | 'password' | 'complete';
 type ApiError = { message?: string };
+type RecoveryFieldErrors = Partial<Record<'email' | 'otp' | 'password' | 'passwordConfirmation', string>>;
 
 async function postRecoveryRequest(
   basePath: string,
@@ -48,6 +51,7 @@ export default function PlatformPasswordRecovery({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<RecoveryFieldErrors>({});
   const [secondsRemaining, setSecondsRemaining] = useState(0);
 
   useEffect(() => {
@@ -65,7 +69,9 @@ export default function PlatformPasswordRecovery({
     try {
       const { response, data } = await postRecoveryRequest(basePath, 'send-otp', { email: email.trim() });
       if (!response.ok) {
-        setError(getErrorMessage(data, 'Unable to send a verification code. Please try again.'));
+        const message = getErrorMessage(data, 'Unable to send a verification code. Please try again.');
+        setError(message);
+        cogoToast.error(message);
         return;
       }
       const expiration = await postRecoveryRequest(basePath, 'otp-expiration', { email: email.trim() });
@@ -74,9 +80,12 @@ export default function PlatformPasswordRecovery({
       setNotice(isPlatform
         ? 'If this is the platform administrator email, a verification code has been sent.'
         : 'If this email has an active mosque account, a verification code has been sent.');
+      cogoToast.success('Verification code sent.');
       setStep('otp');
     } catch {
-      setError('Unable to send a verification code. Please try again.');
+      const message = 'Unable to send a verification code. Please try again.';
+      setError(message);
+      cogoToast.error(message);
     } finally {
       setPending(false);
     }
@@ -88,19 +97,31 @@ export default function PlatformPasswordRecovery({
     setNotice('');
 
     if (step === 'email') {
-      if (!email.trim()) {
-        setError('Enter your admin email.');
+      const nativeErrors = validateFormFields(event.currentTarget);
+      if (nativeErrors.email || nativeErrors['recovery-email']) {
+        setFieldErrors({ email: nativeErrors.email || nativeErrors['recovery-email'] });
         return;
       }
+      if (!email.trim()) {
+        setFieldErrors({ email: isPlatform ? 'Enter your admin email.' : 'Enter your email.' });
+        return;
+      }
+      setFieldErrors({});
       await sendCode();
       return;
     }
 
     if (step === 'otp') {
-      if (!/^\d{6}$/.test(otp)) {
-        setError('Enter the 6-digit verification code.');
+      const nativeErrors = validateFormFields(event.currentTarget);
+      if (nativeErrors.otp || nativeErrors['recovery-otp']) {
+        setFieldErrors({ otp: nativeErrors.otp || nativeErrors['recovery-otp'] });
         return;
       }
+      if (!/^\d{6}$/.test(otp)) {
+        setFieldErrors({ otp: 'Enter the 6-digit verification code.' });
+        return;
+      }
+      setFieldErrors({});
       setPending(true);
       try {
         const { response, data } = await postRecoveryRequest(basePath, 'verify-otp', {
@@ -108,7 +129,9 @@ export default function PlatformPasswordRecovery({
           otp,
         });
         if (!response.ok) {
-          setError(getErrorMessage(data, 'The verification code is invalid or expired.'));
+          const message = getErrorMessage(data, 'The verification code is invalid or expired.');
+          setFieldErrors({ otp: message });
+          cogoToast.error(message);
           return;
         }
         if (!data || typeof data !== 'object' || !('reset_token' in data)
@@ -119,7 +142,9 @@ export default function PlatformPasswordRecovery({
         setResetToken(data.reset_token);
         setStep('password');
       } catch {
-        setError('Unable to verify the code. Please try again.');
+        const message = 'Unable to verify the code. Please try again.';
+        setError(message);
+        cogoToast.error(message);
       } finally {
         setPending(false);
       }
@@ -127,14 +152,23 @@ export default function PlatformPasswordRecovery({
     }
 
     if (step === 'password') {
+      const nativeErrors = validateFormFields(event.currentTarget);
+      if (Object.keys(nativeErrors).length) {
+        setFieldErrors({
+          password: nativeErrors.password || nativeErrors['recovery-password'],
+          passwordConfirmation: nativeErrors.confirmation || nativeErrors.password_confirmation || nativeErrors['recovery-password-confirmation'],
+        });
+        return;
+      }
       if (password.length < 8) {
-        setError('Your password must be at least 8 characters.');
+        setFieldErrors({ password: 'Your password must be at least 8 characters.' });
         return;
       }
       if (password !== passwordConfirmation) {
-        setError('The passwords do not match.');
+        setFieldErrors({ passwordConfirmation: 'The passwords do not match.' });
         return;
       }
+      setFieldErrors({});
       setPending(true);
       try {
         const { response, data } = await postRecoveryRequest(basePath, 'reset', {
@@ -143,13 +177,18 @@ export default function PlatformPasswordRecovery({
           reset_token: resetToken,
         });
         if (!response.ok) {
-          setError(getErrorMessage(data, 'Unable to reset your password. Please restart the recovery process.'));
+          const message = getErrorMessage(data, 'Unable to reset your password. Please restart the recovery process.');
+          setError(message);
+          cogoToast.error(message);
           return;
         }
         setStep('complete');
         setNotice('Your password has been updated. Sign in with your new password.');
+        cogoToast.success('Password updated successfully.');
       } catch {
-        setError('Unable to reset your password. Please try again.');
+        const message = 'Unable to reset your password. Please try again.';
+        setError(message);
+        cogoToast.error(message);
       } finally {
         setPending(false);
       }
@@ -190,13 +229,23 @@ export default function PlatformPasswordRecovery({
                 <label htmlFor="recovery-email">{isPlatform ? 'Admin email' : 'Email'}</label>
                 <input
                   id="recovery-email"
+                  name="email"
                   type="email"
-                  className="form-control"
+                  className={`form-control${fieldErrors.email ? ' is-invalid' : ''}`}
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setFieldErrors((current) => ({ ...current, email: undefined }));
+                  }}
+                  onBlur={() => {
+                    if (!email.trim()) setFieldErrors((current) => ({ ...current, email: isPlatform ? 'Enter your admin email.' : 'Enter your email.' }));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? fieldErrorId('recovery-email') : undefined}
                   autoComplete="email"
                   required
                 />
+                {fieldErrors.email && <p className="field-error" id={fieldErrorId('recovery-email')} role="alert">{fieldErrors.email}</p>}
               </div>
             )}
             {step === 'otp' && (
@@ -205,16 +254,26 @@ export default function PlatformPasswordRecovery({
                   <label htmlFor="recovery-otp">Verification code</label>
                   <input
                     id="recovery-otp"
+                    name="otp"
                     type="text"
                     inputMode="numeric"
                     pattern="[0-9]{6}"
                     maxLength={6}
-                    className="form-control"
+                    className={`form-control${fieldErrors.otp ? ' is-invalid' : ''}`}
                     value={otp}
-                    onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                    onChange={(event) => {
+                      setOtp(event.target.value.replace(/\D/g, '').slice(0, 6));
+                      setFieldErrors((current) => ({ ...current, otp: undefined }));
+                    }}
+                    onBlur={() => {
+                      if (otp && !/^\d{6}$/.test(otp)) setFieldErrors((current) => ({ ...current, otp: 'Enter the 6-digit verification code.' }));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.otp)}
+                    aria-describedby={fieldErrors.otp ? fieldErrorId('recovery-otp') : undefined}
                     autoComplete="one-time-code"
                     required
                   />
+                  {fieldErrors.otp && <p className="field-error" id={fieldErrorId('recovery-otp')} role="alert">{fieldErrors.otp}</p>}
                 </div>
                 <button
                   className="auth-forgot"
@@ -232,23 +291,43 @@ export default function PlatformPasswordRecovery({
                   <label htmlFor="recovery-password">New password</label>
                   <PasswordField
                     id="recovery-password"
-                    className="form-control"
+                    name="password"
+                    className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`}
                     value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      setFieldErrors((current) => ({ ...current, password: undefined, passwordConfirmation: undefined }));
+                    }}
+                    onBlur={() => {
+                      if (password && password.length < 8) setFieldErrors((current) => ({ ...current, password: 'Your password must be at least 8 characters.' }));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    aria-describedby={fieldErrors.password ? fieldErrorId('recovery-password') : undefined}
                     autoComplete="new-password"
                     required
                   />
+                  {fieldErrors.password && <p className="field-error" id={fieldErrorId('recovery-password')} role="alert">{fieldErrors.password}</p>}
                 </div>
                 <div className="auth-field">
                   <label htmlFor="recovery-password-confirmation">Confirm new password</label>
                   <PasswordField
                     id="recovery-password-confirmation"
-                    className="form-control"
+                    name="password_confirmation"
+                    className={`form-control${fieldErrors.passwordConfirmation ? ' is-invalid' : ''}`}
                     value={passwordConfirmation}
-                    onChange={(event) => setPasswordConfirmation(event.target.value)}
+                    onChange={(event) => {
+                      setPasswordConfirmation(event.target.value);
+                      setFieldErrors((current) => ({ ...current, passwordConfirmation: undefined }));
+                    }}
+                    onBlur={() => {
+                      if (passwordConfirmation && password !== passwordConfirmation) setFieldErrors((current) => ({ ...current, passwordConfirmation: 'The passwords do not match.' }));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.passwordConfirmation)}
+                    aria-describedby={fieldErrors.passwordConfirmation ? fieldErrorId('recovery-password-confirmation') : undefined}
                     autoComplete="new-password"
                     required
                   />
+                  {fieldErrors.passwordConfirmation && <p className="field-error" id={fieldErrorId('recovery-password-confirmation')} role="alert">{fieldErrors.passwordConfirmation}</p>}
                 </div>
               </>
             )}

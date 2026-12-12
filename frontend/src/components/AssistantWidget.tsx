@@ -10,6 +10,7 @@ import API from '../api/API';
 import { useVoiceToText } from '../lib/use-voice-to-text';
 import { downloadExcelFile } from '../utils/excelExport.js';
 import TypingIndicator from './TypingIndicator';
+import cogoToast from '../utils/cogoToast';
 
 type OrderDraft = {
   meal_given_date: string;
@@ -816,13 +817,12 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       if (isMemberListRequest || isMemberStatusRequest) await loadMembers(assistantMessage.id, 1);
       if (hasDeliveryManagementRequest) await loadDeliveryManagement(assistantMessage.id);
     } catch (error: unknown) {
+      const message = getErrorMessage(error, 'I could not process that request. Please try again.');
       setMessages((current) => [
         ...current,
-        createMessage(
-          'assistant',
-          getErrorMessage(error, 'I could not process that request. Please try again.')
-        ),
+        createMessage('assistant', message),
       ]);
+      cogoToast.error(message);
     } finally {
       setBusy(false);
     }
@@ -1102,8 +1102,11 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
         ),
       ]);
       setPaymentHelperOpen(false);
+      cogoToast.success('Payment diagnosis completed.');
     } catch (error: unknown) {
-      setPaymentDiagnosisError(getErrorMessage(error, 'Unable to diagnose this payment.'));
+      const message = getErrorMessage(error, 'Unable to diagnose this payment.');
+      setPaymentDiagnosisError(message);
+      cogoToast.error(message);
     } finally {
       setDiagnosingPayment(false);
     }
@@ -1155,7 +1158,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                 {isMember ? 'Payment issue? Diagnose a recent payment' : 'Payment issue? Review a recent payment'}
               </button>
               {paymentHelperOpen && (
-                <form onSubmit={diagnosePayment} className="mt-2 grid gap-2">
+                <form onSubmit={diagnosePayment} noValidate className="mt-2 grid gap-2">
                   {loadingPaymentOptions ? (
                     <p role="status" className="m-0 text-xs text-[var(--text-secondary)]">Loading recent payments…</p>
                   ) : paymentOptions.length === 0 ? (
@@ -2098,7 +2101,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
             )}
           </div>
 
-          <form onSubmit={sendMessage} className="shrink-0 border-t border-[var(--border)] p-3">
+          <form onSubmit={sendMessage} noValidate className="shrink-0 border-t border-[var(--border)] p-3">
             {(voiceInputActive || voiceInterimText) && (
               <p role="status" className="mb-3 text-xs text-[var(--text-secondary)]">
                 {voiceInputActive ? 'Listening…' : 'Transcribing…'} {voiceInterimText}

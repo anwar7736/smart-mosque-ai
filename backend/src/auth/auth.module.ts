@@ -37,6 +37,7 @@ import { PlatformAdminGuard } from './platform-admin.guard';
   ],
   exports: [
     AuthService,
+    AuthEmailService,
     JwtModule,
     MosqueAccessGuard,
     PermissionsGuard,

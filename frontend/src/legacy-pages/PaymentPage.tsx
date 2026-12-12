@@ -3,7 +3,8 @@ import NavBar from '../components/Navbar';
 import Footer from '../components/footer';
 import {Navigate} from 'react-router-dom';
 import {QRCodeSVG} from 'qrcode.react';
-import {toast} from 'sonner';
+import cogoToast from '../utils/cogoToast';
+import {validateFormFields} from '../utils/form-validation';
 import Axios from 'axios';
 import API from '../api/API';
 import {
@@ -58,20 +59,23 @@ class PaymentPage extends Component {
         if (!account) return;
         try {
             await navigator.clipboard.writeText(account);
-            toast.success('Payment details copied.');
+            cogoToast.success('Payment details copied.');
         } catch (error) {
             console.error('Unable to copy payment details:', error);
-            toast.error('Clipboard access is unavailable in this browser.');
+            cogoToast.error('Clipboard access is unavailable in this browser.');
         }
     };
 
     startOnlinePayment = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const {selectedPeriod, amount} = this.state;
+        const nativeErrors = validateFormFields(event.currentTarget);
         const [year, monthNumber] = selectedPeriod.split('-');
         const month = PAYMENT_MONTHS[Number(monthNumber) - 1];
         const numericAmount = Number(amount);
         const checkoutErrors: CheckoutErrors = {};
+        if (nativeErrors.selectedPeriod) checkoutErrors.selectedPeriod = nativeErrors.selectedPeriod;
+        if (nativeErrors.amount) checkoutErrors.amount = nativeErrors.amount;
         if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(selectedPeriod) || !year || !month) {
             checkoutErrors.selectedPeriod = 'Choose a valid statement month.';
         }
@@ -108,12 +112,14 @@ class PaymentPage extends Component {
                 throw new Error('The payment provider returned an untrusted URL.');
             }
 
+            cogoToast.success('Redirecting to secure payment checkout.');
             window.location.assign(parsedUrl.href);
         } catch (error) {
             const message = error?.response?.data?.message
                 || error.message
                 || 'Unable to start online payment.';
             this.setState({checkoutError: message, checkoutPending: false});
+            cogoToast.error(message);
         }
     };
 
@@ -246,6 +252,7 @@ class PaymentPage extends Component {
                                 <label className="block text-sm font-medium text-[var(--text-primary)]">
                                     Statement month
                                     <input
+                                        name="selectedPeriod"
                                         className={`form-control mt-1${checkoutErrors.selectedPeriod ? ' is-invalid' : ''}`}
                                         type="month"
                                         value={selectedPeriod}
@@ -263,6 +270,7 @@ class PaymentPage extends Component {
                                 <label className="block text-sm font-medium text-[var(--text-primary)]">
                                     Amount (BDT)
                                     <input
+                                        name="amount"
                                         className={`form-control mt-1${checkoutErrors.amount ? ' is-invalid' : ''}`}
                                         type="number"
                                         min="10"
