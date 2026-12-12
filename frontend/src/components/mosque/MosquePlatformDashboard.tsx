@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { signOut } from 'next-auth/react';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
+import { shareQrCode } from '../../lib/share-qr-code';
 
 type PlatformMosque = {
   id: string;
@@ -12,7 +14,16 @@ type PlatformMosque = {
   isPublished: boolean;
   isSuspended: boolean;
   createdAt: string;
+  memberships?: { status: string; user: { name: string; email: string } }[];
   _count: { memberships: number; donations: number };
+};
+
+type InitialAdminInvite = {
+  mosqueName: string;
+  mosqueSlug: string;
+  token: string;
+  email: string;
+  expiresAt: string;
 };
 
 export default function MosquePlatformDashboard() {
@@ -21,6 +32,8 @@ export default function MosquePlatformDashboard() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [origin, setOrigin] = useState('');
+  const [activeInvite, setActiveInvite] = useState<InitialAdminInvite | null>(null);
 
   const loadMosques = useCallback(async () => {
     setLoading(true);
@@ -39,7 +52,52 @@ export default function MosquePlatformDashboard() {
     }
   }, []);
 
-  useEffect(() => { void loadMosques(); }, [loadMosques]);
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    void loadMosques();
+  }, [loadMosques]);
+
+  async function createAdminInvite(mosque: PlatformMosque) {
+    setError('');
+    setNotice('');
+    try {
+      const response = await fetch(`/api/mosque/platform/mosques/${encodeURIComponent(mosque.id)}/admin-invite`, {
+        method: 'POST',
+      });
+      const result: unknown = await response.json();
+      if (!response.ok || !result || typeof result !== 'object' || !('token' in result) || typeof result.token !== 'string') {
+        throw new Error(readMessage(result, 'Admin setup QR could not be created.'));
+      }
+      setActiveInvite({
+        mosqueName: mosque.name,
+        mosqueSlug: mosque.slug,
+        token: result.token,
+        email: 'email' in result && typeof result.email === 'string' ? result.email : '',
+        expiresAt: 'expiresAt' in result && typeof result.expiresAt === 'string' ? result.expiresAt : '',
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Admin setup QR could not be created.');
+    }
+  }
+
+  async function shareInvite() {
+    if (!activeInvite || !origin) return;
+    const url = `${origin}/admin-invite?mosque=${encodeURIComponent(activeInvite.mosqueSlug)}&token=${encodeURIComponent(activeInvite.token)}`;
+    try {
+      const result = await shareQrCode(
+        'admin-invite-qr-code',
+        `${activeInvite.mosqueName} administrator setup`,
+        'Complete your mosque administrator account setup.',
+        url,
+      );
+      if (result === 'copied') {
+        setNotice('Invite link copied. Share it with the initial mosque administrator.');
+      }
+    } catch (cause) {
+      if (cause instanceof DOMException && cause.name === 'AbortError') return;
+      setError(cause instanceof Error ? cause.message : 'Could not share the invite link.');
+    }
+  }
 
   async function createMosque(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -124,8 +182,7 @@ export default function MosquePlatformDashboard() {
               <h3>First mosque administrator</h3>
               <label>Name<input name="initialAdminName" minLength={2} required /></label>
               <label>Email<input type="email" name="initialAdminEmail" required /></label>
-              <label>Temporary password (12+ characters)<input type="password" name="initialAdminPassword" minLength={12} required /></label>
-              <p>If this email already has a Smart MosqueAI account, its current password stays unchanged.</p>
+              <p>The initial administrator will set a password using a private setup QR. Existing accounts keep their current password.</p>
               <div className="mosque-platform-check"><label><input type="checkbox" name="publishImmediately" /> Publish mosque profile after creation</label></div>
               <hr />
               <h3>Optional mosque SSLCommerz merchant</h3>
@@ -149,6 +206,9 @@ export default function MosquePlatformDashboard() {
                     <p>{mosque._count.memberships} members · {mosque._count.donations} donation records</p>
                     <div className="mosque-platform-actions">
                       <Link href={`/mosques/${encodeURIComponent(mosque.slug)}`} target="_blank">Public profile</Link>
+                      {mosque.memberships?.[0]?.status === 'INVITED' && (
+                        <button type="button" onClick={() => void createAdminInvite(mosque)}>Create setup QR</button>
+                      )}
                       <button type="button" onClick={() => void updateStatus(mosque, { isPublished: !mosque.isPublished })}>{mosque.isPublished ? 'Unpublish' : 'Publish'}</button>
                       <button type="button" onClick={() => void updateStatus(mosque, { isSuspended: !mosque.isSuspended })}>{mosque.isSuspended ? 'Activate' : 'Suspend'}</button>
                     </div>
@@ -159,6 +219,34 @@ export default function MosquePlatformDashboard() {
           </section>
         </div>
       </div>
+      {activeInvite && origin && (
+        <div className="mosque-modal-backdrop" role="presentation" onClick={() => setActiveInvite(null)}>
+          <section className="mosque-invite-modal" role="dialog" aria-modal="true" aria-labelledby="admin-invite-title" onClick={(event) => event.stopPropagation()}>
+            <button type="button" className="mosque-modal-close" aria-label="Close invite QR" onClick={() => setActiveInvite(null)}>×</button>
+            <p className="mosque-eyebrow">Private administrator setup</p>
+            <h2 id="admin-invite-title">{activeInvite.mosqueName}</h2>
+            <p>Share this one-time QR with <strong>{activeInvite.email}</strong>. It expires in seven days.</p>
+            <div className="mosque-invite-qr">
+              <QRCodeSVG
+                id="admin-invite-qr-code"
+                value={`${origin}/admin-invite?mosque=${encodeURIComponent(activeInvite.mosqueSlug)}&token=${encodeURIComponent(activeInvite.token)}`}
+                size={220}
+                level="H"
+                includeMargin
+              />
+            </div>
+            <div className="mosque-platform-actions">
+              <Link
+                href={`/admin-invite/print?mosque=${encodeURIComponent(activeInvite.mosqueSlug)}&token=${encodeURIComponent(activeInvite.token)}&name=${encodeURIComponent(activeInvite.mosqueName)}`}
+                target="_blank"
+              >
+                Print A4
+              </Link>
+              <button type="button" onClick={() => void shareInvite()}>Share invite</button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

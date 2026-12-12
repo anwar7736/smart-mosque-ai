@@ -167,7 +167,6 @@ export default function MosquePublicHome() {
         <nav aria-label="Main navigation">
           <a href="#find-mosque">Find a mosque</a>
           <a href="#assistant">AI assistant</a>
-          <Link href="/platform/login">Platform login</Link>
           <Link className="mosque-nav-cta" href="/login">Mosque workspace</Link>
         </nav>
       </header>

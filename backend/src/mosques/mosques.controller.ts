@@ -22,6 +22,7 @@ import { PermissionsGuard } from '../auth/permissions.guard';
 import { CurrentMembership, CurrentUser } from '../auth/current-user.decorator';
 import type { AccessTokenClaims, AuthenticatedMembership } from '../auth/auth.types';
 import { RequirePermissions } from '../auth/require-permissions.decorator';
+import { AuthService } from '../auth/auth.service';
 
 @Controller('public/mosques')
 export class PublicMosquesController {
@@ -51,7 +52,10 @@ export class PublicMosquesController {
 @Controller('platform/mosques')
 @UseGuards(JwtAuthGuard, PlatformAdminGuard)
 export class PlatformMosquesController {
-  constructor(private readonly mosques: MosquesService) {}
+  constructor(
+    private readonly mosques: MosquesService,
+    private readonly auth: AuthService,
+  ) {}
 
   @Get()
   list() {
@@ -61,6 +65,11 @@ export class PlatformMosquesController {
   @Post()
   create(@Body() input: CreateMosqueDto, @CurrentUser() user: AccessTokenClaims) {
     return this.mosques.createMosque(input, user.sub);
+  }
+
+  @Post(':id/admin-invite')
+  issueInitialAdminInvite(@Param('id') id: string) {
+    return this.auth.issueInitialAdminInvite(id);
   }
 
   @Patch(':id')

@@ -28,6 +28,13 @@ const publicPostRoutes = new Set([
   'member/register/verify-otp',
   'member/register',
   'login/tenant-options',
+  'auth/tenant-options',
+  'auth/initial-admin-invite/verify',
+  'auth/initial-admin-invite/accept',
+  'auth/password-reset/send-otp',
+  'auth/password-reset/otp-expiration',
+  'auth/password-reset/verify-otp',
+  'auth/password-reset/reset',
   'platform/login',
   'platform/password-reset/send-otp',
   'platform/password-reset/otp-expiration',
@@ -96,7 +103,8 @@ async function proxyRequest(
     'member/register',
   ].includes(routeKey) && method === 'POST';
   const isPublicTenantDirectory = routeKey === 'public/tenants' && method === 'GET';
-  const isPublicLoginTenantOptions = routeKey === 'login/tenant-options' && method === 'POST';
+  const isPublicLoginTenantOptions =
+    (routeKey === 'login/tenant-options' || routeKey === 'auth/tenant-options') && method === 'POST';
   // the realtime settings and the push public key are the same for everybody: the backend answers them without a tenant
   const isTenantlessPublicSetting = method === 'GET' && (
     routeKey === 'broadcasting/config' || routeKey === 'push/vapid-public-key'

@@ -1,0 +1,67 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
+import { shareQrCode } from '../../lib/share-qr-code';
+
+export default function QrPrintPage({
+  eyebrow,
+  title,
+  description,
+  targetPath,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  targetPath: string;
+}) {
+  const [origin, setOrigin] = useState('');
+  const [shareError, setShareError] = useState('');
+  const [shareNotice, setShareNotice] = useState('');
+
+  useEffect(() => setOrigin(window.location.origin), []);
+
+  async function shareLink() {
+    if (!origin) return;
+    const url = new URL(targetPath, origin).toString();
+    setShareError('');
+    setShareNotice('');
+    try {
+      const result = await shareQrCode('print-qr-code', title, description, url);
+      if (result === 'copied') {
+        setShareNotice('Link copied. Share it with the intended recipient.');
+      }
+    } catch (cause) {
+      if (cause instanceof DOMException && cause.name === 'AbortError') return;
+      setShareError(cause instanceof Error ? cause.message : 'The link could not be shared.');
+    }
+  }
+
+  return (
+    <main className="qr-print-page">
+      <article className="qr-print-sheet">
+        <div className="qr-print-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</div>
+        <div className="qr-print-content">
+          <p className="mosque-eyebrow">{eyebrow}</p>
+          <h1>{title}</h1>
+          <p className="qr-print-description">{description}</p>
+          <div className="qr-print-code">
+            {origin && <QRCodeSVG id="print-qr-code" value={new URL(targetPath, origin).toString()} size={280} level="H" includeMargin />}
+          </div>
+          <p className="qr-print-instruction">Open your camera and scan this QR code to continue.</p>
+          <p className="qr-print-url">{origin && new URL(targetPath, origin).toString()}</p>
+        </div>
+        <footer className="qr-print-footer">
+          <span>Secure · Simple · Community focused</span>
+          <span>Smart MosqueAI</span>
+        </footer>
+      </article>
+      <div className="qr-print-actions" aria-label="QR code actions">
+        <button type="button" className="mosque-primary-button" onClick={() => window.print()} disabled={!origin}>Print A4 page</button>
+        <button type="button" className="mosque-secondary-button" onClick={() => void shareLink()} disabled={!origin}>Share QR</button>
+      </div>
+      {shareNotice && <p className="qr-share-notice" role="status">{shareNotice}</p>}
+      {shareError && <p className="mosque-inline-error" role="alert">{shareError}</p>}
+    </main>
+  );
+}

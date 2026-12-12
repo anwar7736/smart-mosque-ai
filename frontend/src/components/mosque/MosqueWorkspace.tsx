@@ -369,6 +369,16 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
                   </form>
                 </section>
               )}
+              {section === 'donations' && can('donations:read') && (
+                <section className="mosque-panel-card mosque-donation-qr-panel">
+                  <p className="mosque-eyebrow">Share with your community</p>
+                  <h3>Donation QR code</h3>
+                  <p>Print a polished A4 sheet or share the public donation page with donors.</p>
+                  <Link className="mosque-primary-button" href={`/mosques/${encodeURIComponent(slug)}/donation-qr`}>
+                    Print or share donation QR
+                  </Link>
+                </section>
+              )}
               {section !== 'members' && section !== 'prayer-schedule' && (
                 <section className="mosque-panel-card mosque-workspace-form-card">
                   <h3>{section === 'donations' ? 'Record a donation' : `Add ${sectionLabels[section].toLowerCase().replace(/s$/, '')}`}</h3>

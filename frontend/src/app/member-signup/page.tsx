@@ -1,5 +1,5 @@
-import MemberSignupForm from '../../components/auth/MemberSignupForm';
+import { redirect } from 'next/navigation';
 
 export default function MemberSignupPage() {
-  return <MemberSignupForm />;
+  redirect('/login');
 }

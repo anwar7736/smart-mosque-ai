@@ -8,10 +8,11 @@ type RecoveryStep = 'email' | 'otp' | 'password' | 'complete';
 type ApiError = { message?: string };
 
 async function postRecoveryRequest(
+  basePath: string,
   endpoint: string,
   payload: Record<string, string>,
 ): Promise<{ response: Response; data: unknown }> {
-  const response = await fetch(`/api/backend/platform/password-reset/${endpoint}`, {
+  const response = await fetch(`${basePath}/${endpoint}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -28,7 +29,16 @@ function getErrorMessage(data: unknown, fallback: string): string {
   return fallback;
 }
 
-export default function PlatformPasswordRecovery() {
+export default function PlatformPasswordRecovery({
+  scope = 'platform',
+}: {
+  scope?: 'platform' | 'member';
+}) {
+  const isPlatform = scope === 'platform';
+  const basePath = isPlatform
+    ? '/api/backend/platform/password-reset'
+    : '/api/backend/auth/password-reset';
+  const signInPath = isPlatform ? '/platform/login' : '/login';
   const [step, setStep] = useState<RecoveryStep>('email');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
@@ -53,15 +63,17 @@ export default function PlatformPasswordRecovery() {
     setError('');
     setNotice('');
     try {
-      const { response, data } = await postRecoveryRequest('send-otp', { email: email.trim() });
+      const { response, data } = await postRecoveryRequest(basePath, 'send-otp', { email: email.trim() });
       if (!response.ok) {
         setError(getErrorMessage(data, 'Unable to send a verification code. Please try again.'));
         return;
       }
-      const expiration = await postRecoveryRequest('otp-expiration', { email: email.trim() });
+      const expiration = await postRecoveryRequest(basePath, 'otp-expiration', { email: email.trim() });
       const seconds = typeof expiration.data === 'number' ? expiration.data : 300;
       setSecondsRemaining(Math.max(0, seconds));
-      setNotice('If this is the configured platform administrator email, a verification code has been sent.');
+      setNotice(isPlatform
+        ? 'If this is the platform administrator email, a verification code has been sent.'
+        : 'If this email has an active mosque account, a verification code has been sent.');
       setStep('otp');
     } catch {
       setError('Unable to send a verification code. Please try again.');
@@ -91,7 +103,7 @@ export default function PlatformPasswordRecovery() {
       }
       setPending(true);
       try {
-        const { response, data } = await postRecoveryRequest('verify-otp', {
+        const { response, data } = await postRecoveryRequest(basePath, 'verify-otp', {
           email: email.trim(),
           otp,
         });
@@ -125,7 +137,7 @@ export default function PlatformPasswordRecovery() {
       }
       setPending(true);
       try {
-        const { response, data } = await postRecoveryRequest('reset', {
+        const { response, data } = await postRecoveryRequest(basePath, 'reset', {
           email: email.trim(),
           password,
           reset_token: resetToken,
@@ -151,17 +163,21 @@ export default function PlatformPasswordRecovery() {
     complete: 'Password updated',
   };
   const descriptions: Record<RecoveryStep, string> = {
-    email: 'We will send a verification code to your platform administrator email.',
+    email: isPlatform
+      ? 'We will send a verification code to your platform administrator email.'
+      : 'We will send a verification code to your email if it belongs to an active mosque account.',
     otp: `Enter the 6-digit code sent to ${email}.`,
-    password: 'Choose a new password for your platform administrator account.',
-    complete: 'Your platform administrator account is ready to use.',
+    password: isPlatform
+      ? 'Choose a new password for your platform administrator account.'
+      : 'Choose a new password for your mosque account.',
+    complete: 'Your password has been updated. You can sign in now.',
   };
 
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="platform-recovery-title">
-        <div className="auth-brand" aria-hidden="true">C</div>
-        <p className="auth-eyebrow">Smart MosqueAI Platform</p>
+        <div className="auth-brand" aria-hidden="true">☾</div>
+        <p className="auth-eyebrow">{isPlatform ? 'Smart MosqueAI Platform' : 'Smart MosqueAI workspace'}</p>
         <h1 id="platform-recovery-title">{titles[step]}</h1>
         <p className="auth-description">{descriptions[step]}</p>
         {error && <p className="auth-error" role="alert">{error}</p>}
@@ -171,7 +187,7 @@ export default function PlatformPasswordRecovery() {
           <form noValidate onSubmit={submit}>
             {step === 'email' && (
               <div className="auth-field">
-                <label htmlFor="recovery-email">Admin email</label>
+                <label htmlFor="recovery-email">{isPlatform ? 'Admin email' : 'Email'}</label>
                 <input
                   id="recovery-email"
                   type="email"
@@ -261,7 +277,7 @@ export default function PlatformPasswordRecovery() {
             )}
           </form>
         ) : null}
-        <Link className="auth-forgot" href="/platform/login">
+        <Link className="auth-forgot" href={signInPath}>
           {step === 'complete' ? 'Return to sign in' : 'Back to sign in'}
         </Link>
       </section>

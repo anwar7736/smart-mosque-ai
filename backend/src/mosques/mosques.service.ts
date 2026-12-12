@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { hash } from 'bcryptjs';
+import { randomBytes } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { AddMemberDto } from './dto/add-member.dto';
 import { ChangeMemberRoleDto, CreateRoleDto } from './dto/role.dto';
@@ -166,6 +167,14 @@ export class MosquesService {
         isPublished: true,
         isSuspended: true,
         createdAt: true,
+        memberships: {
+          where: { role: { key: 'MOSQUE_ADMIN' } },
+          take: 1,
+          select: {
+            status: true,
+            user: { select: { name: true, email: true } },
+          },
+        },
         _count: { select: { memberships: true, donations: true } },
       },
     });
@@ -213,8 +222,11 @@ export class MosquesService {
     if (existingUser?.disabledAt) {
       throw new ConflictException('The initial admin account is disabled.');
     }
+    if (existingUser?.isPlatformAdmin) {
+      throw new ConflictException('A platform administrator cannot be assigned as a mosque administrator.');
+    }
 
-    const passwordHash = existingUser ? undefined : await hash(input.initialAdminPassword, 12);
+    const passwordHash = existingUser ? undefined : await hash(randomBytes(32).toString('hex'), 12);
     const passwordCipher = input.sslCommerzStorePassword
       ? encryptSecret(input.sslCommerzStorePassword)
       : undefined;
@@ -261,11 +273,17 @@ export class MosquesService {
                 email: adminEmail,
                 name: input.initialAdminName.trim(),
                 passwordHash: passwordHash!,
+                disabledAt: new Date(),
               },
             });
 
         const membership = await tx.membership.create({
-          data: { userId: admin.id, mosqueId: mosque.id, roleId: adminRole.id },
+          data: {
+            userId: admin.id,
+            mosqueId: mosque.id,
+            roleId: adminRole.id,
+            status: existingUser ? 'ACTIVE' : 'INVITED',
+          },
           select: { id: true },
         });
         await tx.donationFund.createMany({
@@ -283,7 +301,11 @@ export class MosquesService {
           entityId: mosque.id,
           details: { slug: mosque.slug, adminUserId: admin.id },
         });
-        return { ...mosque, initialAdminMembershipId: membership.id };
+        return {
+          ...mosque,
+          initialAdminMembershipId: membership.id,
+          initialAdminSetupPending: !existingUser,
+        };
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {

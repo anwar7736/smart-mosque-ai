@@ -56,10 +56,6 @@ export class CreateMosqueDto {
   @IsEmail()
   initialAdminEmail!: string;
 
-  @IsString()
-  @MinLength(12)
-  initialAdminPassword!: string;
-
   @IsOptional()
   @IsBoolean()
   publishImmediately?: boolean;

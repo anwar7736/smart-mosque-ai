@@ -59,7 +59,25 @@ $ npm run test:cov
 
 ## Deployment
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### Deploying on Vercel with Neon
+
+Set the Vercel project root directory to `backend`. The included Vercel function adapter serves the Nest API under `/api/*`; do not use `npm run start:prod` as the Vercel function entrypoint.
+
+Configure these Vercel environment variables for each deployment environment:
+
+- `DATABASE_URL`: Neon pooled connection string (`-pooler` hostname) for runtime requests.
+- `DIRECT_URL`: Neon direct connection string for Prisma migrations.
+- `JWT_SECRET`: random secret of at least 32 characters.
+- `APP_ENCRYPTION_KEY`: 64 hexadecimal characters.
+- `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS`: deployed frontend origin(s).
+- `PLATFORM_ADMIN_EMAIL` and `PLATFORM_ADMIN_PASSWORD` when seeding the platform administrator.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME` for password-recovery email.
+
+The install hook generates the Prisma client from the checked-in schema. Deploy Prisma migrations separately with `npm run prisma:deploy` using `DIRECT_URL`; do not run development migrations from a serverless function.
+
+Vercel's filesystem is ephemeral and does not provide a persistent `pg_dump` installation. The local backup feature therefore needs external object storage and a managed database-export process before it can provide durable backups on Vercel.
+
+For a long-running Nest server, use the standard [NestJS deployment documentation](https://docs.nestjs.com/deployment).
 
 If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
 

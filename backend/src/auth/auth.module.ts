@@ -2,8 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { AuthController } from './auth.controller';
+import { AuthController, PlatformPasswordResetController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { AuthEmailService } from './email.service';
 import { JwtStrategy } from './jwt.strategy';
 import { MosqueAccessGuard } from './mosque-access.guard';
 import { PermissionsGuard } from './permissions.guard';
@@ -25,15 +26,17 @@ import { PlatformAdminGuard } from './platform-admin.guard';
       },
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, PlatformPasswordResetController],
   providers: [
     AuthService,
+    AuthEmailService,
     JwtStrategy,
     MosqueAccessGuard,
     PermissionsGuard,
     PlatformAdminGuard,
   ],
   exports: [
+    AuthService,
     JwtModule,
     MosqueAccessGuard,
     PermissionsGuard,
