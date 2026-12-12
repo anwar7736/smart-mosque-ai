@@ -15,6 +15,11 @@ export default function DonationQrPrint({ slug }: { slug: string }) {
       try {
         const response = await fetch(`/api/mosque/public/mosques/${encodeURIComponent(slug)}`, { cache: 'no-store' });
         const result: unknown = await response.json();
+        if (response.status === 404) {
+          throw new Error(
+            'This mosque page could not be found or is not published yet. Verify the mosque link; if it is awaiting approval, ask the platform administrator to publish it before printing the donation QR.',
+          );
+        }
         if (!response.ok || !result || typeof result !== 'object') {
           throw new Error(readMessage(result, 'Mosque donation page could not be loaded.'));
         }

@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { signIn } from 'next-auth/react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { signIn, useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import PasswordField from '../PasswordField';
+import LoadingScreen from '../LoadingScreen';
 import cogoToast from '../../utils/cogoToast';
 import { fieldErrorId, validateFormFields } from '../../utils/form-validation';
 
@@ -12,11 +13,24 @@ type LoginErrors = Partial<Record<'email' | 'password', string>>;
 
 export default function PlatformLoginForm() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<LoginErrors>({});
   const [formError, setFormError] = useState('');
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (status !== 'authenticated' || !session?.user) return;
+
+    if (session.user.role === 'platform_admin') {
+      router.replace('/platform');
+    } else if (session.user.tenantSlug) {
+      router.replace(`/t/${encodeURIComponent(session.user.tenantSlug)}`);
+    } else {
+      router.replace('/');
+    }
+  }, [router, session?.user, status]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,6 +74,8 @@ export default function PlatformLoginForm() {
       setPending(false);
     }
   }
+
+  if (status !== 'unauthenticated') return <LoadingScreen />;
 
   return (
     <main className="auth-page">

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { useCallback, useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -17,11 +18,26 @@ type Backup = {
 };
 
 export default function MosquePlatformBackups() {
+  const router = useRouter();
   const [backups, setBackups] = useState<Backup[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [deletingId, setDeletingId] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState('');
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOut({ redirect: false });
+      router.replace('/platform/login');
+    } catch (cause) {
+      console.error('Unable to sign out:', cause);
+      setSigningOut(false);
+      cogoToast.error('Unable to sign out. Please try again.');
+    }
+  }
 
   const loadBackups = useCallback(async () => {
     setLoading(true);
@@ -141,7 +157,7 @@ export default function MosquePlatformBackups() {
         <nav>
           <Link href="/platform">Mosque workspaces</Link>
           <Link href="/platform/backups" aria-current="page">Backup</Link>
-          <button type="button" onClick={() => void signOut({ callbackUrl: '/' })}>Sign out</button>
+          <button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
         </nav>
       </header>
       <div className="mosque-platform-content">

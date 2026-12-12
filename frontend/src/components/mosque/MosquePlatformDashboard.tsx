@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -29,14 +30,29 @@ type InitialAdminInvite = {
 };
 
 export default function MosquePlatformDashboard() {
+  const router = useRouter();
   const [mosques, setMosques] = useState<PlatformMosque[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});
   const [origin, setOrigin] = useState('');
   const [activeInvite, setActiveInvite] = useState<InitialAdminInvite | null>(null);
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOut({ redirect: false });
+      router.replace('/platform/login');
+    } catch (cause) {
+      console.error('Unable to sign out:', cause);
+      setSigningOut(false);
+      cogoToast.error('Unable to sign out. Please try again.');
+    }
+  }
 
   const loadMosques = useCallback(async () => {
     setLoading(true);
@@ -188,7 +204,7 @@ export default function MosquePlatformDashboard() {
     <main className="mosque-platform-page">
       <header className="mosque-workspace-topbar">
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>
-        <nav><Link href="/">Public directory</Link><Link href="/platform/backups">Backup</Link><button type="button" onClick={() => void signOut({ callbackUrl: '/' })}>Sign out</button></nav>
+        <nav><Link href="/">Public directory</Link><Link href="/platform/backups">Backup</Link><button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button></nav>
       </header>
       <div className="mosque-platform-content">
         <div className="mosque-workspace-title">

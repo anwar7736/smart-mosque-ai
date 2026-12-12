@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import cogoToast from '../../utils/cogoToast';
@@ -33,6 +34,7 @@ const sectionPermissions: Partial<Record<WorkspaceSection, string>> = {
 };
 
 export default function MosqueWorkspace({ slug }: { slug: string }) {
+  const router = useRouter();
   const { data: session, status } = useSession();
   const [section, setSection] = useState<WorkspaceSection>('overview');
   const [records, setRecords] = useState<Record<string, ApiRecord[]>>({});
@@ -40,6 +42,7 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
   const [roles, setRoles] = useState<ApiRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});
@@ -91,6 +94,19 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
     if (!response.ok) throw new Error(readMessage(data, 'The request could not be completed.'));
     return data;
   }, []);
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOut({ redirect: false });
+      router.replace('/login');
+    } catch (cause) {
+      console.error('Unable to sign out:', cause);
+      setSigningOut(false);
+      cogoToast.error('Unable to sign out. Please try again.');
+    }
+  }
 
   const loadSection = useCallback(async (target: WorkspaceSection) => {
     if (target === 'overview' || target === 'assistant') return;
@@ -363,7 +379,7 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
     <main className="mosque-workspace-page">
       <header className="mosque-workspace-topbar">
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>
-        <div><span>{user.name}</span><button type="button" onClick={() => void signOut({ callbackUrl: '/' })}>Sign out</button></div>
+        <div><span>{user.name}</span><button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button></div>
       </header>
       <div className="mosque-workspace-layout">
         <aside className="mosque-workspace-sidebar">

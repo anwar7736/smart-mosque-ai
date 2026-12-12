@@ -1185,9 +1185,52 @@
   font-weight: 750;
 }
 
+.mosque-workspace-assistant {
+  min-width: 0;
+  width: 100%;
+}
+
+.mosque-workspace-assistant form {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.mosque-workspace-assistant label {
+  color: var(--mosque-deep-green);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.mosque-workspace-assistant textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 120px;
+  border: 1px solid #dfe7df;
+  border-radius: 9px;
+  padding: 11px 12px;
+  background: #fff;
+  color: var(--mosque-ink);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.mosque-workspace-assistant textarea:focus {
+  outline: 2px solid rgb(18 102 75 / 20%);
+  border-color: var(--mosque-green);
+}
+
 .mosque-assistant-workspace-answer,
 .mosque-assistant-draft pre {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   overflow: auto;
+  overflow-wrap: anywhere;
   border-radius: 10px;
   padding: 13px;
   background: #f4f6f2;
@@ -1873,7 +1916,8 @@ html.dark .mosque-platform-content {
 }
 
 html.dark .mosque-workspace-form label,
-html.dark .mosque-record-list article > label {
+html.dark .mosque-record-list article > label,
+html.dark .mosque-workspace-assistant label {
   color: var(--text-secondary);
 }
 
@@ -1881,6 +1925,13 @@ html.dark .mosque-workspace-form input,
 html.dark .mosque-workspace-form select,
 html.dark .mosque-workspace-form textarea,
 html.dark .mosque-record-list select {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  color-scheme: dark;
+}
+
+html.dark .mosque-workspace-assistant textarea {
   border-color: var(--border);
   background: var(--surface-muted);
   color: var(--text-primary);

@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { getSession, signIn } from 'next-auth/react';
-import { FormEvent, useState } from 'react';
+import { getSession, signIn, useSession } from 'next-auth/react';
+import { FormEvent, useEffect, useState } from 'react';
 import PasswordField from '../PasswordField';
 import Select2Field from '../Select2Field';
+import LoadingScreen from '../LoadingScreen';
 import cogoToast from '../../utils/cogoToast';
 import { fieldErrorId, validateFormFields, type FormFieldErrors } from '../../utils/form-validation';
 
@@ -36,6 +37,7 @@ function getErrorMessage(result: unknown, fallback: string) {
 export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { data: session, status } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mosques, setMosques] = useState<MosqueOption[]>([]);
@@ -44,6 +46,28 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});
   const [pending, setPending] = useState(false);
+  const callbackUrl = searchParams.get('callbackUrl');
+
+  useEffect(() => {
+    if (status !== 'authenticated' || !session?.user) return;
+
+    if (session.user.role === 'platform_admin') {
+      router.replace('/platform');
+      return;
+    }
+
+    const tenantSlug = session.user.tenantSlug;
+    if (!tenantSlug) {
+      router.replace('/');
+      return;
+    }
+
+    const workspace = `/t/${encodeURIComponent(tenantSlug)}`;
+    const safeCallback = callbackUrl?.startsWith(`${workspace}/`) || callbackUrl === workspace
+      ? callbackUrl
+      : workspace;
+    router.replace(safeCallback);
+  }, [callbackUrl, router, session?.user, status]);
 
   async function signInToMosque(slug: string) {
     const result = await signIn('credentials', {
@@ -141,6 +165,8 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
       setPending(false);
     }
   }
+
+  if (status !== 'unauthenticated') return <LoadingScreen />;
 
   return (
     <main className="auth-page">
