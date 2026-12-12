@@ -155,7 +155,7 @@
 .mosque-secondary-button,
 .mosque-location-button {
   border-color: #d8e2d9;
-  background: #fff;
+  background: var(--mosque-white);
   color: var(--mosque-deep-green) !important;
 }
 
@@ -1756,6 +1756,11 @@ html.dark .mosque-nav nav .mosque-nav-cta {
   border-color: var(--border);
   background: var(--surface);
   color: var(--mosque-deep-green) !important;
+}
+
+html.dark .mosque-secondary-button,
+html.dark .mosque-location-button {
+  border-color: var(--border);
 }
 
 html.dark .mosque-hero {
