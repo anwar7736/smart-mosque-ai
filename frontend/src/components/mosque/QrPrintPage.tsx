@@ -9,11 +9,19 @@ export default function QrPrintPage({
   title,
   description,
   targetPath,
+  secondTargetPath,
+  secondEyebrow,
+  secondTitle,
+  secondDescription,
 }: {
   eyebrow: string;
   title: string;
   description: string;
   targetPath: string;
+  secondTargetPath?: string;
+  secondEyebrow?: string;
+  secondTitle?: string;
+  secondDescription?: string;
 }) {
   const [origin, setOrigin] = useState('');
   const [shareError, setShareError] = useState('');
@@ -42,14 +50,42 @@ export default function QrPrintPage({
       <article className="qr-print-sheet">
         <div className="qr-print-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</div>
         <div className="qr-print-content">
-          <p className="mosque-eyebrow">{eyebrow}</p>
-          <h1>{title}</h1>
-          <p className="qr-print-description">{description}</p>
-          <div className="qr-print-code">
-            {origin && <QRCodeSVG id="print-qr-code" value={new URL(targetPath, origin).toString()} size={280} level="H" includeMargin />}
-          </div>
-          <p className="qr-print-instruction">Open your camera and scan this QR code to continue.</p>
-          <p className="qr-print-url">{origin && new URL(targetPath, origin).toString()}</p>
+          {secondTargetPath ? (
+            <>
+              <div className="qr-print-codes">
+                <section className="qr-print-code-card">
+                  <p className="mosque-eyebrow">{eyebrow}</p>
+                  <h1>{title}</h1>
+                  <div className="qr-print-code">
+                    {origin && <QRCodeSVG id="print-qr-code-profile" value={new URL(targetPath, origin).toString()} size={280} level="H" includeMargin />}
+                  </div>
+                  <p className="qr-print-instruction">Scan to view mosque information</p>
+                  <p className="qr-print-url">{origin && new URL(targetPath, origin).toString()}</p>
+                </section>
+                <section className="qr-print-code-card">
+                  <p className="mosque-eyebrow">{secondEyebrow}</p>
+                  <h1>{secondTitle}</h1>
+                  <div className="qr-print-code">
+                    {origin && <QRCodeSVG id="print-qr-code-donation" value={new URL(secondTargetPath, origin).toString()} size={280} level="H" includeMargin />}
+                  </div>
+                  <p className="qr-print-instruction">{secondDescription}</p>
+                  <p className="qr-print-url">{origin && new URL(secondTargetPath, origin).toString()}</p>
+                </section>
+              </div>
+              <p className="qr-print-description">{description}</p>
+            </>
+          ) : (
+            <>
+              <p className="mosque-eyebrow">{eyebrow}</p>
+              <h1>{title}</h1>
+              <p className="qr-print-description">{description}</p>
+              <div className="qr-print-code">
+                {origin && <QRCodeSVG id="print-qr-code" value={new URL(targetPath, origin).toString()} size={280} level="H" includeMargin />}
+              </div>
+              <p className="qr-print-instruction">Open your camera and scan this QR code to continue.</p>
+              <p className="qr-print-url">{origin && new URL(targetPath, origin).toString()}</p>
+            </>
+          )}
         </div>
         <footer className="qr-print-footer">
           <span>Secure · Simple · Community focused</span>

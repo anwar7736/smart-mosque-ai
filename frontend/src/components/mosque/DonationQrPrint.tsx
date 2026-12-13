@@ -46,8 +46,12 @@ export default function DonationQrPrint({ slug }: { slug: string }) {
     <QrPrintPage
       eyebrow={city ? `${city} · Community giving` : 'Community giving'}
       title={mosqueName}
-      description="Scan to open the public mosque page and choose an available donation option."
+      description="One A4 page with mosque information and donation QR codes"
       targetPath={`/mosques/${encodeURIComponent(slug)}`}
+      secondTargetPath={`/mosques/${encodeURIComponent(slug)}#donation`}
+      secondEyebrow="Open donation"
+      secondTitle={mosqueName}
+      secondDescription="Scan to donate to the mosque"
     />
   );
 }
