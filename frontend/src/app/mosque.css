@@ -2590,21 +2590,31 @@
   body {
     width: 210mm;
     height: 297mm;
+    max-height: 297mm;
+    margin: 0;
+    overflow: hidden;
     background: white !important;
   }
 
   .qr-print-page {
     display: block;
     width: 210mm;
+    height: 297mm;
     min-height: 297mm;
+    max-height: 297mm;
+    overflow: hidden;
     padding: 0;
     background: white;
+    page-break-after: avoid;
+    break-after: avoid-page;
   }
 
   .qr-print-sheet {
     width: 210mm;
     height: 297mm;
     min-height: 297mm;
+    max-height: 297mm;
+    overflow: hidden;
     justify-content: flex-start;
     border: 0;
     border-radius: 0;
@@ -2634,39 +2644,40 @@
 
   .qr-print-codes {
     width: 100%;
-    margin: 4mm 0 2mm;
-    gap: 8mm;
+    margin: 2mm 0 1mm;
+    gap: 6mm;
   }
 
   .qr-print-code-card .qr-print-code {
-    min-width: 84mm;
-    min-height: 84mm;
-    margin-top: 5mm;
-    padding: 4mm;
+    min-width: 72mm;
+    min-height: 72mm;
+    margin-top: 3mm;
+    padding: 3mm;
   }
 
   .qr-print-code-card .qr-print-code svg {
-    width: 76mm;
-    height: 76mm;
+    width: 66mm;
+    height: 66mm;
   }
 
   .qr-print-code-card h1 {
-    max-width: 84mm;
-    margin-top: 3mm;
-    font-size: 26pt;
+    max-width: 78mm;
+    margin-top: 2mm;
+    font-size: 22pt;
     line-height: 1.12;
   }
 
   .qr-print-code-card .qr-print-instruction {
-    max-width: 84mm;
-    margin-top: 5mm;
-    font-size: 17pt;
-    line-height: 1.35;
+    max-width: 78mm;
+    margin-top: 3mm;
+    font-size: 15pt;
+    line-height: 1.25;
   }
 
   .qr-print-code-card .qr-print-url {
-    max-width: 84mm;
-    font-size: 10pt;
+    max-width: 78mm;
+    margin: 1mm 0 0;
+    font-size: 8pt;
   }
 
   .qr-print-description {
