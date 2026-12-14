@@ -46,7 +46,7 @@ export default function PlatformTenantCreate() {
     let active = true;
     fetch('/api/backend/platform/plans', { cache: 'no-store' })
       .then(async (response) => {
-        if (!response.ok) throw new Error('Could not load subscription plans.');
+        if (!response.ok) throw new Error('সাবস্ক্রিপশন প্যাকেজ লোড করা যায়নি।');
         return response.json() as Promise<Plan[]>;
       })
       .then((result) => {
@@ -56,7 +56,7 @@ export default function PlatformTenantCreate() {
         }
       })
       .catch((reason) => {
-        if (active) setPageError(reason instanceof Error ? reason.message : 'Could not load subscription plans.');
+        if (active) setPageError(reason instanceof Error ? reason.message : 'সাবস্ক্রিপশন প্যাকেজ লোড করা যায়নি।');
       })
       .finally(() => {
         if (active) setLoadingPlans(false);
@@ -75,17 +75,17 @@ export default function PlatformTenantCreate() {
     event.preventDefault();
     const nextErrors: FormErrors = {};
     Object.assign(nextErrors, validateFormFields(event.currentTarget));
-    if (!values.tenant_name.trim()) nextErrors.tenant_name = 'Enter a canteen name.';
-    if (!values.name.trim()) nextErrors.name = 'Enter the owner name.';
-    if (!values.username.trim()) nextErrors.username = 'Enter a username.';
-    if (!values.email.trim()) nextErrors.email = 'Enter an email address.';
-    if (!values.phone.trim()) nextErrors.phone = 'Enter a phone number.';
-    if (!values.plan_id) nextErrors.plan_id = 'Choose a subscription plan.';
-    if (values.password.length < 12) nextErrors.password = 'Use at least 12 characters.';
+    if (!values.tenant_name.trim()) nextErrors.tenant_name = 'মসজিদের নাম লিখুন।';
+    if (!values.name.trim()) nextErrors.name = 'মালিকের নাম লিখুন।';
+    if (!values.username.trim()) nextErrors.username = 'ইউজারনেম লিখুন।';
+    if (!values.email.trim()) nextErrors.email = 'ইমেইল ঠিকানা লিখুন।';
+    if (!values.phone.trim()) nextErrors.phone = 'ফোন নম্বর লিখুন।';
+    if (!values.plan_id) nextErrors.plan_id = 'সাবস্ক্রিপশন প্যাকেজ নির্বাচন করুন।';
+    if (values.password.length < 12) nextErrors.password = 'কমপক্ষে ১২টি অক্ষর ব্যবহার করুন।';
     if (!values.password_confirmation) {
-      nextErrors.password_confirmation = 'Confirm the password.';
+      nextErrors.password_confirmation = 'পাসওয়ার্ড নিশ্চিত করুন।';
     } else if (values.password !== values.password_confirmation) {
-      nextErrors.password_confirmation = 'The password confirmation does not match.';
+      nextErrors.password_confirmation = 'পাসওয়ার্ড নিশ্চিতকরণ মিলছে না।';
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
@@ -114,21 +114,21 @@ export default function PlatformTenantCreate() {
             Object.entries(validationErrors).map(([field, messages]) => [field, firstError(messages)])
           ) as FormErrors;
           setErrors(mapped);
-          cogoToast.error('Please correct the highlighted canteen details.');
+          cogoToast.error('চিহ্নিত মসজিদ তথ্যগুলো সংশোধন করুন।');
           return;
         }
         const message = result && typeof result === 'object' && 'message' in result
           ? String(result.message)
-          : 'Could not create the canteen.';
+          : 'মসজিদ তৈরি করা যায়নি।';
         throw new Error(message);
       }
       if (!result || typeof result !== 'object' || !('tenant' in result) || !result.tenant || typeof result.tenant !== 'object' || !('id' in result.tenant)) {
-        throw new Error('The create-canteen response was invalid.');
+        throw new Error('মসজিদ তৈরির উত্তর সঠিক নয়।');
       }
-      cogoToast.success('Canteen created successfully.');
+      cogoToast.success('মসজিদ সফলভাবে তৈরি হয়েছে।');
       router.replace(`/platform/tenants/${String(result.tenant.id)}`);
     } catch (reason) {
-      const message = reason instanceof Error ? reason.message : 'Could not create the canteen.';
+      const message = reason instanceof Error ? reason.message : 'মসজিদ তৈরি করা যায়নি।';
       setPageError(message);
       cogoToast.error(message);
     } finally {
@@ -145,19 +145,19 @@ export default function PlatformTenantCreate() {
   return (
     <section className="platform-page">
       <div>
-        <Link href="/platform" className="text-sm font-bold text-emerald-700 hover:text-emerald-800">← Back to platform</Link>
+        <Link href="/platform" className="text-sm font-bold text-emerald-700 hover:text-emerald-800">← প্ল্যাটফর্মে ফিরে যান</Link>
         <div className="platform-hero mt-4">
-        <p className="mb-2 text-sm font-bold uppercase tracking-[.15em] text-emerald-100">New workspace</p>
-        <h1 className="m-0 text-3xl font-extrabold">Create a canteen</h1>
+        <p className="mb-2 text-sm font-bold uppercase tracking-[.15em] text-emerald-100">নতুন ওয়ার্কস্পেস</p>
+        <h1 className="m-0 text-3xl font-extrabold">মসজিদ তৈরি করুন</h1>
         <p className="mt-2 text-sm text-slate-400">
-          Set up a workspace and its first administrator. The workspace URL will be generated from the canteen name.
+          একটি ওয়ার্কস্পেস এবং তার প্রথম অ্যাডমিনিস্ট্রেটর সেটআপ করুন। মসজিদের নাম থেকে ওয়ার্কস্পেসের URL তৈরি হবে।
         </p>
         </div>
         {pageError && <p className="mt-5 rounded-xl bg-red-950 px-4 py-3 text-red-200" role="alert">{pageError}</p>}
 
         <form noValidate onSubmit={submit} className="platform-panel mt-5 grid gap-4 md:grid-cols-2">
           <div className="auth-field">
-            <label htmlFor="tenant-name">Canteen name</label>
+            <label htmlFor="tenant-name">মসজিদের নাম</label>
             <input id="tenant-name" name="tenant_name" required className={`form-control${errors.tenant_name ? ' is-invalid' : ''}`}
               value={values.tenant_name} aria-invalid={Boolean(errors.tenant_name)}
               aria-describedby={errors.tenant_name ? 'tenant-name-error' : undefined}
@@ -165,7 +165,7 @@ export default function PlatformTenantCreate() {
             {fieldError('tenant_name', 'tenant-name')}
           </div>
           <div className="auth-field">
-            <label htmlFor="owner-name">Initial administrator name</label>
+            <label htmlFor="owner-name">প্রাথমিক অ্যাডমিনিস্ট্রেটরের নাম</label>
             <input id="owner-name" name="name" required className={`form-control${errors.name ? ' is-invalid' : ''}`}
               value={values.name} aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? 'owner-name-error' : undefined}
@@ -173,7 +173,7 @@ export default function PlatformTenantCreate() {
             {fieldError('name', 'owner-name')}
           </div>
           <div className="auth-field">
-            <label htmlFor="owner-username">Administrator username</label>
+            <label htmlFor="owner-username">অ্যাডমিনিস্ট্রেটরের ইউজারনেম</label>
             <input id="owner-username" name="username" required className={`form-control${errors.username ? ' is-invalid' : ''}`}
               value={values.username} aria-invalid={Boolean(errors.username)}
               aria-describedby={errors.username ? 'owner-username-error' : undefined}
@@ -181,7 +181,7 @@ export default function PlatformTenantCreate() {
             {fieldError('username', 'owner-username')}
           </div>
           <div className="auth-field">
-            <label htmlFor="owner-email">Administrator email</label>
+            <label htmlFor="owner-email">অ্যাডমিনিস্ট্রেটরের ইমেইল</label>
             <input id="owner-email" name="email" type="email" required className={`form-control${errors.email ? ' is-invalid' : ''}`}
               value={values.email} aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'owner-email-error' : undefined}
@@ -189,7 +189,7 @@ export default function PlatformTenantCreate() {
             {fieldError('email', 'owner-email')}
           </div>
           <div className="auth-field">
-            <label htmlFor="owner-phone">Administrator phone</label>
+            <label htmlFor="owner-phone">অ্যাডমিনিস্ট্রেটরের ফোন</label>
             <input id="owner-phone" name="phone" type="tel" required className={`form-control${errors.phone ? ' is-invalid' : ''}`}
               value={values.phone} aria-invalid={Boolean(errors.phone)}
               aria-describedby={errors.phone ? 'owner-phone-error' : undefined}
@@ -197,13 +197,13 @@ export default function PlatformTenantCreate() {
             {fieldError('phone', 'owner-phone')}
           </div>
           <div className="auth-field">
-            <label htmlFor="tenant-plan">Subscription plan</label>
+            <label htmlFor="tenant-plan">সাবস্ক্রিপশন প্যাকেজ</label>
             <select id="tenant-plan" name="plan_id" required className={`form-control${errors.plan_id ? ' is-invalid' : ''}`}
               value={values.plan_id} aria-invalid={Boolean(errors.plan_id)}
               aria-describedby={errors.plan_id ? 'tenant-plan-error' : undefined}
               disabled={loadingPlans || plans.length === 0}
               onChange={(event) => update('plan_id', event.target.value)}>
-              <option value="">Select a plan</option>
+              <option value="">প্যাকেজ নির্বাচন করুন</option>
               {plans.map((plan) => (
                 <option key={plan.id} value={plan.id}>
                   {plan.name} · {plan.currency} {Number(plan.price).toLocaleString()}
@@ -213,7 +213,7 @@ export default function PlatformTenantCreate() {
             {fieldError('plan_id', 'tenant-plan')}
           </div>
           <div className="auth-field">
-            <label htmlFor="owner-password">Initial password</label>
+            <label htmlFor="owner-password">প্রাথমিক পাসওয়ার্ড</label>
             <input id="owner-password" name="password" type="password" required minLength={12} autoComplete="new-password"
               className={`form-control${errors.password ? ' is-invalid' : ''}`}
               value={values.password} aria-invalid={Boolean(errors.password)}
@@ -222,7 +222,7 @@ export default function PlatformTenantCreate() {
             {fieldError('password', 'owner-password')}
           </div>
           <div className="auth-field">
-            <label htmlFor="owner-password-confirmation">Confirm initial password</label>
+            <label htmlFor="owner-password-confirmation">প্রাথমিক পাসওয়ার্ড নিশ্চিত করুন</label>
             <input id="owner-password-confirmation" name="password_confirmation" type="password" required autoComplete="new-password"
               className={`form-control${errors.password_confirmation ? ' is-invalid' : ''}`}
               value={values.password_confirmation} aria-invalid={Boolean(errors.password_confirmation)}
@@ -231,9 +231,9 @@ export default function PlatformTenantCreate() {
             {fieldError('password_confirmation', 'owner-password-confirmation')}
           </div>
           <div className="flex items-center justify-end gap-3 md:col-span-2">
-            <Link href="/platform" className="rounded-lg border border-slate-700 px-4 py-2">Cancel</Link>
+            <Link href="/platform" className="rounded-lg border border-slate-700 px-4 py-2">বাতিল</Link>
             <button type="submit" className="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50" disabled={pending || loadingPlans || plans.length === 0}>
-              {pending ? 'Creating…' : 'Create canteen'}
+              {pending ? 'তৈরি হচ্ছে…' : 'মসজিদ তৈরি করুন'}
             </button>
           </div>
         </form>

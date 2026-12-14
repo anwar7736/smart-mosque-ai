@@ -26,6 +26,6 @@ export class PermissionsGuard implements CanActivate {
     if (permissions.includes('*') || required.every((permission) => permissions.includes(permission))) {
       return true;
     }
-    throw new ForbiddenException('Your mosque role does not allow this action.');
+    throw new ForbiddenException('আপনার মসজিদের ভূমিকা এই কাজটি করার অনুমতি দেয় না।');
   }
 }

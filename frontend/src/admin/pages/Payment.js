@@ -18,12 +18,12 @@ const PAYMENT_MONTHS = [
 ];
 
 const PAYMENT_STATUSES = [
-    {value: 'Complete', label: 'Complete'},
-    {value: 'Processing', label: 'Processing'},
-    {value: 'Pending', label: 'Pending'},
-    {value: 'Failed', label: 'Failed'},
-    {value: 'Canceled', label: 'Canceled'},
-    {value: 'Completed', label: 'Completed (legacy)'},
+    {value: 'Complete', label: 'সম্পন্ন'},
+    {value: 'Processing', label: 'প্রক্রিয়াধীন'},
+    {value: 'Pending', label: 'অপেক্ষমাণ'},
+    {value: 'Failed', label: 'ব্যর্থ'},
+    {value: 'Canceled', label: 'বাতিল'},
+    {value: 'Completed', label: 'সম্পন্ন (পুরনো)'},
 ];
 
 function getPaymentPeriod(year, month) {
@@ -47,8 +47,8 @@ class Payment extends React.Component{
             payment_status : '',
             amount : '',
             redirectStatus : false,
-            modalTitle : 'Make New Payment',
-            btnText : 'Save',
+            modalTitle : 'নতুন পেমেন্ট করুন',
+            btnText : 'সংরক্ষণ',
             redirectStatus : false,
             errors : {},
             formError : '',
@@ -69,19 +69,19 @@ class Payment extends React.Component{
             Axios.get(API.AllMembers)
                .then(({data})=>{
                    if (!Array.isArray(data)) {
-                       this.setState({members: [], memberLoadError: 'Unable to load canteen members.'});
+                       this.setState({members: [], memberLoadError: 'ক্যানটিনের সদস্য লোড করা যায়নি।'});
                        return;
                    }
                    const members = data.filter(member => member.role === 'user');
                    this.setState({
                        members,
-                       memberLoadError: members.length ? '' : 'No members are available in this canteen.',
+                       memberLoadError: members.length ? '' : 'এই ক্যানটিনে কোনো সদস্য পাওয়া যায়নি।',
                    });
                })
                .catch(error=>{
                    this.setState({
                        members: [],
-                       memberLoadError: getFormError(error, 'Unable to load canteen members.'),
+                       memberLoadError: getFormError(error, 'মসজিদের সদস্যদের তালিকা লোড করা যায়নি।'),
                    });
                });
         }
@@ -99,11 +99,11 @@ class Payment extends React.Component{
        const {from_date, to_date} = this.state;
 
        if (!from_date || !to_date) {
-           this.setState({filterError: 'Choose both dates to filter payments.'});
+           this.setState({filterError: 'পেমেন্ট ফিল্টার করতে দুটি তারিখ নির্বাচন করুন।'});
            return;
        }
        if (from_date > to_date) {
-           this.setState({filterError: 'The start date must be on or before the end date.'});
+           this.setState({filterError: 'শুরুর তারিখ শেষ তারিখের পরে হতে পারে না।'});
            return;
        }
        this.setState({filterError: ''});
@@ -133,8 +133,8 @@ class Payment extends React.Component{
         this.clearForm();
         this.setState({
             show:true,
-            modalTitle: 'Make New Payment',
-            btnText: 'Save',
+            modalTitle: 'নতুন পেমেন্ট করুন',
+            btnText: 'সংরক্ষণ',
         });
     }
 
@@ -144,21 +144,21 @@ class Payment extends React.Component{
                     if(response.status == 200 && response.data == 1)
                     {
                              this.componentDidMount();
-                             cogoToast.success('Payment has been deleted');
+                             cogoToast.success('পেমেন্ট মুছে ফেলা হয়েছে');
                     }
                     else{
-                         cogoToast.error('Something went wrong!');
+                         cogoToast.error('কিছু একটা সমস্যা হয়েছে!');
                     }
                      
                  })
                  .catch(error=>{
-                     cogoToast.error('Something went wrong!');
+                     cogoToast.error('কিছু একটা সমস্যা হয়েছে!');
                  })
     }
 
     editIconOnClick=(id)=>{
        this.handleOpen();
-       this.setState({editID:id, modalTitle : 'Edit Payment', btnText : 'Update'})
+       this.setState({editID:id, modalTitle : 'পেমেন্ট সম্পাদনা', btnText : 'হালনাগাদ'})
        Axios.get(API.GetPaymentById + id)
                  .then(response=>{
                          this.setState({
@@ -177,16 +177,16 @@ class Payment extends React.Component{
     onSubmitHandler=()=>{
         const {token_no, editID, payment_period, payment_status, amount} = this.state;
         const errors = {};
-        if (!token_no.trim()) errors.token_no = 'Enter a token number.';
-        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(payment_period)) errors.payment_period = 'Choose a valid payment month.';
-        if (!payment_status) errors.payment_status = 'Choose a payment status.';
-        if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) errors.amount = 'Enter an amount greater than zero.';
+        if (!token_no.trim()) errors.token_no = 'টোকেন নম্বর লিখুন।';
+        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(payment_period)) errors.payment_period = 'সঠিক পেমেন্ট মাস নির্বাচন করুন।';
+        if (!payment_status) errors.payment_status = 'পেমেন্টের অবস্থা নির্বাচন করুন।';
+        if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) errors.amount = 'শূন্যের বেশি পরিমাণ লিখুন।';
         this.setState({errors, formError: ''});
         if (Object.keys(errors).length) return;
 
         const [selected_year, monthNumber] = payment_period.split('-');
         const selected_month = PAYMENT_MONTHS[Number(monthNumber) - 1];
-        this.setState({btnText: editID ? 'Updating...' : 'Saving...'});
+        this.setState({btnText: editID ? 'হালনাগাদ হচ্ছে...' : 'সংরক্ষণ হচ্ছে...'});
         let formData = new FormData;
         formData.append("token_no", token_no);
         formData.append("year", selected_year);
@@ -202,17 +202,17 @@ class Payment extends React.Component{
                 {
                     this.clearForm();
                     this.handleClose();
-                    cogoToast.success('New Payment Saved Successfully');
+                    cogoToast.success('নতুন পেমেন্ট সফলভাবে সংরক্ষণ হয়েছে');
                 }
 
                 else{
-                    this.setState({btnText: 'Save', formError: 'The payment could not be saved.'});
+                    this.setState({btnText: 'সংরক্ষণ', formError: 'পেমেন্ট সংরক্ষণ করা যায়নি।'});
                 }
             })
             .catch(error=>{
                 const fieldErrors = getFieldErrors(error, {year: 'payment_period', month: 'payment_period', status: 'payment_status'});
                 this.setState({
-                    btnText: 'Save',
+                    btnText: 'সংরক্ষণ',
                     errors: fieldErrors,
                     formError: Object.keys(fieldErrors).length ? '' : getFormError(error),
                 });
@@ -227,17 +227,17 @@ class Payment extends React.Component{
                     {
                         this.clearForm();
                         this.handleClose();
-                        cogoToast.success('Payment Updated Successfully');
+                        cogoToast.success('পেমেন্ট সফলভাবে হালনাগাদ হয়েছে');
                     }
 
                     else{
-                        this.setState({btnText: 'Update', formError: 'The payment could not be updated.'});
+                        this.setState({btnText: 'হালনাগাদ', formError: 'পেমেন্ট হালনাগাদ করা যায়নি।'});
                     }
                 })
                 .catch(error=>{
                     const fieldErrors = getFieldErrors(error, {year: 'payment_period', month: 'payment_period', status: 'payment_status'});
                     this.setState({
-                        btnText: 'Update',
+                        btnText: 'হালনাগাদ',
                         errors: fieldErrors,
                         formError: Object.keys(fieldErrors).length ? '' : getFormError(error),
                     });
@@ -259,36 +259,36 @@ class Payment extends React.Component{
 
      const payments = [
             {
-                name: 'Payment Date',
+                name: 'পেমেন্টের তারিখ',
                 selector: 'payment_date',
                 sortable: true,
 
             },  
             {
-                name: 'Payment Time',
+                name: 'পেমেন্টের সময়',
                 selector: 'payment_time',
                 sortable: true,
 
             }, 
             {
-                name: 'Token No',
+                name: 'টোকেন নম্বর',
                 selector: 'token_no',
                 sortable: false,
             },
             {
-                name: 'Name',
+                name: 'নাম',
                 selector: 'name',
                 sortable: true,
 
             },
             {
-                name: 'Phone',
+                name: 'ফোন',
                 selector: 'phone',
                 sortable: true,
 
             },
             {
-                name: 'Amount',
+                name: 'পরিমাণ',
                 selector: 'amount',
                 sortable: true,
             },
@@ -298,26 +298,26 @@ class Payment extends React.Component{
                 sortable: true,
             }, 
             {
-                name: 'Status',
+                name: 'অবস্থা',
                 selector: 'status',
                 sortable: true,
             }, 
             {
-                name: 'Action',
+                name: 'কার্যক্রম',
                 selector: 'id',
                 sortable: false,
                 width: '104px',
                 minWidth: '104px',
                 cell: row => (
                     <div className="table-action-group">
-                        <button type="button" onClick={this.editIconOnClick.bind(this,row.id)} className="table-action-button table-action-success" title="Edit payment" aria-label="Edit payment">
+                        <button type="button" onClick={this.editIconOnClick.bind(this,row.id)} className="table-action-button table-action-success" title="পেমেন্ট সম্পাদনা" aria-label="পেমেন্ট সম্পাদনা">
                             <i className="fa fa-edit"/>
                         </button>
                         <button type="button" onClick={async()=>{
-                            if(await confirmAction({title: 'Delete this payment?', text: 'This action cannot be undone.', confirmButtonText: 'Delete payment'})) {
+                            if(await confirmAction({title: 'এই পেমেন্ট মুছবেন?', text: 'এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।', confirmButtonText: 'পেমেন্ট মুছুন'})) {
                                 this.deleteIconOnClick(row.id);
                             }
-                        }} className="table-action-button table-action-danger" title="Delete payment" aria-label="Delete payment">
+                        }} className="table-action-button table-action-danger" title="পেমেন্ট মুছুন" aria-label="পেমেন্ট মুছুন">
                             <i className="fa fa-trash-alt"/>
                         </button>
                     </div>
@@ -327,14 +327,14 @@ class Payment extends React.Component{
 
  	return(
  		<Fragment>
-            <SideBar title="Make Payment">
+            <SideBar title="পেমেন্ট করুন">
  			  <div className="container-fluid animated zoomIn transaction-preview">
-                   <button onClick={this.handleOpen} className="btn btn-info mb-3">Add New Payment</button>
-                    <h3 className="heading-title text-danger text-center m-3">All Payment Details</h3><hr/>
+                   <button onClick={this.handleOpen} className="btn btn-info mb-3">নতুন পেমেন্ট যোগ করুন</button>
+                    <h3 className="heading-title text-danger text-center m-3">সকল পেমেন্টের বিবরণ</h3><hr/>
                     <div className="report-date-filters">
-                        <label>From <input value={from_date} onChange={(e)=> this.handleFilterDateChange('from_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
-                        <label>To <input value={to_date} onChange={(e)=> this.handleFilterDateChange('to_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
-                        <button onClick={this.resetForm} className="btn btn-sm btn-outline-secondary">Reset dates</button>
+                        <label>শুরু <input value={from_date} onChange={(e)=> this.handleFilterDateChange('from_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
+                        <label>শেষ <input value={to_date} onChange={(e)=> this.handleFilterDateChange('to_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
+                        <button onClick={this.resetForm} className="btn btn-sm btn-outline-secondary">তারিখ রিসেট করুন</button>
                         {this.state.filterError && <p className="field-error w-100" role="alert">{this.state.filterError}</p>}
                     </div>
                 </div>
@@ -355,7 +355,7 @@ class Payment extends React.Component{
                         <strong><p className="text-danger">{this.state.modalTitle}</p></strong>
                     </Modal.Header>
                     <Modal.Body>
-                        <label className="form-label" htmlFor="admin-payment-member"><b>Member</b></label>
+                        <label className="form-label" htmlFor="admin-payment-member"><b>সদস্য</b></label>
                         <MemberTokenSelect
                             id="admin-payment-member"
                             value={String(token_no || '')}
@@ -366,11 +366,11 @@ class Payment extends React.Component{
                                 formError: '',
                             })}
                             dropdownParent="#payment-form-modal .modal-content"
-                            ariaLabel="Search member by name or token"
+                            ariaLabel="নাম বা টোকেন দিয়ে সদস্য খুঁজুন"
                         />
                         {this.state.errors.token_no && <p className="field-error" role="alert">{this.state.errors.token_no}</p>}
                         {this.state.memberLoadError && <p className="field-error" role="alert">{this.state.memberLoadError}</p>}
-                        <label className="form-label" htmlFor="payment-period"><b>Payment Month</b></label>
+                        <label className="form-label" htmlFor="payment-period"><b>পেমেন্টের মাস</b></label>
                             <input
                                 id="payment-period"
                                 type="month"
@@ -380,19 +380,19 @@ class Payment extends React.Component{
                                     errors: {...this.state.errors, payment_period: ''},
                                     formError: '',
                                 })}
-                                aria-label="Payment month and year"
+                                aria-label="পেমেন্টের মাস ও বছর"
                                 aria-invalid={Boolean(this.state.errors.payment_period)}
                                 className={`form-control form-control-sm ${this.state.errors.payment_period ? 'is-invalid' : ''}`}
                             />
                             {this.state.errors.payment_period && <p className="field-error" role="alert">{this.state.errors.payment_period}</p>}
-                            <label className="form-label"><b>Payment Status</b></label> <Select2Field dropdownParent="#payment-form-modal .modal-content" value={payment_status} onChange={(value)=> this.setState({payment_status : value, errors: {...this.state.errors, payment_status: ''}, formError: ''})} ariaLabel="Payment status">
-                                <option value="" disabled>Choose Payment Status</option>
+                            <label className="form-label"><b>পেমেন্টের অবস্থা</b></label> <Select2Field dropdownParent="#payment-form-modal .modal-content" value={payment_status} onChange={(value)=> this.setState({payment_status : value, errors: {...this.state.errors, payment_status: ''}, formError: ''})} ariaLabel="পেমেন্টের অবস্থা">
+                                <option value="" disabled>পেমেন্টের অবস্থা নির্বাচন করুন</option>
                                 {PAYMENT_STATUSES.map(({value, label}) => (
                                     <option key={value} value={value}>{label}</option>
                                 ))}
                             </Select2Field>
                             {this.state.errors.payment_status && <p className="field-error" role="alert">{this.state.errors.payment_status}</p>}
-                             <label className="form-label"><b>Pay Amount</b></label>
+                             <label className="form-label"><b>পরিশোধের পরিমাণ</b></label>
                         <input value={amount} aria-invalid={Boolean(this.state.errors.amount)} onChange={(e)=> {this.setState({amount:e.target.value, errors: {...this.state.errors, amount: ''}, formError: ''})}} className={`form-control form-control-sm ${this.state.errors.amount ? 'is-invalid' : ''}`} type="number" min="0" step="0.01"/>
                         {this.state.errors.amount && <p className="field-error" role="alert">{this.state.errors.amount}</p>}
                         {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}

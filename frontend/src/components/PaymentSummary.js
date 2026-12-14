@@ -52,7 +52,7 @@ class PaymentSummary extends React.Component{
       filterByDate=()=>{
            const {token_no, from_date, to_date} = this.state;
            if (from_date > to_date) {
-               this.setState({loadError: 'The start date must be on or before the end date.'});
+               this.setState({loadError: 'শুরুর তারিখ শেষ তারিখের পরে হতে পারে না।'});
                return;
            }
            this.setState({loadError: ''});
@@ -66,8 +66,8 @@ class PaymentSummary extends React.Component{
                   this.setState({dataTable : response.data, paymentHistoryLoading: false});
              })
              .catch(error=>{
-                 this.setState({paymentHistoryLoading: false, loadError: 'Unable to load payment history.'});
-                cogoToast.error('Something went wrong!');
+                 this.setState({paymentHistoryLoading: false, loadError: 'পেমেন্টের ইতিহাস লোড করা যায়নি।'});
+                cogoToast.error('কিছু একটা সমস্যা হয়েছে!');
              })
          } 
 
@@ -78,14 +78,14 @@ class PaymentSummary extends React.Component{
                 return {
                     status: 'pending',
                     title: 'Checking your payment',
-                    message: 'Please wait while we confirm your payment with the canteen.',
+                    message: 'মসজিদের সঙ্গে পেমেন্টটি নিশ্চিত করা হচ্ছে। অপেক্ষা করুন।',
                 };
             }
             if (loadError) {
                 return {
                     status: 'error',
-                    title: 'We could not load your payment status',
-                    message: 'Your payment history is temporarily unavailable. If you may have been charged, contact your canteen admin before trying again.',
+                    title: 'পেমেন্টের অবস্থা লোড করা যায়নি',
+                    message: 'পেমেন্টের ইতিহাস সাময়িকভাবে পাওয়া যাচ্ছে না। চার্জ হওয়া থাকলে আবার চেষ্টা করার আগে মসজিদ প্রশাসকের সঙ্গে যোগাযোগ করুন।',
                 };
             }
             const latestStatus = String(dataTable[0]?.status || '').toLowerCase();
@@ -94,21 +94,21 @@ class PaymentSummary extends React.Component{
                 if (['processing', 'complete', 'completed', 'paid'].includes(latestStatus)) {
                     return {
                         status: 'success',
-                        title: 'Thank you! Your payment was successful',
-                        message: 'Your payment has been added to your statement. You can review it in your payment history.',
+                        title: 'ধন্যবাদ! পেমেন্ট সফল হয়েছে',
+                        message: 'পেমেন্টটি আপনার হিসাবভুক্তিতে যোগ করা হয়েছে। পেমেন্টের ইতিহাসে এটি দেখতে পারবেন।',
                     };
                 }
                 if (latestStatus === 'pending') {
                     return {
                         status: 'pending',
-                        title: 'Your payment is still being verified',
-                        message: 'Please check your statement shortly. If you may have been charged, contact your canteen admin before trying again.',
+                        title: 'আপনার পেমেন্ট এখনও যাচাই করা হচ্ছে',
+                        message: 'কিছুক্ষণের মধ্যে হিসাব দেখুন। চার্জ হওয়া থাকলে আবার চেষ্টা করার আগে মসজিদ প্রশাসকের সঙ্গে যোগাযোগ করুন।',
                     };
                 }
                 return {
                     status: 'error',
-                    title: 'We could not confirm this payment',
-                    message: 'Please check your statement or contact your canteen admin before making another payment.',
+                    title: 'এই পেমেন্ট নিশ্চিত করা যায়নি',
+                    message: 'হিসাব দেখুন অথবা আরেকটি পেমেন্ট করার আগে মসজিদ প্রশাসকের সঙ্গে যোগাযোগ করুন।',
                 };
             }
             if (callbackStatus === 'failed' && latestStatus === 'failed') {
@@ -131,13 +131,13 @@ class PaymentSummary extends React.Component{
                 return {
                     status: 'pending',
                     title: 'We are checking your payment',
-                    message: 'SSLCommerz has not confirmed the result yet. If you may have been charged, contact your canteen admin before retrying.',
+                    message: 'SSLCommerz এখনও পেমেন্টের ফলাফল নিশ্চিত করেনি। চার্জ হওয়া থাকলে আবার চেষ্টা করার আগে মসজিদ প্রশাসকের সঙ্গে যোগাযোগ করুন।',
                 };
             }
             return {
                 status: 'error',
-                title: 'We could not confirm this payment',
-                message: 'Contact your canteen admin before making another payment.',
+                title: 'এই পেমেন্ট নিশ্চিত করা যায়নি',
+                message: 'আরেকটি পেমেন্ট করার আগে মসজিদ প্রশাসকের সঙ্গে যোগাযোগ করুন।',
             };
         }
 
@@ -205,11 +205,11 @@ class PaymentSummary extends React.Component{
  		<Fragment>
               {loadError && <div className="alert alert-danger mx-3" role="alert">{loadError}</div>}
  			  <div className="container-fluid animated zoomIn transaction-preview">
-                    <h3 className="heading-title text-danger text-center m-3">All Payment Details</h3><hr/>
+                    <h3 className="heading-title text-danger text-center m-3">সব পেমেন্টের বিবরণ</h3><hr/>
                     <div className="report-date-filters">
                         <label>From <input value={from_date} onChange={(e)=> this.handleDateChange('from_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
                         <label>To <input value={to_date} onChange={(e)=> this.handleDateChange('to_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
-                        <button onClick={this.resetForm} className="btn btn-sm btn-outline-secondary">Reset dates</button>
+                        <button onClick={this.resetForm} className="btn btn-sm btn-outline-secondary">তারিখ মুছুন</button>
                     </div>
                 </div>
                 <hr/>

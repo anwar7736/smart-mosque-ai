@@ -11,6 +11,7 @@ import { ChangeMemberRoleDto, CreateRoleDto } from './dto/role.dto';
 import { UpdateMosqueStatusDto } from './dto/update-mosque-status.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthEmailService } from '../auth/email.service';
+import { PlatformSettingsService } from '../platform-settings/platform-settings.service';
 import { writeAudit } from '../common/audit';
 import { encryptSecret } from '../common/secret-cipher';
 import { CreateMosqueDto } from './dto/create-mosque.dto';
@@ -22,10 +23,10 @@ import {
 } from './dto/mosque-registration.dto';
 
 const SYSTEM_ROLES = [
-  { key: 'MOSQUE_ADMIN', name: 'Mosque Administrator', permissions: ['*'] },
+  { key: 'MOSQUE_ADMIN', name: 'মসজিদ প্রশাসক', permissions: ['*'] },
   {
     key: 'TREASURER',
-    name: 'Treasurer',
+    name: 'কোষাধ্যক্ষ',
     permissions: [
       'donations:read', 'donations:create', 'donations:update', 'donations:reports',
       'expenses:read', 'expenses:create', 'expenses:update', 'expenses:delete',
@@ -34,17 +35,17 @@ const SYSTEM_ROLES = [
   },
   {
     key: 'IMAM',
-    name: 'Imam',
+    name: 'ইমাম',
     permissions: ['prayer-schedule:read', 'prayer-schedule:update', 'events:read', 'events:create'],
   },
   {
     key: 'EVENT_MANAGER',
-    name: 'Event Manager',
+    name: 'অনুষ্ঠান ব্যবস্থাপক',
     permissions: ['events:read', 'events:create', 'events:update', 'volunteers:read'],
   },
   {
     key: 'VOLUNTEER_COORDINATOR',
-    name: 'Volunteer Coordinator',
+    name: 'স্বেচ্ছাসেবক সমন্বয়ক',
     permissions: ['volunteers:read', 'volunteers:create', 'volunteers:update', 'events:read'],
   },
   { key: 'MEMBER', name: 'Member', permissions: ['events:read', 'prayer-schedule:read'] },
@@ -67,6 +68,7 @@ export class MosquesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly email: AuthEmailService,
+    private readonly platformSettings: PlatformSettingsService,
   ) {}
 
   async sendRegistrationCode(input: MosqueRegistrationCodeDto) {
@@ -76,7 +78,7 @@ export class MosquesService {
       select: { id: true },
     });
     if (existingUser) {
-      throw new ConflictException('This email is already registered. Please sign in instead.');
+      throw new ConflictException('এই ইমেইলটি ইতোমধ্যে নিবন্ধিত। বদলে সাইন ইন করুন।');
     }
 
     const recent = await this.prisma.authVerification.findFirst({
@@ -89,7 +91,7 @@ export class MosquesService {
       select: { id: true },
     });
     if (recent) {
-      throw new ConflictException('Wait one minute before requesting another verification code.');
+      throw new ConflictException('আরেকটি যাচাইকরণ কোড অনুরোধ করার আগে এক মিনিট অপেক্ষা করুন।');
     }
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
@@ -103,7 +105,7 @@ export class MosquesService {
         codeExpiresAt: new Date(Date.now() + 10 * 60_000),
       },
     });
-    return { message: 'A verification code has been sent to your email.' };
+    return { message: 'আপনার ইমেইলে একটি যাচাইকরণ কোড পাঠানো হয়েছে।' };
   }
 
   async verifyRegistrationCode(input: MosqueRegistrationVerificationDto) {
@@ -124,7 +126,7 @@ export class MosquesService {
       || verification.codeExpiresAt <= new Date()
       || verification.attempts >= 5
     ) {
-      throw new ConflictException('The verification code is invalid or expired.');
+      throw new ConflictException('যাচাইকরণ কোডটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
     }
 
     const attempt = await this.prisma.authVerification.updateMany({
@@ -138,7 +140,7 @@ export class MosquesService {
       data: { attempts: { increment: 1 } },
     });
     if (attempt.count !== 1 || !(await compare(input.otp, verification.codeHash))) {
-      throw new ConflictException('The verification code is invalid or expired.');
+      throw new ConflictException('যাচাইকরণ কোডটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
     }
 
     const token = randomBytes(32).toString('hex');
@@ -152,7 +154,7 @@ export class MosquesService {
       data: { verifiedAt: new Date(), tokenHash: tokenHash(token) },
     });
     if (verified.count !== 1) {
-      throw new ConflictException('The verification code is invalid or expired.');
+      throw new ConflictException('যাচাইকরণ কোডটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
     }
     return { registration_token: token };
   }
@@ -172,7 +174,7 @@ export class MosquesService {
       select: { id: true },
     });
     if (!verification) {
-      throw new ConflictException('The registration request is invalid or expired.');
+      throw new ConflictException('নিবন্ধনের অনুরোধটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
     }
 
     const passwordHash = await hash(input.password, 12);
@@ -189,7 +191,7 @@ export class MosquesService {
           data: { consumedAt: new Date() },
         });
         if (consumed.count !== 1) {
-          throw new ConflictException('The registration request is invalid or expired.');
+          throw new ConflictException('নিবন্ধনের অনুরোধটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
         }
 
         const user = await tx.user.create({
@@ -238,7 +240,7 @@ export class MosquesService {
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new ConflictException('An account or mosque with these details already exists.');
+        throw new ConflictException('এই তথ্যসহ একটি অ্যাকাউন্ট অথবা মসজিদ ইতোমধ্যে আছে।');
       }
       throw error;
     }
@@ -291,6 +293,7 @@ export class MosquesService {
   }
 
   async getPublicProfile(slug: string) {
+    const platformFeatures = await this.platformSettings.getFeatures();
     const mosque = await this.prisma.mosque.findFirst({
       where: { slug, isPublished: true, isSuspended: false },
       select: {
@@ -308,6 +311,9 @@ export class MosquesService {
         website: true,
         timeZone: true,
         sslCommerzEnabled: true,
+        onlinePaymentsEnabled: true,
+        aiAssistantEnabled: true,
+        supportImageUrl: true,
         donationFunds: {
           where: { isActive: true },
           select: { id: true, name: true },
@@ -336,7 +342,23 @@ export class MosquesService {
         },
       },
     });
-    if (!mosque) throw new NotFoundException('Mosque not found.');
+    if (!mosque) throw new NotFoundException('মসজিদ পাওয়া যায়নি।');
+    return {
+      ...mosque,
+      sslCommerzEnabled: mosque.sslCommerzEnabled
+        && mosque.onlinePaymentsEnabled
+        && platformFeatures.onlinePaymentsEnabled,
+      aiAssistantEnabled: mosque.aiAssistantEnabled && platformFeatures.aiAssistantEnabled,
+      supportImageUrl: mosque.supportImageUrl || platformFeatures.supportImageUrl,
+    };
+  }
+
+  async getTenantFeatures(mosqueId: string) {
+    const mosque = await this.prisma.mosque.findUnique({
+      where: { id: mosqueId },
+      select: { onlinePaymentsEnabled: true },
+    });
+    if (!mosque) throw new NotFoundException('মসজিদ পাওয়া যায়নি।');
     return mosque;
   }
 
@@ -350,6 +372,8 @@ export class MosquesService {
         city: true,
         isPublished: true,
         isSuspended: true,
+        onlinePaymentsEnabled: true,
+        aiAssistantEnabled: true,
         createdAt: true,
         memberships: {
           where: { role: { key: 'MOSQUE_ADMIN' } },
@@ -370,14 +394,14 @@ export class MosquesService {
     input: UpdateMosqueStatusDto,
   ) {
     if (input.isPublished === undefined && input.isSuspended === undefined) {
-      throw new ConflictException('At least one mosque status field must be provided.');
+      throw new ConflictException('অন্তত একটি মসজিদ স্ট্যাটাসের তথ্য দিতে হবে।');
     }
     return this.prisma.$transaction(async (tx) => {
       const current = await tx.mosque.findUnique({
         where: { id: mosqueId },
         select: { id: true },
       });
-      if (!current) throw new NotFoundException('Mosque not found.');
+      if (!current) throw new NotFoundException('মসজিদ পাওয়া যায়নি।');
       const mosque = await tx.mosque.update({
         where: { id: mosqueId },
         data: input,
@@ -404,10 +428,10 @@ export class MosquesService {
     const adminEmail = input.initialAdminEmail.trim().toLowerCase();
     const existingUser = await this.prisma.user.findUnique({ where: { email: adminEmail } });
     if (existingUser?.disabledAt) {
-      throw new ConflictException('The initial admin account is disabled.');
+      throw new ConflictException('প্রাথমিক প্রশাসক অ্যাকাউন্টটি নিষ্ক্রিয়।');
     }
     if (existingUser?.isPlatformAdmin) {
-      throw new ConflictException('A platform administrator cannot be assigned as a mosque administrator.');
+      throw new ConflictException('একজন প্ল্যাটফর্ম প্রশাসককে মসজিদ প্রশাসক হিসেবে নিযুক্ত করা যাবে না।');
     }
 
     const passwordHash = existingUser ? undefined : await hash(randomBytes(32).toString('hex'), 12);
@@ -476,7 +500,7 @@ export class MosquesService {
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new ConflictException('A mosque with this slug or membership already exists.');
+        throw new ConflictException('এই ঠিকানা-পরিচিতি বা সদস্যপদসহ একটি মসজিদ ইতোমধ্যে আছে।');
       }
       throw error;
     }
@@ -500,9 +524,9 @@ export class MosquesService {
   private async createDefaultDonationFunds(tx: Prisma.TransactionClient, mosqueId: string) {
     await tx.donationFund.createMany({
       data: [
-        { mosqueId, name: 'General Fund' },
-        { mosqueId, name: 'Zakat' },
-        { mosqueId, name: 'Sadaqah' },
+        { mosqueId, name: 'সাধারণ তহবিল' },
+        { mosqueId, name: 'যাকাত' },
+        { mosqueId, name: 'সাদাকাহ' },
       ],
     });
   }
@@ -580,19 +604,19 @@ export class MosquesService {
       where: { mosqueId_key: { mosqueId, key: input.roleKey.trim().toUpperCase() } },
       select: { id: true, key: true },
     });
-    if (!role) throw new NotFoundException('The selected mosque role does not exist.');
+    if (!role) throw new NotFoundException('নির্বাচিত মসজিদের ভূমিকাটি নেই।');
 
     const actor = await this.prisma.membership.findUnique({
       where: { id: actorMembershipId },
       select: { role: { select: { key: true, permissions: true } } },
     });
     if (role.key === 'MOSQUE_ADMIN' && actor?.role.key !== 'MOSQUE_ADMIN') {
-      throw new ConflictException('Only a mosque administrator can grant the administrator role.');
+      throw new ConflictException('শুধু মসজিদ প্রশাসকই প্রশাসক ভূমিকা দিতে পারেন।');
     }
 
     const email = input.email.trim().toLowerCase();
     const existing = await this.prisma.user.findUnique({ where: { email } });
-    if (existing?.disabledAt) throw new ConflictException('This account is disabled.');
+    if (existing?.disabledAt) throw new ConflictException('এই অ্যাকাউন্টটি নিষ্ক্রিয়।');
     const passwordHash = existing ? undefined : await hash(input.password, 12);
 
     try {
@@ -623,7 +647,7 @@ export class MosquesService {
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new ConflictException('This user is already a member of the mosque.');
+        throw new ConflictException('এই ব্যবহারকারী ইতোমধ্যে মসজিদের সদস্য।');
       }
       throw error;
     }
@@ -638,7 +662,7 @@ export class MosquesService {
     const key = input.key.trim().toUpperCase();
     const permissions = normalizePermissions(input.permissions);
     if (SYSTEM_ROLES.some((role) => role.key === key)) {
-      throw new ConflictException('System role keys are reserved.');
+      throw new ConflictException('সিস্টেম ভূমিকা কী ব্যবহারের জন্য সংরক্ষিত।');
     }
     return this.prisma.$transaction(async (tx) => {
       const role = await tx.role.create({
@@ -658,7 +682,7 @@ export class MosquesService {
       return role;
     }).catch((error: unknown) => {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new ConflictException('A role with this key already exists.');
+        throw new ConflictException('এই কীসহ একটি ভূমিকা ইতোমধ্যে আছে।');
       }
       throw error;
     });
@@ -680,9 +704,9 @@ export class MosquesService {
       },
       select: { id: true, key: true },
     });
-    if (!role) throw new NotFoundException('The selected mosque role does not exist.');
+    if (!role) throw new NotFoundException('নির্বাচিত মসজিদের ভূমিকাটি নেই।');
     if (targetMembershipId === actorMembershipId && role.key !== 'MOSQUE_ADMIN') {
-      throw new ConflictException('You cannot remove your own mosque administrator role.');
+      throw new ConflictException('আপনি নিজের মসজিদ প্রশাসক ভূমিকা বাদ দিতে পারেন না।');
     }
     if (role.key === 'MOSQUE_ADMIN') {
       const actor = await this.prisma.membership.findUnique({
@@ -690,7 +714,7 @@ export class MosquesService {
         select: { role: { select: { key: true } } },
       });
       if (actor?.role.key !== 'MOSQUE_ADMIN') {
-        throw new ConflictException('Only a mosque administrator can grant the administrator role.');
+        throw new ConflictException('শুধু মসজিদ প্রশাসকই প্রশাসক ভূমিকা দিতে পারেন।');
       }
     }
 
@@ -699,7 +723,7 @@ export class MosquesService {
         where: { id: targetMembershipId, mosqueId },
         select: { id: true },
       });
-      if (!target) throw new NotFoundException('Mosque member not found.');
+      if (!target) throw new NotFoundException('মসজিদের সদস্য পাওয়া যায়নি।');
       const updated = await tx.membership.update({
         where: { id: target.id },
         data: { roleId: role.id },
@@ -745,7 +769,7 @@ function normalizePermissions(permissions: string[]) {
   const normalized = [...new Set(permissions.map((permission) => permission.trim()))];
   const invalid = normalized.filter((permission) => !ALLOWED_PERMISSIONS.has(permission));
   if (invalid.length) {
-    throw new ConflictException(`Unsupported permissions: ${invalid.join(', ')}.`);
+    throw new ConflictException(`অসমর্থিত অনুমতিসমূহ: ${invalid.join(', ')}।`);
   }
   return normalized;
 }

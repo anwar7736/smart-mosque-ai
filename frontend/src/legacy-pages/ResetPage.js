@@ -31,7 +31,7 @@ class ResetPage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>Reset Password</title>
+ 			<title>পাসওয়ার্ড পুনরায় সেট করুন</title>
  			<NavBar/>
 			<div className="user-page-main auth-page-main">
  			<Reset/>

@@ -27,7 +27,7 @@ class MyNotificationPage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>My All Message List</title>
+ 			<title>আমার সব বার্তার তালিকা</title>
  			<NavBar/>
 			<div className="user-page-main">
  				<MyNotification/>

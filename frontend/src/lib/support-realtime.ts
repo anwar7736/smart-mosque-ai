@@ -75,11 +75,11 @@ export function useSupportRealtime(
         if (!response.ok) {
           const message = result && typeof result === 'object' && 'message' in result
             ? String(result.message)
-            : 'Could not load realtime settings.';
+            : 'রিয়েলটাইম সেটিংস লোড করা যায়নি।';
           throw new Error(message);
         }
         if (!isPusherClientConfiguration(result)) {
-          throw new Error('The realtime settings response was invalid.');
+          throw new Error('রিয়েলটাইম সেটিংসের উত্তরটি সঠিক নয়।');
         }
         return result;
       })

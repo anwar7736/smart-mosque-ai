@@ -1,4 +1,4 @@
-import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, Matches, MinLength } from 'class-validator';
 
 export class LoginDto {
   @IsEmail()
@@ -11,4 +11,8 @@ export class LoginDto {
   @IsOptional()
   @IsString()
   mosqueSlug?: string;
+
+  @IsOptional()
+  @Matches(/^\d{6}$/)
+  otp?: string;
 }

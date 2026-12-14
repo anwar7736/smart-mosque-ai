@@ -49,10 +49,10 @@ class ForgetPassword extends Component {
         var email = this.state.email;
         const {newPass, confirmPass} = this.state;
         const errors = {};
-        if (!newPass) errors.newPass = 'Enter a new password.';
-        else if (newPass.length < 8) errors.newPass = 'Password must be at least 8 characters.';
-        if (!confirmPass) errors.confirmPass = 'Confirm your new password.';
-        else if (newPass !== confirmPass) errors.confirmPass = 'Passwords do not match.';
+        if (!newPass) errors.newPass = 'নতুন পাসওয়ার্ড লিখুন।';
+        else if (newPass.length < 8) errors.newPass = 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।';
+        if (!confirmPass) errors.confirmPass = 'নতুন পাসওয়ার্ড নিশ্চিত করুন।';
+        else if (newPass !== confirmPass) errors.confirmPass = 'পাসওয়ার্ড মেলে না।';
         this.setState({errors, formError: ''});
         if (Object.keys(errors).length) return;
 
@@ -64,7 +64,7 @@ class ForgetPassword extends Component {
             .then(response=>{
                 if(response.status==200 && response.data==1)
                 {
-                    cogoToast.success('Password Reset Successfully');
+                    cogoToast.success('পাসওয়ার্ড সফলভাবে পুনরায় সেট হয়েছে');
                     setTimeout(()=>{
                         localStorage.removeItem('otp_verified');
                         sessionStorage.removeItem('password_reset_token');
@@ -104,24 +104,24 @@ class ForgetPassword extends Component {
     render(){
         return (
             <Fragment>
-                <SideBar title="Reset Password">
+                <SideBar title="পাসওয়ার্ড পুনরায় সেট করুন">
                     <Container className="login-page-card animated zoomIn">
-                                <h4 className="text-danger mb-4">Step 03 : Reset Password</h4>
+                                <h4 className="text-danger mb-4">ধাপ ০৩ : পাসওয়ার্ড পুনরায় সেট করুন</h4>
                                 <Form onSubmit={this.onResetPassword}>
                                 <Form.Group className="mb-3" controlId="formBasicEmail">
-                                        <Form.Label>Email Address</Form.Label>
+                                        <Form.Label>ইমেইল ঠিকানা</Form.Label>
                                         <Form.Control type="text" value={this.state.email} readOnly/>
                                     </Form.Group>
 
                                     <Form.Group className="mb-3" controlId="formBasicPassword">
-                                    <Form.Label>New Password</Form.Label>
-                                        <PasswordField onChange={(e)=>{this.setState({newPass : e.target.value, errors: {...this.state.errors, newPass: '', confirmPass: ''}, formError: ''})}} isInvalid={Boolean(this.state.errors.newPass)} aria-invalid={Boolean(this.state.errors.newPass)} placeholder="Enter New Password" />
+                                    <Form.Label>নতুন পাসওয়ার্ড</Form.Label>
+                                        <PasswordField onChange={(e)=>{this.setState({newPass : e.target.value, errors: {...this.state.errors, newPass: '', confirmPass: ''}, formError: ''})}} isInvalid={Boolean(this.state.errors.newPass)} aria-invalid={Boolean(this.state.errors.newPass)} placeholder="নতুন পাসওয়ার্ড লিখুন" />
                                         {this.state.errors.newPass && <Form.Control.Feedback type="invalid">{this.state.errors.newPass}</Form.Control.Feedback>}
                                     </Form.Group> 
 
                                     <Form.Group className="mb-3" controlId="formBasicPassword">
-                                    <Form.Label>Confirm Password</Form.Label>
-                                        <PasswordField onChange={(e)=>{this.setState({confirmPass : e.target.value, errors: {...this.state.errors, confirmPass: ''}, formError: ''})}} isInvalid={Boolean(this.state.errors.confirmPass)} aria-invalid={Boolean(this.state.errors.confirmPass)} placeholder="Re-type New Password" />
+                                    <Form.Label>পাসওয়ার্ড নিশ্চিত করুন</Form.Label>
+                                        <PasswordField onChange={(e)=>{this.setState({confirmPass : e.target.value, errors: {...this.state.errors, confirmPass: ''}, formError: ''})}} isInvalid={Boolean(this.state.errors.confirmPass)} aria-invalid={Boolean(this.state.errors.confirmPass)} placeholder="নতুন পাসওয়ার্ড আবার লিখুন" />
                                         {this.state.errors.confirmPass && <Form.Control.Feedback type="invalid">{this.state.errors.confirmPass}</Form.Control.Feedback>}
                                     </Form.Group>
                                     {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
@@ -129,7 +129,7 @@ class ForgetPassword extends Component {
                                         Reset Now
                                     </Button>
                                     <div className="text-center text-danger">
-                                        <span ><Link to="/admin/email_verification">Back to Email Verify</Link></span>
+                                        <span ><Link to="/admin/email_verification">ইমেইল যাচাইয়ে ফিরে যান</Link></span>
                                     </div>
                                 </Form>
                     </Container>

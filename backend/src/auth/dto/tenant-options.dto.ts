@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, Matches, MinLength } from 'class-validator';
 
 export class TenantOptionsDto {
   @IsEmail()
@@ -7,4 +7,8 @@ export class TenantOptionsDto {
   @IsString()
   @MinLength(8)
   password!: string;
+
+  @IsOptional()
+  @Matches(/^\d{6}$/)
+  otp?: string;
 }

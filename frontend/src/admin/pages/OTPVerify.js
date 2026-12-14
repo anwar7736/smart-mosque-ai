@@ -21,7 +21,7 @@ class OTPVerify extends Component {
             redirectForget : false,
             isDisabled : true,
             totalSec : 300,
-            verifyBtn : 'Verify OTP',
+            verifyBtn : 'OTP যাচাই করুন',
             count_down : '',
             errors : {},
             formError : '',
@@ -114,7 +114,7 @@ class OTPVerify extends Component {
         var email = this.state.email;
         var otp = this.state.otp;
         if (!/^\d{6}$/.test(otp || '')) {
-            this.setState({errors: {...this.state.errors, otp: 'Enter the 6-digit OTP.'}});
+            this.setState({errors: {...this.state.errors, otp: '৬ অঙ্কের OTP লিখুন।'}});
             return;
         }
 
@@ -122,7 +122,7 @@ class OTPVerify extends Component {
             .then(response=>{
                 if(response.status==200 && response.data.reset_token)
                 {
-                    cogoToast.success('OTP Verification Successfully');
+                    cogoToast.success('OTP সফলভাবে যাচাই হয়েছে');
                     setTimeout(()=>{
                         localStorage.setItem('otp_verified', email);
                         sessionStorage.setItem('password_reset_token', response.data.reset_token);
@@ -132,7 +132,7 @@ class OTPVerify extends Component {
                 }
                 else
                 {
-                    this.setState({errors: {otp: 'Invalid OTP code.'}});
+                    this.setState({errors: {otp: 'OTP কোডটি সঠিক নয়।'}});
                 }
             })
             .catch(error=>{
@@ -171,16 +171,16 @@ class OTPVerify extends Component {
     render(){
         return (
             <Fragment>
-                <SideBar title="OTP Verification">
+                <SideBar title="OTP যাচাই">
                     <Container className="login-page-card animated zoomIn">
-                               <h2 className="text-center text-danger">Step 02 : OTP Verification</h2>
-                             <p>We've already sent 6 digits OTP number in this email : {this.state.email}</p><hr/>
-                             <p>This OTP will be expired within <span id="count_down" className="text-danger">{this.state.count_down}</span></p>
+                               <h2 className="text-center text-danger">ধাপ ০২ : OTP যাচাই</h2>
+                             <p>এই ইমেইলে ৬ অঙ্কের OTP পাঠানো হয়েছে : {this.state.email}</p><hr/>
+                             <p>এই OTP-এর মেয়াদ শেষ হবে <span id="count_down" className="text-danger">{this.state.count_down}</span>-এর মধ্যে</p>
                              <hr/>
                                 <Form onSubmit={this.OTPVerify}>
                                     <Form.Group className="mb-3" controlId="formBasicEmail">
-                                        <Form.Label>OTP Code</Form.Label>
-                                        <Form.Control type="text" inputMode="numeric" maxLength="6" isInvalid={Boolean(this.state.errors.otp)} aria-invalid={Boolean(this.state.errors.otp)} onChange={this.OTPChange} placeholder="Enter Your Valid OTP Code...."/>
+                                        <Form.Label>OTP কোড</Form.Label>
+                                        <Form.Control type="text" inputMode="numeric" maxLength="6" isInvalid={Boolean(this.state.errors.otp)} aria-invalid={Boolean(this.state.errors.otp)} onChange={this.OTPChange} placeholder="আপনার সঠিক OTP কোড লিখুন...."/>
                                         {this.state.errors.otp && <Form.Control.Feedback type="invalid">{this.state.errors.otp}</Form.Control.Feedback>}
                                     </Form.Group>
                                     {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
@@ -188,7 +188,7 @@ class OTPVerify extends Component {
                                         NEXT
                                     </Button>
                                     <div className="text-center text-danger">
-                                        <span ><Link to="/admin/login">Back to Login</Link></span>
+                                        <span ><Link to="/admin/login">লগইনে ফিরে যান</Link></span>
                                     </div>
                                 </Form>
                     </Container>

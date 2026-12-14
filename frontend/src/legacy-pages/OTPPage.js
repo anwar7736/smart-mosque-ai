@@ -31,7 +31,7 @@ class OTPPage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 		    <title>OTP Verification</title>
+ 		    <title>OTP যাচাই</title>
  			<NavBar/>
 			<div className="user-page-main auth-page-main">
  			<OTPVerify/>

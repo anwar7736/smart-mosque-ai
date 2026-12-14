@@ -179,16 +179,16 @@ export default function PlatformNotifications() {
         if (!response.ok) {
           const message = result && typeof result === 'object' && 'message' in result
             ? String(result.message)
-            : 'Could not load platform notifications.';
+            : 'প্ল্যাটফর্ম নোটিফিকেশন লোড করা যায়নি।';
           throw new Error(message);
         }
         if (!isNotificationPage(result)) {
-          throw new Error('The platform notification response was invalid.');
+          throw new Error('প্ল্যাটফর্ম নোটিফিকেশন উত্তরটি সঠিক নয়।');
         }
         if (active) setNotifications(result);
       } catch (reason) {
         if (active) {
-          setError(reason instanceof Error ? reason.message : 'Could not load platform notifications.');
+          setError(reason instanceof Error ? reason.message : 'প্ল্যাটফর্ম নোটিফিকেশন লোড করা যায়নি।');
         }
       } finally {
         if (active) setLoading(false);
@@ -216,15 +216,15 @@ export default function PlatformNotifications() {
         if (!response.ok) {
           const message = result && typeof result === 'object' && 'message' in result
             ? String(result.message)
-            : 'Could not load sent notices.';
+            : 'পাঠানো বিজ্ঞপ্তি লোড করা যায়নি।';
           throw new Error(message);
         }
         if (!isSentNoticePage(result)) {
-          throw new Error('The sent-notice response was invalid.');
+          throw new Error('পাঠানো বিজ্ঞপ্তির উত্তর সঠিক নয়।');
         }
         if (active) setSentNotices(result);
       } catch (reason) {
-        if (active) setSentError(reason instanceof Error ? reason.message : 'Could not load sent notices.');
+        if (active) setSentError(reason instanceof Error ? reason.message : 'পাঠানো বিজ্ঞপ্তি লোড করা যায়নি।');
       } finally {
         if (active) setSentLoading(false);
       }
@@ -250,7 +250,7 @@ export default function PlatformNotifications() {
       if (!response.ok) {
         const message = result && typeof result === 'object' && 'message' in result
           ? String(result.message)
-          : 'Could not mark this notification as read.';
+          : 'এই নোটিফিকেশন পড়া হয়েছে হিসেবে চিহ্নিত করা যায়নি।';
         throw new Error(message);
       }
 
@@ -261,7 +261,7 @@ export default function PlatformNotifications() {
           : item),
       }));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not mark this notification as read.');
+      setError(reason instanceof Error ? reason.message : 'এই নোটিফিকেশন পড়া হয়েছে হিসেবে চিহ্নিত করা যায়নি।');
     } finally {
       setUpdatingId(null);
     }
@@ -290,8 +290,8 @@ export default function PlatformNotifications() {
     if (!editingNotice || editingNoticeBusy) return;
 
     const nextErrors: {title?: string; body?: string} = {};
-    if (!editingNoticeTitle.trim()) nextErrors.title = 'Enter a message title.';
-    if (!hasRichTextContent(editingNoticeBody)) nextErrors.body = 'Enter your message.';
+    if (!editingNoticeTitle.trim()) nextErrors.title = 'বার্তার শিরোনাম লিখুন।';
+    if (!hasRichTextContent(editingNoticeBody)) nextErrors.body = 'আপনার বার্তা লিখুন।';
     setEditingNoticeErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
@@ -311,15 +311,15 @@ export default function PlatformNotifications() {
         const result: unknown = await response.json();
         const message = result && typeof result === 'object' && 'message' in result
           ? String(result.message)
-          : 'Could not update this notice.';
+          : 'এই বিজ্ঞপ্তি আপডেট করা যায়নি।';
         throw new Error(message);
       }
       setEditingNotice(null);
-      setSuccess('Sent notice updated for all recipient tenants.');
-      cogoToast.success('Sent notice updated for all recipient tenants.');
+      setSuccess('প্রাপক সকল মসজিদের জন্য পাঠানো বিজ্ঞপ্তি আপডেট হয়েছে।');
+      cogoToast.success('প্রাপক সকল মসজিদের জন্য পাঠানো বিজ্ঞপ্তি আপডেট হয়েছে।');
       setSentRefreshKey((current) => current + 1);
     } catch (reason) {
-      const message = reason instanceof Error ? reason.message : 'Could not update this notice.';
+      const message = reason instanceof Error ? reason.message : 'এই বিজ্ঞপ্তি আপডেট করা যায়নি।';
       setSentError(message);
       cogoToast.error(message);
     } finally {
@@ -328,7 +328,7 @@ export default function PlatformNotifications() {
   }
 
   async function deleteSentNotice(notice: SentNotice) {
-    if (!window.confirm('Delete this sent notice from all recipient tenants? This action cannot be undone.')) return;
+    if (!window.confirm('প্রাপক সকল মসজিদ থেকে এই পাঠানো বিজ্ঞপ্তিটি মুছবেন? এই কাজটি ফিরিয়ে আনা যাবে না।')) return;
 
     setSentError('');
     try {
@@ -341,14 +341,14 @@ export default function PlatformNotifications() {
         const result: unknown = await response.json();
         const message = result && typeof result === 'object' && 'message' in result
           ? String(result.message)
-          : 'Could not delete this notice.';
+          : 'এই বিজ্ঞপ্তি মুছে ফেলা যায়নি।';
         throw new Error(message);
       }
-      setSuccess('Sent notice deleted from all recipient tenants.');
-      cogoToast.success('Sent notice deleted from all recipient tenants.');
+      setSuccess('প্রাপক সকল মসজিদ থেকে পাঠানো বিজ্ঞপ্তি মুছে ফেলা হয়েছে।');
+      cogoToast.success('প্রাপক সকল মসজিদ থেকে পাঠানো বিজ্ঞপ্তি মুছে ফেলা হয়েছে।');
       setSentRefreshKey((current) => current + 1);
     } catch (reason) {
-      setSentError(reason instanceof Error ? reason.message : 'Could not delete this notice.');
+      setSentError(reason instanceof Error ? reason.message : 'এই বিজ্ঞপ্তি মুছে ফেলা যায়নি।');
     }
   }
 
@@ -365,8 +365,8 @@ export default function PlatformNotifications() {
   async function prepareNotice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: {title?: string; body?: string} = {};
-    if (!noticeTitle.trim()) nextErrors.title = 'Enter a message title.';
-    if (!hasRichTextContent(noticeBody)) nextErrors.body = 'Enter a message.';
+    if (!noticeTitle.trim()) nextErrors.title = 'বার্তার শিরোনাম লিখুন।';
+    if (!hasRichTextContent(noticeBody)) nextErrors.body = 'বার্তা লিখুন।';
     setNoticeErrors(nextErrors);
     setNoticeError('');
     if (Object.keys(nextErrors).length > 0) return;
@@ -388,15 +388,15 @@ export default function PlatformNotifications() {
       if (!response.ok) {
         const message = result && typeof result === 'object' && 'message' in result
           ? String(result.message)
-          : 'Could not prepare this notice.';
+          : 'এই বিজ্ঞপ্তির প্রস্তুতি নেওয়া যায়নি।';
         throw new Error(message);
       }
       if (!isNoticeDraftPreview(result)) {
-        throw new Error('The notice preview response was invalid.');
+        throw new Error('বিজ্ঞপ্তির প্রিভিউ উত্তর সঠিক নয়।');
       }
       setNoticeDraft(result);
     } catch (reason) {
-      const message = reason instanceof Error ? reason.message : 'Could not prepare this notice.';
+      const message = reason instanceof Error ? reason.message : 'এই বিজ্ঞপ্তির প্রস্তুতি নেওয়া যায়নি।';
       setNoticeError(message);
       cogoToast.error(message);
     } finally {
@@ -422,7 +422,7 @@ export default function PlatformNotifications() {
       if (!response.ok) {
         const message = result && typeof result === 'object' && 'message' in result
           ? String(result.message)
-          : 'Could not send this notice.';
+          : 'এই বিজ্ঞপ্তি পাঠানো যায়নি।';
         throw new Error(message);
       }
       if (
@@ -433,10 +433,10 @@ export default function PlatformNotifications() {
         || !('recipient_count' in result)
         || typeof result.recipient_count !== 'number'
       ) {
-        throw new Error('The notice confirmation response was invalid.');
+        throw new Error('বিজ্ঞপ্তি নিশ্চিতকরণের উত্তর সঠিক নয়।');
       }
-      setSuccess(`Notice sent to ${result.tenant_count} active tenants and ${result.recipient_count} administrators.`);
-      cogoToast.success(`Notice sent to ${result.tenant_count} active tenants and ${result.recipient_count} administrators.`);
+      setSuccess(`${result.tenant_count}টি সক্রিয় মসজিদ এবং ${result.recipient_count}জন অ্যাডমিনিস্ট্রেটরকে বিজ্ঞপ্তি পাঠানো হয়েছে।`);
+      cogoToast.success(`${result.tenant_count}টি সক্রিয় মসজিদ এবং ${result.recipient_count}জন অ্যাডমিনিস্ট্রেটরকে বিজ্ঞপ্তি পাঠানো হয়েছে।`);
       setShowNoticeModal(false);
       setNoticeTitle('');
       setNoticeBody('');
@@ -444,7 +444,7 @@ export default function PlatformNotifications() {
       setNoticeDraft(null);
       setSentRefreshKey((current) => current + 1);
     } catch (reason) {
-      const message = reason instanceof Error ? reason.message : 'Could not send this notice.';
+      const message = reason instanceof Error ? reason.message : 'এই বিজ্ঞপ্তি পাঠানো যায়নি।';
       setNoticeError(message);
       cogoToast.error(message);
     } finally {
@@ -455,10 +455,10 @@ export default function PlatformNotifications() {
   return (
     <section className="platform-page">
       <div className="platform-hero mb-6">
-        <p className="mb-2 text-sm font-bold uppercase tracking-[.15em] text-emerald-100">Canteen messages</p>
-        <h1 className="m-0 text-3xl font-extrabold">Notifications</h1>
+        <p className="mb-2 text-sm font-bold uppercase tracking-[.15em] text-emerald-100">মসজিদ বার্তা</p>
+        <h1 className="m-0 text-3xl font-extrabold">নোটিফিকেশন</h1>
         <p className="mb-0 mt-2 max-w-2xl text-sm text-emerald-50/85">
-          Notices sent by tenant administrators across the platform.
+          প্ল্যাটফর্মজুড়ে মসজিদ অ্যাডমিনিস্ট্রেটরদের পাঠানো বিজ্ঞপ্তি।
         </p>
       </div>
 
@@ -468,25 +468,25 @@ export default function PlatformNotifications() {
       <section className="platform-panel">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="m-0 text-xl font-extrabold">Inbox</h2>
-            <p className="mb-0 mt-1 text-sm text-slate-400">{notifications.total} notification(s)</p>
+            <h2 className="m-0 text-xl font-extrabold">ইনবক্স</h2>
+            <p className="mb-0 mt-1 text-sm text-slate-400">{notifications.total}টি নোটিফিকেশন</p>
           </div>
           <Button
             variant="success"
             size="sm"
             className="message-send-trigger"
             onClick={openNoticeModal}
-            aria-label="Send notice to all active tenant admins"
-            title="Send notice to all active tenant admins"
+            aria-label="সকল সক্রিয় মসজিদ অ্যাডমিনকে বিজ্ঞপ্তি পাঠান"
+            title="সকল সক্রিয় মসজিদ অ্যাডমিনকে বিজ্ঞপ্তি পাঠান"
           >
-            Send notice
+            বিজ্ঞপ্তি পাঠান
           </Button>
         </div>
 
         {loading ? (
-          <p className="py-6 text-slate-400">Loading notifications…</p>
+          <p className="py-6 text-slate-400">নোটিফিকেশন লোড হচ্ছে…</p>
         ) : notifications.data.length === 0 ? (
-          <p className="py-6 text-slate-400">No tenant notifications yet.</p>
+          <p className="py-6 text-slate-400">এখনও কোনো মসজিদ নোটিফিকেশন নেই।</p>
         ) : (
           <div className="space-y-3">
             {notifications.data.map((notification) => (
@@ -512,7 +512,7 @@ export default function PlatformNotifications() {
                       disabled={updatingId !== null}
                       className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold disabled:opacity-60"
                     >
-                      {updatingId === notification.notification_id ? 'Saving…' : 'Mark read'}
+                      {updatingId === notification.notification_id ? 'সংরক্ষণ হচ্ছে…' : 'পড়া হয়েছে চিহ্নিত করুন'}
                     </button>
                   )}
                 </div>
@@ -521,7 +521,7 @@ export default function PlatformNotifications() {
                   dangerouslySetInnerHTML={{__html: sanitizeRichText(notification.msg_body)}}
                 />
                 <p className="m-0 text-xs text-slate-500">
-                  From {notification.author_name} · {notification.create_date} {notification.create_time}
+                  প্রেরক: {notification.author_name} · {notification.create_date} {notification.create_time}
                 </p>
               </article>
             ))}
@@ -529,7 +529,7 @@ export default function PlatformNotifications() {
         )}
 
         <div className="mt-5 flex items-center justify-between gap-3 text-sm text-slate-500">
-          <span>Page {notifications.current_page} of {notifications.last_page}</span>
+          <span>পৃষ্ঠা {notifications.current_page} / {notifications.last_page}</span>
           <div className="flex gap-2">
             <button
               type="button"
@@ -537,7 +537,7 @@ export default function PlatformNotifications() {
               onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={loading || page <= 1}
             >
-              Previous
+              পূর্ববর্তী
             </button>
             <button
               type="button"
@@ -545,7 +545,7 @@ export default function PlatformNotifications() {
               onClick={() => setPage((current) => Math.min(notifications.last_page, current + 1))}
               disabled={loading || page >= notifications.last_page}
             >
-              Next
+              পরবর্তী
             </button>
           </div>
         </div>
@@ -553,16 +553,16 @@ export default function PlatformNotifications() {
 
       <section className="platform-panel mt-6">
         <div className="mb-5">
-          <h2 className="m-0 text-xl font-extrabold">Sent notices</h2>
+          <h2 className="m-0 text-xl font-extrabold">পাঠানো বিজ্ঞপ্তি</h2>
           <p className="mb-0 mt-1 text-sm text-slate-400">
-            {sentNotices.total} broadcast notice(s) sent by you
+            আপনার পাঠানো {sentNotices.total}টি সম্প্রচার বিজ্ঞপ্তি
           </p>
         </div>
         {sentError && <p className="mb-4 rounded-lg bg-red-950 px-3 py-2 text-sm text-red-200" role="alert">{sentError}</p>}
         {sentLoading ? (
-          <p className="py-4 text-slate-400">Loading sent notices…</p>
+          <p className="py-4 text-slate-400">পাঠানো বিজ্ঞপ্তি লোড হচ্ছে…</p>
         ) : sentNotices.data.length === 0 ? (
-          <p className="py-4 text-slate-400">You have not sent any platform notices.</p>
+          <p className="py-4 text-slate-400">আপনি এখনো কোনো প্ল্যাটফর্ম বিজ্ঞপ্তি পাঠাননি।</p>
         ) : (
           <div className="space-y-3">
             {sentNotices.data.map((notice) => (
@@ -571,7 +571,7 @@ export default function PlatformNotifications() {
                   <div>
                     <h3 className="m-0 text-base font-bold">{notice.msg_title}</h3>
                     <p className="mb-0 mt-1 text-xs text-slate-500">
-                      Sent to {notice.tenant_count} tenant(s) · {notice.recipient_count} administrator(s) · {notice.created_at}
+                      প্রাপক: {notice.tenant_count}টি মসজিদ · {notice.recipient_count}জন অ্যাডমিনিস্ট্রেটর · {notice.created_at}
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -580,14 +580,14 @@ export default function PlatformNotifications() {
                       onClick={() => openEditNotice(notice)}
                       className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold"
                     >
-                      Edit
+                      সম্পাদনা
                     </button>
                     <button
                       type="button"
                       onClick={() => void deleteSentNotice(notice)}
                       className="rounded-lg border border-red-900 px-3 py-2 text-xs font-bold text-red-300"
                     >
-                      Delete
+                      মুছে ফেলুন
                     </button>
                   </div>
                 </div>
@@ -600,7 +600,7 @@ export default function PlatformNotifications() {
           </div>
         )}
         <div className="mt-5 flex items-center justify-between gap-3 text-sm text-slate-500">
-          <span>Page {sentNotices.current_page} of {sentNotices.last_page}</span>
+          <span>পৃষ্ঠা {sentNotices.current_page} / {sentNotices.last_page}</span>
           <div className="flex gap-2">
             <button
               type="button"
@@ -608,7 +608,7 @@ export default function PlatformNotifications() {
               onClick={() => setSentPage((current) => Math.max(1, current - 1))}
               disabled={sentLoading || sentPage <= 1}
             >
-              Previous
+              পূর্ববর্তী
             </button>
             <button
               type="button"
@@ -616,7 +616,7 @@ export default function PlatformNotifications() {
               onClick={() => setSentPage((current) => Math.min(sentNotices.last_page, current + 1))}
               disabled={sentLoading || sentPage >= sentNotices.last_page}
             >
-              Next
+              পরবর্তী
             </button>
           </div>
         </div>
@@ -630,20 +630,20 @@ export default function PlatformNotifications() {
         contentClassName="border border-slate-700 bg-slate-900 text-slate-100"
       >
         <Modal.Header closeButton closeVariant="white" className="border-slate-700 bg-slate-900 text-white">
-          <Modal.Title>Send notice to all active tenants</Modal.Title>
+          <Modal.Title>সকল সক্রিয় মসজিদে বিজ্ঞপ্তি পাঠান</Modal.Title>
         </Modal.Header>
         <Modal.Body className="bg-slate-900 text-slate-100">
           {noticeError && <p className="mb-4 rounded-lg bg-red-950 px-3 py-2 text-sm text-red-200" role="alert">{noticeError}</p>}
           {noticeDraft ? (
             <div className="space-y-4">
               <p className="m-0 text-sm text-slate-300">
-                This notice will be sent to <strong>{noticeDraft.tenant_count} active tenant(s)</strong> and{' '}
-                <strong>{noticeDraft.recipient_count} active administrator(s)</strong>.
+                এই বিজ্ঞপ্তি <strong>{noticeDraft.tenant_count}টি সক্রিয় মসজিদ</strong> এবং{' '}
+                <strong>{noticeDraft.recipient_count}জন সক্রিয় অ্যাডমিনিস্ট্রেটর</strong>-কে পাঠানো হবে।
               </p>
               <div className="max-h-40 overflow-y-auto rounded-lg border border-slate-700 bg-slate-950 p-3">
                 <ul className="m-0 list-inside list-disc space-y-1 text-sm text-slate-300">
                   {noticeDraft.tenants.map((tenant) => (
-                    <li key={tenant.id}>{tenant.name} ({tenant.active_admin_count} admin(s))</li>
+                    <li key={tenant.id}>{tenant.name} ({tenant.active_admin_count}জন অ্যাডমিন)</li>
                   ))}
                 </ul>
               </div>
@@ -658,10 +658,10 @@ export default function PlatformNotifications() {
           ) : (
             <form id="platform-notice-form" noValidate onSubmit={prepareNotice} className="space-y-4">
               <p className="m-0 text-sm text-slate-400">
-                All active tenant administrators will receive this notice. You can review the recipient count before sending.
+                সকল সক্রিয় মসজিদ অ্যাডমিনিস্ট্রেটর এই বিজ্ঞপ্তি পাবেন। পাঠানোর আগে প্রাপকের সংখ্যা যাচাই করতে পারবেন।
               </p>
               <div>
-                <label htmlFor="platform-notice-title" className="mb-1 block text-sm font-semibold">Title</label>
+                <label htmlFor="platform-notice-title" className="mb-1 block text-sm font-semibold">শিরোনাম</label>
                 <input
                   id="platform-notice-title"
                   value={noticeTitle}
@@ -679,7 +679,7 @@ export default function PlatformNotifications() {
                 {noticeErrors.title && <p id="platform-notice-title-error" className="mt-1 text-sm text-red-300" role="alert">{noticeErrors.title}</p>}
               </div>
               <div>
-                <label htmlFor="platform-notice-body" className="mb-1 block text-sm font-semibold">Message</label>
+                <label htmlFor="platform-notice-body" className="mb-1 block text-sm font-semibold">বার্তা</label>
                 <RichTextEditor
                   id="platform-notice-body"
                   value={noticeBody}
@@ -698,17 +698,17 @@ export default function PlatformNotifications() {
           {noticeDraft ? (
             <>
               <Button variant="danger" disabled={noticeBusy} onClick={() => setNoticeDraft(null)}>
-                Edit message
+                বার্তা সম্পাদনা করুন
               </Button>
               <Button variant="success" disabled={noticeBusy} onClick={() => void confirmNotice()}>
-                {noticeBusy ? 'Sending…' : 'Confirm and send'}
+                {noticeBusy ? 'পাঠানো হচ্ছে…' : 'নিশ্চিত করুন ও পাঠান'}
               </Button>
             </>
           ) : (
             <>
-              <Button variant="danger" disabled={noticeBusy} onClick={closeNoticeModal}>Cancel</Button>
+              <Button variant="danger" disabled={noticeBusy} onClick={closeNoticeModal}>বাতিল</Button>
               <Button type="submit" form="platform-notice-form" variant="success" disabled={noticeBusy}>
-                {noticeBusy ? 'Preparing…' : 'Review notice'}
+                {noticeBusy ? 'প্রস্তুত হচ্ছে…' : 'বিজ্ঞপ্তি যাচাই করুন'}
               </Button>
             </>
           )}
@@ -722,12 +722,12 @@ export default function PlatformNotifications() {
         contentClassName="border border-slate-700 bg-slate-900 text-slate-100"
       >
         <Modal.Header closeButton closeVariant="white" className="border-slate-700 bg-slate-900 text-white">
-          <Modal.Title>Edit sent notice</Modal.Title>
+          <Modal.Title>পাঠানো বিজ্ঞপ্তি সম্পাদনা করুন</Modal.Title>
         </Modal.Header>
         <Modal.Body className="bg-slate-900 text-slate-100">
           <form id="edit-sent-notice-form" noValidate onSubmit={saveEditedNotice} className="space-y-4">
             <div>
-              <label htmlFor="sent-notice-title" className="mb-1 block text-sm font-semibold">Title</label>
+              <label htmlFor="sent-notice-title" className="mb-1 block text-sm font-semibold">শিরোনাম</label>
               <input
                 id="sent-notice-title"
                 name="title"
@@ -745,7 +745,7 @@ export default function PlatformNotifications() {
               {editingNoticeErrors.title && <p id="sent-notice-title-error" className="mt-1 text-sm text-red-300" role="alert">{editingNoticeErrors.title}</p>}
             </div>
             <div>
-              <label htmlFor="sent-notice-body" className="mb-1 block text-sm font-semibold">Message</label>
+              <label htmlFor="sent-notice-body" className="mb-1 block text-sm font-semibold">বার্তা</label>
               <RichTextEditor
                 id="sent-notice-body"
                 value={editingNoticeBody}
@@ -761,10 +761,10 @@ export default function PlatformNotifications() {
         </Modal.Body>
         <Modal.Footer className="border-slate-700 bg-slate-900">
           <Button variant="danger" disabled={editingNoticeBusy} onClick={() => setEditingNotice(null)}>
-            Cancel
+            বাতিল
           </Button>
           <Button type="submit" form="edit-sent-notice-form" variant="success" disabled={editingNoticeBusy}>
-            {editingNoticeBusy ? 'Saving…' : 'Save changes'}
+            {editingNoticeBusy ? 'সংরক্ষণ হচ্ছে…' : 'পরিবর্তন সংরক্ষণ করুন'}
           </Button>
         </Modal.Footer>
       </Modal>

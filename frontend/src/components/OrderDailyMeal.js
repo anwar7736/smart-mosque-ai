@@ -44,7 +44,7 @@ class UserList extends React.Component{
             existingOrderIsParcel: false,
             defaultDeliveryCharge: null,
             deliveryConfigError: '',
-            modalTitle : 'Order Meal',
+            modalTitle : 'অর্ডার করুন',
             btnText : 'Save Order',
             undoBtn : 'd-none',
             yes : false,
@@ -79,7 +79,7 @@ class UserList extends React.Component{
              .then(({data}) => this.setState({invoiceBusiness: data}))
              .catch(error => {
                  console.error('Unable to load invoice business details:', error);
-                 cogoToast.error('Business details could not be loaded for the invoice.');
+                 cogoToast.error('চালানের জন্য প্রতিষ্ঠানের তথ্য লোড করা যায়নি।');
              });
          Axios.get(API.GetUserInvoiceProfile)
              .then(({data}) => this.setState(current => ({
@@ -132,14 +132,14 @@ class UserList extends React.Component{
             .then(({data})=>{
                 const charge = Number(data.default_charge);
                 if (!Number.isInteger(charge) || charge < 0) {
-                    this.setState({deliveryConfigError: 'The delivery charge is not configured correctly.'});
+                    this.setState({deliveryConfigError: 'ডেলিভারি চার্জের সেটিংস সঠিক নয়।'});
                     return;
                 }
                 this.setState({defaultDeliveryCharge: charge, deliveryConfigError: ''});
             })
             .catch(error=>{
                 this.setState({
-                    deliveryConfigError: getFormError(error, 'Unable to load the delivery charge.'),
+                    deliveryConfigError: getFormError(error, 'ডেলিভারি চার্জ লোড করা যায়নি।'),
                 });
             });
     }
@@ -148,7 +148,7 @@ class UserList extends React.Component{
          const {user_id, token_no, from_date, to_date} = this.state;
          if (!user_id || !token_no || !from_date || !to_date) return;
          if (from_date > to_date) {
-             this.setState({filterError: 'The start date must be on or before the end date.'});
+             this.setState({filterError: 'শুরুর তারিখ শেষ তারিখের পরে হতে পারে না।'});
              return;
          }
 
@@ -163,7 +163,7 @@ class UserList extends React.Component{
              })
              .catch(error=>{
                  if (this.state.from_date === from_date && this.state.to_date === to_date) {
-                     this.setState({filterError: getFormError(error, 'Unable to load meal orders.')});
+                     this.setState({filterError: getFormError(error, 'খাবারের অর্ডার লোড করা যায়নি।')});
                  }
              });
      }
@@ -192,14 +192,14 @@ class UserList extends React.Component{
         const lunchQuantity = Number(lunch);
         const dinnerQuantity = Number(dinner);
         if (yes && this.state.defaultDeliveryCharge === null && !(editID && this.state.existingOrderIsParcel)) {
-            this.setState({formError: this.state.deliveryConfigError || 'Unable to confirm the delivery charge.'});
+            this.setState({formError: this.state.deliveryConfigError || 'ডেলিভারি চার্জ যাচাই করা যায়নি।'});
             return;
         }
         if (!meal_given_date) errors.meal_given_date = 'Choose a meal date.';
         else if (meal_given_date < getNextMealDate()) errors.meal_given_date = 'Choose tomorrow or a later date.';
-        if (lunchQuantity === 0 && dinnerQuantity === 0) errors.meal = 'Choose at least one meal quantity.';
-        if (!Number.isInteger(lunchQuantity) || lunchQuantity < 0 || lunchQuantity > 5) errors.lunch = 'Enter a whole number from 0 to 5.';
-        if (!Number.isInteger(dinnerQuantity) || dinnerQuantity < 0 || dinnerQuantity > 5) errors.dinner = 'Enter a whole number from 0 to 5.';
+        if (lunchQuantity === 0 && dinnerQuantity === 0) errors.meal = 'অন্তত একটি খাবারের পরিমাণ নির্বাচন করুন।';
+        if (!Number.isInteger(lunchQuantity) || lunchQuantity < 0 || lunchQuantity > 5) errors.lunch = '০ থেকে ৫-এর মধ্যে একটি পূর্ণসংখ্যা লিখুন।';
+        if (!Number.isInteger(dinnerQuantity) || dinnerQuantity < 0 || dinnerQuantity > 5) errors.dinner = '০ থেকে ৫-এর মধ্যে একটি পূর্ণসংখ্যা লিখুন।';
         this.setState({errors, formError: ''});
         if (Object.keys(errors).length) return;
         this.setState({saving: true});
@@ -218,7 +218,7 @@ class UserList extends React.Component{
                     {
                          this.resetForm();
                          this.handleClose();
-                         cogoToast.success('Order placed successfully');
+                         cogoToast.success('অর্ডার সফলভাবে দেওয়া হয়েছে।');
                          this.loadOrdersByDateRange();
 
                     }
@@ -252,14 +252,14 @@ class UserList extends React.Component{
                     if(response.status==200 && response.data==1)
                     {
                          this.handleClose();
-                         cogoToast.success('Meal order updated successfully');
+                         cogoToast.success('খাবারের অর্ডার হালনাগাদ করা হয়েছে।');
                          this.loadOrdersByDateRange();
 
                     }
                     else{
                         this.setState({saving: false});
                         this.handleClose();
-                         cogoToast.info('Nothing to Changes');
+                         cogoToast.info('কোনো পরিবর্তন করা হয়নি।');
                     }
                  })
                  .catch(error=>{
@@ -287,7 +287,7 @@ class UserList extends React.Component{
             delivery_charge: '0',
             existingOrderIsParcel: false,
             btnText: 'Save Order',
-            modalTitle: 'Order Meal',
+            modalTitle: 'অর্ডার করুন',
             editID: '',
             deleteID: '',
             loadingOrder: false,
@@ -316,14 +316,14 @@ class UserList extends React.Component{
                 clearTimeout(this.undoTimer);
                 this.setState({undoOrderId: id, undoBtn: ''});
                 this.loadOrdersByDateRange();
-                cogoToast.success('Meal order cancelled');
+                cogoToast.success('খাবারের অর্ডার বাতিল করা হয়েছে।');
                 this.undoTimer = setTimeout(()=>{
                     this.setState({undoBtn: 'd-none', undoOrderId: ''});
                 }, 4000);
             })
             .catch(error=>{
                 this.loadOrdersByDateRange();
-                cogoToast.error(getFormError(error, 'Unable to cancel this meal order.'));
+                cogoToast.error(getFormError(error, 'খাবারের অর্ডারটি বাতিল করা যায়নি।'));
             });
     }
 
@@ -336,11 +336,11 @@ class UserList extends React.Component{
                 clearTimeout(this.undoTimer);
                 this.setState({undoBtn: 'd-none', undoOrderId: ''});
                 this.loadOrdersByDateRange();
-                cogoToast.success('Order restored successfully');
+                cogoToast.success('অর্ডারটি সফলভাবে ফিরিয়ে আনা হয়েছে।');
             })
             .catch(error=>{
                 this.loadOrdersByDateRange();
-                cogoToast.error(getFormError(error, 'Unable to restore this meal order.'));
+                cogoToast.error(getFormError(error, 'অর্ডারটি ফিরিয়ে আনা যায়নি।'));
             });
     }
 
@@ -370,7 +370,7 @@ class UserList extends React.Component{
                          const order = response.data[0];
                          if (!order) {
                             this.handleClose();
-                            cogoToast.error('The selected meal order could not be loaded.');
+                            cogoToast.error('নির্বাচিত খাবারের অর্ডার লোড করা যায়নি।');
                             return;
                          }
                          if(order.is_parcel==="Yes")
@@ -395,7 +395,7 @@ class UserList extends React.Component{
                  })
                  .catch(error=>{
                     this.handleClose();
-                    cogoToast.error(getFormError(error, 'The selected meal order could not be loaded.'));
+                    cogoToast.error(getFormError(error, 'নির্বাচিত খাবারের অর্ডার লোড করা যায়নি।'));
                  })
 
     }
@@ -467,8 +467,8 @@ class UserList extends React.Component{
                             type="button"
                             onClick={()=>this.previewInvoice(row)}
                             className="table-action-button table-action-success"
-                            title="Preview order invoice"
-                            aria-label="Preview order invoice"
+                            title="অর্ডারের চালান দেখুন"
+                            aria-label="অর্ডারের চালান দেখুন"
                         >
                             <i className="fa fa-eye"/>
                         </button>
@@ -476,13 +476,13 @@ class UserList extends React.Component{
                             type="button"
                             onClick={()=>this.printInvoice(row)}
                             className="table-action-button table-action-danger"
-                            title="Print order invoice"
-                            aria-label="Print order invoice"
+                            title="অর্ডারের চালান প্রিন্ট করুন"
+                            aria-label="অর্ডারের চালান প্রিন্ট করুন"
                         >
                             <i className="fa fa-print"/>
                         </button>
                         {row.status === 'Pending' && row.order_editable && (
-                            <button type="button" onClick={this.editIconOnClick.bind(this,row)} className="table-action-button table-action-success" title="Edit meal order" aria-label="Edit meal order">
+                            <button type="button" onClick={this.editIconOnClick.bind(this,row)} className="table-action-button table-action-success" title="খাবারের অর্ডার সম্পাদনা করুন" aria-label="খাবারের অর্ডার সম্পাদনা করুন">
                                 <i className="fa fa-edit"/>
                             </button>
                         )}
@@ -495,12 +495,12 @@ class UserList extends React.Component{
                                 })) {
                                     this.cancelOrderOnClick(row.id);
                                 }
-                            }} className="table-action-button table-action-danger" title="Cancel meal order" aria-label="Cancel meal order">
+                            }} className="table-action-button table-action-danger" title="খাবারের অর্ডার বাতিল করুন" aria-label="খাবারের অর্ডার বাতিল করুন">
                                 <i className="fa fa-trash-alt"/>
                             </button>
                         )}
                         {row.status === 'Pending' && !row.order_editable && !row.cancel_editable && (
-                            <span className="text-muted" title="The meal editing deadline has passed">Deadline passed</span>
+                            <span className="text-muted" title="খাবারের অর্ডার সম্পাদনার সময়সীমা পেরিয়ে গেছে">সময়সীমা পেরিয়ে গেছে</span>
                         )}
                     </div>
                 )
@@ -509,19 +509,19 @@ class UserList extends React.Component{
  	return(
  		<Fragment>
  			 <div className="container-fluid mt-3 animated zoomIn">
-                                            <h3 className="text-danger text-center">Place Meal Order</h3><br/>
+                                            <h3 className="text-danger text-center">খাবারের অর্ডার দিন</h3><br/>
                                            <p className={undoBtn + " text-center text-success"} role="status">
-                                               <strong>Order cancelled.</strong> <button type="button" className="btn btn-link btn-sm" onClick={this.restoreOrder}>Undo</button>
+                                               <strong>অর্ডার বাতিল করা হয়েছে।</strong> <button type="button" className="btn btn-link btn-sm" onClick={this.restoreOrder}>পূর্বাবস্থায় ফেরান</button>
                                            </p>
-                                            <center><button onClick={this.handleOpen} className="btn btn-info">Order Meal</button></center>
+                                            <center><button onClick={this.handleOpen} className="btn btn-info">অর্ডার করুন</button></center>
                                             <p className="text-center text-muted small mt-2">
-                                                Edit or cancel orders until the day before the meal date. New orders remain available.
+                                                খাবারের তারিখের আগের দিন পর্যন্ত অর্ডার সম্পাদনা বা বাতিল করা যাবে। নতুন অর্ডার দেওয়া যাবে।
                                             </p>
                                             <hr className="bg-secondary"/>
                                             <div className="report-date-filters">
                                                 <label>From <input value={from_date} onChange={(event)=>this.handleOrderDateFilterChange('from_date', event.target.value)} className="form-control form-control-sm" type="date"/></label>
                                                 <label>To <input value={to_date} onChange={(event)=>this.handleOrderDateFilterChange('to_date', event.target.value)} className="form-control form-control-sm" type="date"/></label>
-                                                <button type="button" onClick={this.resetOrderDateFilter} className="btn btn-sm btn-outline-secondary">Reset dates</button>
+                                                <button type="button" onClick={this.resetOrderDateFilter} className="btn btn-sm btn-outline-secondary">তারিখ মুছুন</button>
                                                 {filterError && <p className="field-error w-100" role="alert">{filterError}</p>}
                                             </div>
                                                 <ResponsiveDataTable
@@ -538,11 +538,11 @@ class UserList extends React.Component{
                         <strong><p className="text-danger">{this.state.modalTitle}</p></strong>
                     </Modal.Header>
                     <Modal.Body className="meal-order-modal">
-                        <label className="form-label"><b>Your Name</b></label>
+                        <label className="form-label"><b>আপনার নাম</b></label>
                         <input value={name} disabled className="form-control form-control-sm member-order-readonly" type="text"/>
-                        <label className="form-label "><b>Your Token No</b></label>
+                        <label className="form-label "><b>আপনার টোকেন নম্বর</b></label>
                         <input value={token_no} disabled className="form-control form-control-sm member-order-readonly" type="text"/>
-                        <label className="form-label"><b>Meal Order Date</b></label>
+                        <label className="form-label"><b>খাবারের অর্ডারের তারিখ</b></label>
                         <input
                            value={meal_given_date}
                            onChange={this.onMealDateChange}
@@ -553,10 +553,10 @@ class UserList extends React.Component{
                            required
                         />
                         {this.state.errors.meal_given_date && <p className="field-error" role="alert">{this.state.errors.meal_given_date}</p>}
-                        <label className="form-label"><b>Meal quantities</b></label>
+                        <label className="form-label"><b>খাবারের পরিমাণ</b></label>
                         <div className="meal-quantity-grid">
                             <div className="meal-quantity-field">
-                                <label className="form-label" htmlFor="member-order-lunch">Lunch</label>
+                                <label className="form-label" htmlFor="member-order-lunch">দুপুরের খাবার</label>
                                 <MealQuantityStepper
                                     id="member-order-lunch"
                                     label="lunch"
@@ -570,10 +570,10 @@ class UserList extends React.Component{
                                     })}
                                 />
                                 {this.state.errors.lunch && <p id="member-order-lunch-error" className="field-error" role="alert">{this.state.errors.lunch}</p>}
-                                {editID && !this.state.lunchEditable && <p className="text-muted small">Lunch orders cannot be edited on or after the meal date.</p>}
+                                {editID && !this.state.lunchEditable && <p className="text-muted small">খাবারের তারিখে বা তার পরে দুপুরের খাবারের অর্ডার সম্পাদনা করা যাবে না।</p>}
                             </div>
                             <div className="meal-quantity-field">
-                                <label className="form-label" htmlFor="member-order-dinner">Dinner</label>
+                                <label className="form-label" htmlFor="member-order-dinner">রাতের খাবার</label>
                                 <MealQuantityStepper
                                     id="member-order-dinner"
                                     label="dinner"
@@ -587,12 +587,12 @@ class UserList extends React.Component{
                                     })}
                                 />
                                 {this.state.errors.dinner && <p id="member-order-dinner-error" className="field-error" role="alert">{this.state.errors.dinner}</p>}
-                                {editID && !this.state.dinnerEditable && <p className="text-muted small">Dinner orders cannot be edited on or after the meal date.</p>}
+                                {editID && !this.state.dinnerEditable && <p className="text-muted small">খাবারের তারিখে বা তার পরে রাতের খাবারের অর্ডার সম্পাদনা করা যাবে না।</p>}
                             </div>
                         </div>
                         {this.state.errors.meal && <p className="field-error" role="alert">{this.state.errors.meal}</p>}
                         <br/>
-                        <label className="form-label"><b>Do you want to take home delivery?</b></label><br/>
+                        <label className="form-label"><b>আপনি কি হোম ডেলিভারি নিতে চান?</b></label><br/>
                         <label><input type="radio" name="parcel" onClick={(e)=>this.parcelStatus('Yes')} checked={yes} disabled={Boolean(editID) && !this.state.detailsEditable}/> Yes</label><br/>
                         <label><input type="radio" name="parcel" onClick={(e)=>this.parcelStatus('No')} checked={no} disabled={Boolean(editID) && !this.state.detailsEditable}/> No</label><br/>
                         {yes && (
@@ -601,12 +601,12 @@ class UserList extends React.Component{
                                     ? `Delivery charge for this order: ${this.state.delivery_charge} TK`
                                     : this.state.defaultDeliveryCharge !== null
                                         ? `Delivery charge: ${this.state.defaultDeliveryCharge} TK`
-                                        : this.state.deliveryConfigError || 'Loading delivery charge...'}
+                                        : this.state.deliveryConfigError || 'ডেলিভারি চার্জ লোড হচ্ছে...'}
                             </p>
                         )}
-                        <label className="form-label"><b>Add Notes (If Any)</b></label><br/>
-                        <textarea className={`form-control form-control-sm ${this.state.errors.notes ? 'is-invalid' : ''}`} aria-invalid={Boolean(this.state.errors.notes)} onChange={(e)=> {this.setState({notes:e.target.value, errors: {...this.state.errors, notes: ''}, formError: ''})}} value={notes} placeholder="Enter your notes.." disabled={Boolean(editID) && !this.state.detailsEditable}/>
-                        {editID && !this.state.detailsEditable && <p className="text-muted small">Delivery details and notes are locked on or after the meal date.</p>}
+                        <label className="form-label"><b>নোট যোগ করুন (থাকলে)</b></label><br/>
+                        <textarea className={`form-control form-control-sm ${this.state.errors.notes ? 'is-invalid' : ''}`} aria-invalid={Boolean(this.state.errors.notes)} onChange={(e)=> {this.setState({notes:e.target.value, errors: {...this.state.errors, notes: ''}, formError: ''})}} value={notes} placeholder="আপনার নোট লিখুন..." disabled={Boolean(editID) && !this.state.detailsEditable}/>
+                        {editID && !this.state.detailsEditable && <p className="text-muted small">খাবারের তারিখে বা তার পরে ডেলিভারির তথ্য ও নোট পরিবর্তন করা যাবে না।</p>}
                         {this.state.errors.notes && <p className="field-error" role="alert">{this.state.errors.notes}</p>}
                         {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
                     </Modal.Body>
@@ -623,7 +623,7 @@ class UserList extends React.Component{
                                 || (Boolean(editID) && !this.state.lunchEditable && !this.state.dinnerEditable && !this.state.detailsEditable)
                             }
                         >
-                            {this.state.loadingOrder ? 'Loading order...' : this.state.saving ? 'Saving...' : btnText}
+                            {this.state.loadingOrder ? 'অর্ডার লোড হচ্ছে...' : this.state.saving ? 'সংরক্ষণ হচ্ছে...' : btnText}
                         </button>
                     </Modal.Footer>
                 </Modal>
@@ -637,7 +637,7 @@ class UserList extends React.Component{
                     className="invoice-preview-modal"
                 >
                     <Modal.Header closeButton>
-                        <Modal.Title>Order invoice preview</Modal.Title>
+                        <Modal.Title>অর্ডারের চালানের পূর্বরূপ</Modal.Title>
                     </Modal.Header>
                     <Modal.Body>
                         {!this.state.isPrintingInvoice && (
@@ -650,13 +650,13 @@ class UserList extends React.Component{
                         )}
                     </Modal.Body>
                     <Modal.Footer>
-                        <Button variant="secondary" onClick={this.closeInvoicePreview}>Close</Button>
+                        <Button variant="secondary" onClick={this.closeInvoicePreview}>বন্ধ করুন</Button>
                         <Button
                             variant="primary"
                             onClick={()=>this.printInvoice(this.state.invoicePreview)}
                             disabled={!this.state.invoicePreview}
                         >
-                            Print invoice
+                            চালান প্রিন্ট করুন
                         </Button>
                     </Modal.Footer>
                 </Modal>

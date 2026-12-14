@@ -13,7 +13,7 @@ function SecurityPage() {
 
     return (
         <Fragment>
-            <title>Account Security</title>
+            <title>অ্যাকাউন্ট নিরাপত্তা</title>
             <NavBar/>
             <div className="user-page-main">
                 <TwoFactorSecurity/>

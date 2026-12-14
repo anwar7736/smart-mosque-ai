@@ -15,20 +15,20 @@ import AssistantWidget from '../../components/AssistantWidget';
 import {subscribeToAppRealtime} from '../../lib/app-realtime';
 
 const navigation = [
-    {to: '/admin', label: 'Overview', icon: faHouse, end: true},
-    {to: '/admin/notification', label: 'Notifications', icon: faBell},
-    {to: '/admin/customer', label: 'Customers', icon: faUserGroup},
-    {to: '/admin/daily_meal_item', label: 'Meal menu', icon: faBookOpen},
-    {to: '/admin/send_notification', label: 'Messages', icon: faEnvelope},
-    {to: '/admin/support', label: 'Platform support', icon: faLifeRing},
-    {to: '/admin/member-chats', label: 'Member chats', icon: faComments},
-    {to: '/admin/faqs', label: 'FAQs', icon: faBookOpen},
-    {to: '/admin/make_payment', label: 'Payments', icon: faCartShopping},
-    {to: '/admin/order_daily_meal', label: 'Meal orders', icon: faChevronRight},
-    {to: '/admin/delivery_management', label: 'Delivery management', icon: faTruck},
-    {to: '/admin/day_wise_meal_report', label: 'Meal reports', icon: faChartLine},
-    {to: '/admin/daily_bazar_cost', label: 'Market costs', icon: faCoins},
-    {to: '/admin/billing', label: 'Subscription & billing', icon: faCreditCard},
+    {to: '/admin', label: 'সংক্ষিপ্ত বিবরণ', icon: faHouse, end: true},
+    {to: '/admin/notification', label: 'বিজ্ঞপ্তি', icon: faBell},
+    {to: '/admin/customer', label: 'সদস্য', icon: faUserGroup},
+    {to: '/admin/daily_meal_item', label: 'খাবারের মেনু', icon: faBookOpen},
+    {to: '/admin/send_notification', label: 'বার্তা', icon: faEnvelope},
+    {to: '/admin/support', label: 'প্ল্যাটফর্ম সহায়তা', icon: faLifeRing},
+    {to: '/admin/member-chats', label: 'সদস্য বার্তা', icon: faComments},
+    {to: '/admin/faqs', label: 'সাধারণ জিজ্ঞাসা', icon: faBookOpen},
+    {to: '/admin/make_payment', label: 'পেমেন্ট', icon: faCartShopping},
+    {to: '/admin/order_daily_meal', label: 'খাবারের অর্ডার', icon: faChevronRight},
+    {to: '/admin/delivery_management', label: 'হোম ডেলিভারি ব্যবস্থাপনা', icon: faTruck},
+    {to: '/admin/day_wise_meal_report', label: 'খাবারের রিপোর্ট', icon: faChartLine},
+    {to: '/admin/daily_bazar_cost', label: 'বাজার খরচ', icon: faCoins},
+    {to: '/admin/billing', label: 'সাবস্ক্রিপশন ও বিলিং', icon: faCreditCard},
 ];
 
 class SideBar extends Component {
@@ -135,7 +135,7 @@ class SideBar extends Component {
                     || !Number.isSafeInteger(memberChatsUnreadCount)
                     || memberChatsUnreadCount < 0
                 ) {
-                    throw new Error('The support unread counts response was invalid.');
+                    throw new Error('সহায়তার অপঠিত বার্তার উত্তরটি সঠিক নয়।');
                 }
                 this.setState({platformSupportUnreadCount, memberChatsUnreadCount});
             })
@@ -185,7 +185,7 @@ class SideBar extends Component {
             countLatest, sideNav, authStatus, shopLogo, signingOut,
             platformSupportUnreadCount, memberChatsUnreadCount,
         } = this.state;
-        const shopName = localStorage.getItem('shop_name') || 'Canteen workspace';
+        const shopName = localStorage.getItem('shop_name') || 'ক্যানটিন কর্মপরিসর';
         const isAdminAuthRoute = /\/admin\/(login|email_verification|otp_verification|forget_password)\/?$/
             .test(window.location.pathname);
 
@@ -204,17 +204,17 @@ class SideBar extends Component {
 
         return (
             <Fragment>
-                <aside className={`admin-sidebar ${sideNav ? 'is-open' : ''}`} aria-label="Admin navigation">
+                <aside className={`admin-sidebar ${sideNav ? 'is-open' : ''}`} aria-label="অ্যাডমিন নেভিগেশন">
                     <div className="brand-lockup">
                         <div className="brand-mark">
                             {shopLogo ? <img src={shopLogo} alt="" className="h-8 w-8 rounded-xl object-cover"/> : 'C'}
                         </div>
                         <div className="min-w-0">
-                            <div className="brand-title">Smart CanteenAI</div>
-                            <div className="brand-subtitle">Management workspace</div>
+                            <div className="brand-title">Smart MosqueAI</div>
+                            <div className="brand-subtitle">ব্যবস্থাপনা কর্মপরিসর</div>
                         </div>
                     </div>
-                    <div className="sidebar-section-label">Workspace</div>
+                    <div className="sidebar-section-label">কর্মপরিসর</div>
                     <nav className="sidebar-nav">
                         {navigation.map(({to, label, icon, end}) => (
                             <NavLink
@@ -224,31 +224,31 @@ class SideBar extends Component {
                                 className={({isActive}) => `sidebar-link ${isActive ? 'active' : ''}`}
                                 onClick={(event) => {
                                     rememberSidebarScroll(event.currentTarget.pathname);
-                                    if (label === 'Notifications') this.changeLatest();
+                                    if (label === 'বিজ্ঞপ্তি') this.changeLatest();
                                     this.setState({sideNav: false});
                                 }}
                             >
                                 <FontAwesomeIcon icon={icon}/>
                                 <span>{label}</span>
-                                {label === 'Notifications' && Number(countLatest) > 0 && (
+                                {label === 'বিজ্ঞপ্তি' && Number(countLatest) > 0 && (
                                     <span className="ml-auto rounded-full bg-rose-500 px-2 py-0.5 text-[10px] text-white">
                                         {countLatest}
                                     </span>
                                 )}
-                                {label === 'Platform support' && platformSupportUnreadCount > 0 && (
-                                    <span className="support-unread-nav-badge" aria-label={`${platformSupportUnreadCount} unread messages`}>
+                                {label === 'প্ল্যাটফর্ম সহায়তা' && platformSupportUnreadCount > 0 && (
+                                    <span className="support-unread-nav-badge" aria-label={`${platformSupportUnreadCount}টি অপঠিত বার্তা`}>
                                         {platformSupportUnreadCount > 99 ? '99+' : platformSupportUnreadCount}
                                     </span>
                                 )}
-                                {label === 'Member chats' && memberChatsUnreadCount > 0 && (
-                                    <span className="support-unread-nav-badge" aria-label={`${memberChatsUnreadCount} unread messages`}>
+                                {label === 'সদস্য বার্তা' && memberChatsUnreadCount > 0 && (
+                                    <span className="support-unread-nav-badge" aria-label={`${memberChatsUnreadCount}টি অপঠিত বার্তা`}>
                                         {memberChatsUnreadCount > 99 ? '99+' : memberChatsUnreadCount}
                                     </span>
                                 )}
                             </NavLink>
                         ))}
                     </nav>
-                    <div className="sidebar-section-label">Account</div>
+                    <div className="sidebar-section-label">অ্যাকাউন্ট</div>
                     <nav className="sidebar-nav">
                         <NavLink
                             to="/admin/changePassword"
@@ -258,7 +258,7 @@ class SideBar extends Component {
                                 this.setState({sideNav: false});
                             }}
                         >
-                            <FontAwesomeIcon icon={faKey}/><span>Change password</span>
+                            <FontAwesomeIcon icon={faKey}/><span>পাসওয়ার্ড পরিবর্তন</span>
                         </NavLink>
                         <NavLink
                             to="/admin/settings"
@@ -268,37 +268,37 @@ class SideBar extends Component {
                                 this.setState({sideNav: false});
                             }}
                         >
-                            <FontAwesomeIcon icon={faGear}/><span>Settings</span>
+                            <FontAwesomeIcon icon={faGear}/><span>সেটিংস</span>
                         </NavLink>
                     </nav>
                     <div className="sidebar-footer">
                         <div className="truncate font-semibold text-slate-200">{shopName}</div>
-                        <div className="mt-1">Admin workspace</div>
+                        <div className="mt-1">অ্যাডমিন কর্মপরিসর</div>
                     </div>
                 </aside>
                 <button
                     type="button"
                     className={`admin-sidebar-backdrop ${sideNav ? 'is-open' : ''}`}
                     onClick={this.toggleSideNav}
-                    aria-label="Close navigation"
+                    aria-label="নেভিগেশন বন্ধ করুন"
                 />
                 <header className="admin-topbar">
                     <button
                         type="button"
                         className="admin-sidebar-toggle"
                         onClick={this.toggleSideNav}
-                        aria-label="Open admin navigation"
+                        aria-label="অ্যাডমিন নেভিগেশন খুলুন"
                     >
                         <FontAwesomeIcon icon={faBars}/>
                     </button>
                     <div className="min-w-0">
-                        <div className="topbar-shop">{this.props.title || 'Admin workspace'}</div>
+                        <div className="topbar-shop">{this.props.title || 'অ্যাডমিন কর্মপরিসর'}</div>
                         <div className="topbar-caption truncate">{shopName}</div>
                     </div>
                     <div className="admin-topbar-actions ml-auto flex items-center gap-2">
                         <BrowserPushToggle panel="admin" />
                         <span className="hidden rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 sm:inline-flex">
-                            Admin
+                            অ্যাডমিন
                         </span>
                     </div>
                     <button
@@ -306,10 +306,10 @@ class SideBar extends Component {
                         className="platform-signout admin-topbar-signout disabled:opacity-60"
                         onClick={this.Logout}
                         disabled={signingOut}
-                        aria-label={signingOut ? 'Signing out' : 'Sign out'}
+                        aria-label={signingOut ? 'সাইন আউট হচ্ছে' : 'সাইন আউট'}
                     >
                         <FontAwesomeIcon icon={faPowerOff} aria-hidden="true"/>
-                        <span className="topbar-signout-label">{signingOut ? 'Signing out…' : 'Sign out'}</span>
+                        <span className="topbar-signout-label">{signingOut ? 'সাইন আউট হচ্ছে…' : 'সাইন আউট'}</span>
                     </button>
                 </header>
                 <main className="admin-app-main">{this.props.children}</main>

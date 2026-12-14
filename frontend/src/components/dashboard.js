@@ -269,7 +269,7 @@ class Dashboard extends React.Component{
  	return(
  		<Fragment>
         <div className="container animated zoomIn" style={{marginBottom : '100px'}}>   
-            <h4>My Canteen Overview</h4>
+            <h4>আমার মসজিদের সারসংক্ষেপ</h4>
              <h3>{months[Number(currentMonth) - 1]} {currentYear} Summary</h3>
             <div className="row m-3">
                 {metrics.map((metric) => (
@@ -287,7 +287,7 @@ class Dashboard extends React.Component{
                 ))}
             </div>
             <section className="dashboard-table-section">
-                <h5>This Month · Recent Meal Orders</h5>
+                <h5>এই মাস · সাম্প্রতিক খাবারের অর্ডার</h5>
                     <ResponsiveDataTable
                         noHeader={true}
                         paginationPerPage={5}
@@ -297,7 +297,7 @@ class Dashboard extends React.Component{
                     />
             </section>
             <section className="dashboard-table-section">
-                    <h6>This Month · Recent Payments</h6>
+                    <h6>এই মাস · সাম্প্রতিক পেমেন্ট</h6>
                     <ResponsiveDataTable
                         noHeader={true}
                         paginationPerPage={5}
@@ -307,7 +307,7 @@ class Dashboard extends React.Component{
                     />
             </section>
             <section className="dashboard-table-section">
-                <h6>This Month · Statement</h6>
+                <h6>এই মাস · হিসাব বিবরণী</h6>
                     <ResponsiveDataTable
                         noHeader={true}
                         paginationPerPage={5}

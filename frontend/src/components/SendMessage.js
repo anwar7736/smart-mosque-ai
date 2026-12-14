@@ -40,7 +40,7 @@ SendMessage=(e)=>{
 
 	const errors = {};
 	if (!author_name.trim()) errors.author_name = 'Enter your full name.';
-	if (!msg_title.trim()) errors.msg_title = 'Enter a message title.';
+	if (!msg_title.trim()) errors.msg_title = 'বার্তার বিষয় লিখুন।';
 	if (!hasMessageContent(msg_body)) errors.msg_body = 'Enter your message.';
 	this.setState({errors, formError: ''});
 	if (Object.keys(errors).length) return;
@@ -56,7 +56,7 @@ SendMessage=(e)=>{
                  .then(response=>{
                    if(response.status===200 && response.data===1)
                    {
-                   		cogoToast.success('Message has been sent.');
+                   		cogoToast.success('বার্তাটি পাঠানো হয়েছে।');
 						   this.setState({
 							submitBtn : 'Submit', 
 							isDisabled : false, 
@@ -74,7 +74,7 @@ SendMessage=(e)=>{
 						this.setState({
 							submitBtn : 'Submit', 
 							isDisabled : false, 
-							formError: 'The message could not be sent. Please try again.',
+							formError: 'বার্তা পাঠানো যায়নি। আবার চেষ্টা করুন।',
 						});
                    }
                  })
@@ -93,19 +93,19 @@ SendMessage=(e)=>{
  		<Fragment>
 			<div className={this.props.inModal ? '' : 'container mt-4 col-lg-5 col-md-5 col-sm-8 col-xs-12 animated zoomIn'}>
 				<Form id={this.props.inModal ? 'send-message-modal-form' : undefined} onSubmit={this.SendMessage}>
-				{!this.props.inModal && <h2 className="text-center text-danger">Send Message To Admin</h2>}
+				{!this.props.inModal && <h2 className="text-center text-danger">অ্যাডমিনকে বার্তা পাঠান</h2>}
 						  <Form.Group controlId="formBasicPassword">
-						    <Form.Label>Enter Your Fullname</Form.Label>
-						    <Form.Control value={this.state.author_name} isInvalid={Boolean(this.state.errors.author_name)} aria-invalid={Boolean(this.state.errors.author_name)} onChange={(e)=>{this.setState({author_name:e.target.value, errors: {...this.state.errors, author_name: ''}, formError: ''})}} type="text" placeholder="Enter your fullname..." />
+						    <Form.Label>আপনার পুরো নাম লিখুন</Form.Label>
+						    <Form.Control value={this.state.author_name} isInvalid={Boolean(this.state.errors.author_name)} aria-invalid={Boolean(this.state.errors.author_name)} onChange={(e)=>{this.setState({author_name:e.target.value, errors: {...this.state.errors, author_name: ''}, formError: ''})}} type="text" placeholder="আপনার পুরো নাম লিখুন..." />
 							{this.state.errors.author_name && <Form.Control.Feedback type="invalid">{this.state.errors.author_name}</Form.Control.Feedback>}
 						  </Form.Group>
 						  <Form.Group controlId="formBasicPassword">
-						    <Form.Label>Enter Message Title</Form.Label>
-						    <Form.Control value={this.state.msg_title} isInvalid={Boolean(this.state.errors.msg_title)} aria-invalid={Boolean(this.state.errors.msg_title)} onChange={(e)=>{this.setState({msg_title:e.target.value, errors: {...this.state.errors, msg_title: ''}, formError: ''})}} type="text" placeholder="Enter message title..." />
+						    <Form.Label>বার্তার শিরোনাম লিখুন</Form.Label>
+						    <Form.Control value={this.state.msg_title} isInvalid={Boolean(this.state.errors.msg_title)} aria-invalid={Boolean(this.state.errors.msg_title)} onChange={(e)=>{this.setState({msg_title:e.target.value, errors: {...this.state.errors, msg_title: ''}, formError: ''})}} type="text" placeholder="বার্তার শিরোনাম লিখুন..." />
 							{this.state.errors.msg_title && <Form.Control.Feedback type="invalid">{this.state.errors.msg_title}</Form.Control.Feedback>}
 						  </Form.Group>
 						  <Form.Group controlId="messageBody">
-						  <Form.Label>Enter Message Body</Form.Label>
+						  <Form.Label>বার্তার বিবরণ লিখুন</Form.Label>
 						   <RichTextEditor id="message-body" value={this.state.msg_body} invalid={Boolean(this.state.errors.msg_body)} onChange={(value)=> {this.setState({msg_body:value, errors: {...this.state.errors, msg_body: ''}, formError: ''})}} />
 						   {this.state.errors.msg_body && <Form.Control.Feedback type="invalid">{this.state.errors.msg_body}</Form.Control.Feedback>}
 						  </Form.Group>
@@ -114,7 +114,7 @@ SendMessage=(e)=>{
 						    {this.state.isDisabled ? 'Sending...' : this.state.submitBtn}
 						  </Button>}
 						    {!this.props.inModal && <Link to="/">
-						    <p className="forget-pass">Back to Home</p>
+						    <p className="forget-pass">হোমে ফিরে যান</p>
 						    </Link>}
 						</Form><br/><br/>
  			</div>

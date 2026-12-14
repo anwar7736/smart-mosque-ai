@@ -41,7 +41,7 @@ async function requestJson(
 
   if (!response.ok) {
     throw new Error(
-      typeof result.message === 'string' ? result.message : 'Could not update browser notification settings.'
+      typeof result.message === 'string' ? result.message : 'ব্রাউজার বিজ্ঞপ্তির সেটিংস হালনাগাদ করা যায়নি।'
     );
   }
 
@@ -94,7 +94,7 @@ export default function BrowserPushToggle({ panel }: Props) {
         sessionTenantSlug
       );
       if (typeof keyResponse.publicKey !== 'string' || !keyResponse.publicKey) {
-        throw new Error('Browser notifications are not configured on the server.');
+        throw new Error('সার্ভারে ব্রাউজার বিজ্ঞপ্তি সেটআপ করা নেই।');
       }
       if (active) setVapidPublicKey(keyResponse.publicKey);
 
@@ -113,7 +113,7 @@ export default function BrowserPushToggle({ panel }: Props) {
 
     loadStatus().catch((loadError: unknown) => {
       if (active) {
-        setError(loadError instanceof Error ? loadError.message : 'Could not load browser notification settings.');
+        setError(loadError instanceof Error ? loadError.message : 'ব্রাউজার বিজ্ঞপ্তির সেটিংস লোড করা যায়নি।');
       }
     });
 
@@ -128,7 +128,7 @@ export default function BrowserPushToggle({ panel }: Props) {
 
     try {
       if (!window.isSecureContext) {
-        throw new Error('Browser notifications require a secure HTTPS connection.');
+        throw new Error('ব্রাউজার বিজ্ঞপ্তি চালু করতে নিরাপদ HTTPS সংযোগ প্রয়োজন।');
       }
 
       if (enabled) {
@@ -148,11 +148,11 @@ export default function BrowserPushToggle({ panel }: Props) {
       }
 
       if (!vapidPublicKey) {
-        throw new Error('Browser notifications are not configured on the server.');
+        throw new Error('সার্ভারে ব্রাউজার বিজ্ঞপ্তি সেটআপ করা নেই।');
       }
 
       if (Notification.permission === 'denied') {
-        throw new Error('Browser notifications are blocked. Allow them in your browser site settings.');
+        throw new Error('ব্রাউজারে বিজ্ঞপ্তি বন্ধ রয়েছে। ব্রাউজারের সাইট সেটিংস থেকে বিজ্ঞপ্তির অনুমতি দিন।');
       }
 
       const permissionRequest = Notification.permission === 'granted'
@@ -160,7 +160,7 @@ export default function BrowserPushToggle({ panel }: Props) {
         : Notification.requestPermission();
       const permission = await permissionRequest;
       if (permission !== 'granted') {
-        throw new Error('Allow browser notifications to enable alerts.');
+        throw new Error('বিজ্ঞপ্তি চালু করতে ব্রাউজার বিজ্ঞপ্তির অনুমতি দিন।');
       }
 
       const registration = await navigator.serviceWorker.register('/sw.js');
@@ -171,7 +171,7 @@ export default function BrowserPushToggle({ panel }: Props) {
       });
       const json = subscription.toJSON();
       if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) {
-        throw new Error('The browser returned an incomplete notification subscription.');
+        throw new Error('ব্রাউজার বিজ্ঞপ্তি সাবস্ক্রিপশনের তথ্য অসম্পূর্ণ।');
       }
 
       await requestJson(
@@ -186,7 +186,7 @@ export default function BrowserPushToggle({ panel }: Props) {
       );
       setEnabled(true);
     } catch (toggleError: unknown) {
-      setError(toggleError instanceof Error ? toggleError.message : 'Could not update browser notification settings.');
+      setError(toggleError instanceof Error ? toggleError.message : 'ব্রাউজার বিজ্ঞপ্তির সেটিংস হালনাগাদ করা যায়নি।');
     } finally {
       setBusy(false);
     }
@@ -194,8 +194,8 @@ export default function BrowserPushToggle({ panel }: Props) {
 
   if (!supported) {
     return (
-      <span className="text-xs text-slate-500" title="This browser does not support push notifications.">
-        Alerts unavailable
+      <span className="text-xs text-slate-500" title="এই ব্রাউজারে পুশ বিজ্ঞপ্তি সমর্থিত নয়।">
+        বিজ্ঞপ্তি পাওয়া যাচ্ছে না
       </span>
     );
   }
@@ -207,12 +207,12 @@ export default function BrowserPushToggle({ panel }: Props) {
         onClick={toggleNotifications}
         disabled={busy || (!enabled && !vapidPublicKey)}
         aria-pressed={enabled}
-        aria-label={error ? `Alerts unavailable: ${error}` : busy ? 'Updating alerts' : enabled ? 'Disable alerts' : 'Enable alerts'}
-        title={error || (busy ? 'Updating alerts' : enabled ? 'Disable alerts' : 'Enable alerts')}
+        aria-label={error ? `বিজ্ঞপ্তি পাওয়া যাচ্ছে না: ${error}` : busy ? 'বিজ্ঞপ্তি হালনাগাদ হচ্ছে' : enabled ? 'বিজ্ঞপ্তি বন্ধ করুন' : 'বিজ্ঞপ্তি চালু করুন'}
+        title={error || (busy ? 'বিজ্ঞপ্তি হালনাগাদ হচ্ছে' : enabled ? 'বিজ্ঞপ্তি বন্ধ করুন' : 'বিজ্ঞপ্তি চালু করুন')}
         className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] disabled:cursor-wait disabled:opacity-60"
       >
         <FontAwesomeIcon icon={enabled ? faBellSlash : faBell} aria-hidden="true" />
-        <span className="browser-push-toggle-label">{busy ? 'Updating…' : enabled ? 'Disable alerts' : 'Enable alerts'}</span>
+        <span className="browser-push-toggle-label">{busy ? 'হালনাগাদ হচ্ছে…' : enabled ? 'বিজ্ঞপ্তি বন্ধ করুন' : 'বিজ্ঞপ্তি চালু করুন'}</span>
         {error && <span className="browser-push-toggle-warning" aria-hidden="true">!</span>}
       </button>
       {error && <span role="alert" className="text-xs text-rose-600">{error}</span>}

@@ -49,8 +49,8 @@ export default function DemoPreviewNotice() {
 
   return (
     <aside className="demo-preview-banner" role="status">
-      <span><strong>Demo preview</strong> · API data and actions are unavailable.</span>
-      <button type="button" onClick={exitPreview}>Exit preview</button>
+      <span><strong>ডেমো প্রিভিউ</strong> · API-এর তথ্য ও কার্যক্রম পাওয়া যাচ্ছে না।</span>
+      <button type="button" onClick={exitPreview}>প্রিভিউ থেকে বের হন</button>
     </aside>
   );
 }

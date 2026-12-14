@@ -13,50 +13,50 @@ function getPaymentResultNotice(result, payment, subscription) {
         if (paymentStatus === 'complete' && subscription?.status === 'active') {
             return {
                 status: 'success',
-                title: 'Thank you! Your subscription is active',
-                message: 'Your payment was successful and your canteen subscription is ready to use.',
+                title: 'ধন্যবাদ! আপনার সাবস্ক্রিপশন সক্রিয়',
+                message: 'পেমেন্ট সফল হয়েছে এবং আপনার মসজিদের সাবস্ক্রিপশন ব্যবহার করা যাবে।',
             };
         }
         if (paymentStatus === 'pending') {
             return {
                 status: 'pending',
-                title: 'Your payment is being verified',
-                message: 'Your subscription has not been activated yet. If you may have been charged, contact support before trying again.',
+                title: 'আপনার পেমেন্ট যাচাই করা হচ্ছে',
+                message: 'আপনার সাবস্ক্রিপশন এখনও সক্রিয় হয়নি। চার্জ হওয়া থাকলে আবার চেষ্টা করার আগে সহায়তার সঙ্গে যোগাযোগ করুন।',
             };
         }
         return {
             status: 'error',
-            title: 'We could not confirm this payment',
-            message: 'Check your payment history or contact support before trying again.',
+            title: 'এই পেমেন্ট নিশ্চিত করা যায়নি',
+            message: 'পেমেন্টের ইতিহাস দেখুন অথবা আবার চেষ্টা করার আগে সহায়তার সঙ্গে যোগাযোগ করুন।',
         };
     }
 
     if (result === 'failed' && paymentStatus === 'failed') {
         return {
             status: 'failed',
-            title: 'Payment was not completed',
-            message: 'Your subscription has not changed. You can return to billing and try again.',
+            title: 'পেমেন্ট সম্পন্ন হয়নি',
+            message: 'আপনার সাবস্ক্রিপশন পরিবর্তন হয়নি। বিলিং-এ ফিরে আবার চেষ্টা করুন।',
         };
     }
     if (result === 'canceled' && paymentStatus === 'canceled') {
         return {
             status: 'canceled',
-            title: 'Payment canceled',
-            message: 'No subscription changes were made. Your current plan remains unchanged.',
+            title: 'পেমেন্ট বাতিল হয়েছে',
+            message: 'সাবস্ক্রিপশন পরিবর্তন হয়নি। বর্তমান প্যাকেজটি অপরিবর্তিত রয়েছে।',
         };
     }
     if (result === 'validation_failed' || paymentStatus === 'pending') {
         return {
             status: 'pending',
-            title: 'We are checking your payment',
-            message: 'SSLCommerz has not verified the result yet. Your subscription is unchanged; contact support before retrying if you may have been charged.',
+            title: 'আপনার পেমেন্ট পরীক্ষা করা হচ্ছে',
+            message: 'SSLCommerz এখনও পেমেন্টের ফলাফল যাচাই করেনি। সাবস্ক্রিপশন অপরিবর্তিত; চার্জ হওয়া থাকলে আবার চেষ্টা করার আগে সহায়তার সঙ্গে যোগাযোগ করুন।',
         };
     }
     if (result) {
         return {
             status: 'error',
-            title: 'We could not confirm this payment',
-            message: 'Check your payment history or contact support before starting another payment.',
+            title: 'এই পেমেন্ট নিশ্চিত করা যায়নি',
+            message: 'পেমেন্টের ইতিহাস দেখুন অথবা আরেকটি পেমেন্ট শুরু করার আগে সহায়তার সঙ্গে যোগাযোগ করুন।',
         };
     }
 
@@ -106,12 +106,12 @@ class Billing extends Component {
             });
         } catch (error) {
             this.setState({
-                error: error?.response?.data?.message || 'Unable to load subscription information.',
+                error: error?.response?.data?.message || 'সাবস্ক্রিপশনের তথ্য লোড করা যায়নি।',
                 resultLoading: false,
                 resultNotice: result ? {
                     status: 'error',
-                    title: 'We could not load your payment status',
-                    message: 'Your billing information is temporarily unavailable. If you may have been charged, contact support before trying again.',
+                    title: 'আপনার পেমেন্টের অবস্থা লোড করা যায়নি',
+                    message: 'বিলিং তথ্য সাময়িকভাবে পাওয়া যাচ্ছে না। চার্জ হওয়া থাকলে আবার চেষ্টা করার আগে সহায়তার সঙ্গে যোগাযোগ করুন।',
                 } : null,
             });
         }
@@ -125,10 +125,10 @@ class Billing extends Component {
                 window.location.assign(response.data.gateway_url);
                 return;
             }
-            throw new Error('SSLCommerz did not return a checkout URL.');
+            throw new Error('SSLCommerz থেকে পেমেন্টের লিংক পাওয়া যায়নি।');
         } catch (error) {
             this.setState({
-                error: error?.response?.data?.message || error.message || 'Unable to start checkout.',
+                error: error?.response?.data?.message || error.message || 'পেমেন্ট প্রক্রিয়া শুরু করা যায়নি।',
                 pending: false,
             });
         }
@@ -138,21 +138,21 @@ class Billing extends Component {
         const {plans, subscription, payments, pending, error, resultNotice, resultLoading, from_date, to_date} = this.state;
         if (resultLoading) {
             return (
-                <SideBar title="Payment status">
+                <SideBar title="পেমেন্টের অবস্থা">
                     <PaymentResultCard
                         status="pending"
-                        title="Checking your payment"
-                        message="Please wait while we confirm your subscription status."
+                        title="আপনার পেমেন্ট পরীক্ষা করা হচ্ছে"
+                        message="সাবস্ক্রিপশনের অবস্থা যাচাই করা হচ্ছে। অপেক্ষা করুন।"
                     />
                 </SideBar>
             );
         }
         if (resultNotice) {
             return (
-                <SideBar title="Payment status">
+                <SideBar title="পেমেন্টের অবস্থা">
                     <PaymentResultCard
                         {...resultNotice}
-                        actionLabel="Return to billing"
+                        actionLabel="বিলিং-এ ফিরুন"
                         onAction={() => this.setState({resultNotice: null, error: ''})}
                     />
                 </SideBar>
@@ -168,25 +168,25 @@ class Billing extends Component {
             && (!Number.isFinite(subscriptionEndTime) || subscriptionEndTime > Date.now());
         const periodEnd = subscriptionEnd
             ? new Date(subscriptionEnd).toLocaleDateString()
-            : 'Not set';
+            : 'নির্ধারিত হয়নি';
         const paymentColumns = [
-            {name: 'Transaction', selector: row => row.transaction_id, sortable: true},
-            {name: 'Amount', selector: row => `${row.currency} ${Number(row.amount).toLocaleString()}`, sortable: true},
-            {name: 'Status', selector: row => row.status, sortable: true},
-            {name: 'Date', selector: row => new Date(row.created_at).toLocaleString(), sortable: true},
+            {name: 'লেনদেন', selector: row => row.transaction_id, sortable: true},
+            {name: 'পরিমাণ', selector: row => `${row.currency} ${Number(row.amount).toLocaleString()}`, sortable: true},
+            {name: 'অবস্থা', selector: row => row.status, sortable: true},
+            {name: 'তারিখ', selector: row => new Date(row.created_at).toLocaleString(), sortable: true},
         ];
 
         return (
-            <SideBar title="Subscription & Billing">
+            <SideBar title="সাবস্ক্রিপশন ও বিলিং">
                 <div className="container-fluid animated zoomIn">
-                    <h4 className="text-success text-center p-2 my-2">Subscription & Billing</h4>
+                    <h4 className="text-success text-center p-2 my-2">সাবস্ক্রিপশন ও বিলিং</h4>
                     {error && <div className="alert alert-danger">{error}</div>}
                     <div className="card mb-4">
                         <div className="card-body">
-                            <h5 className="card-title">Current subscription</h5>
-                            <p className="mb-1"><b>Status:</b> {subscriptionStatus}</p>
-                            <p className="mb-1"><b>Plan:</b> {subscription?.plan?.name || 'None'}</p>
-                            <p className="mb-0"><b>Current period ends:</b> {periodEnd}</p>
+                            <h5 className="card-title">বর্তমান সাবস্ক্রিপশন</h5>
+                            <p className="mb-1"><b>অবস্থা:</b> {subscriptionStatus}</p>
+                            <p className="mb-1"><b>প্যাকেজ:</b> {subscription?.plan?.name || 'কোনোটি নয়'}</p>
+                            <p className="mb-0"><b>বর্তমান মেয়াদ শেষ:</b> {periodEnd}</p>
                         </div>
                     </div>
                     <div className="row">
@@ -197,7 +197,7 @@ class Billing extends Component {
                                         <h5 className="card-title">{plan.name}</h5>
                                         <h3>{plan.currency} {Number(plan.price).toLocaleString()}</h3>
                                         <p className="text-muted">
-                                            {plan.interval} · {plan.trial_days} trial days
+                                            {plan.interval} · {plan.trial_days} দিনের ট্রায়াল
                                         </p>
                                         <button
                                             type="button"
@@ -206,14 +206,14 @@ class Billing extends Component {
                                             onClick={() => this.checkout(plan.id)}
                                         >
                                             {pending
-                                                ? 'Starting checkout…'
+                                                ? 'পেমেন্ট শুরু হচ্ছে…'
                                                 : subscriptionIsRunning
-                                                    ? 'Current plan active'
-                                                    : 'Choose plan'}
+                                                    ? 'বর্তমান প্যাকেজ সক্রিয়'
+                                                    : 'প্যাকেজ নির্বাচন করুন'}
                                         </button>
                                         {subscriptionIsRunning && (
                                             <p className="text-muted mt-2 mb-0">
-                                                You can make another payment after your current plan expires.
+                                                বর্তমান প্যাকেজের মেয়াদ শেষ হলে আবার পেমেন্ট করতে পারবেন।
                                             </p>
                                         )}
                                     </div>
@@ -223,14 +223,14 @@ class Billing extends Component {
                     </div>
                     <div className="card mt-3">
                         <div className="card-body">
-                            <h5 className="card-title">Payment history</h5>
+                            <h5 className="card-title">পেমেন্টের ইতিহাস</h5>
                             <div className="report-date-filters mb-3">
-                                <label>From <input type="date" value={from_date} onChange={(event) => this.setState({from_date: event.target.value}, () => this.loadBilling())} className="form-control form-control-sm"/></label>
-                                <label>To <input type="date" value={to_date} onChange={(event) => this.setState({to_date: event.target.value}, () => this.loadBilling())} className="form-control form-control-sm"/></label>
-                                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => this.setState({...getCurrentMonthDateRange()}, () => this.loadBilling())}>Reset dates</button>
+                                <label>শুরু <input type="date" value={from_date} onChange={(event) => this.setState({from_date: event.target.value}, () => this.loadBilling())} className="form-control form-control-sm"/></label>
+                                <label>শেষ <input type="date" value={to_date} onChange={(event) => this.setState({to_date: event.target.value}, () => this.loadBilling())} className="form-control form-control-sm"/></label>
+                                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => this.setState({...getCurrentMonthDateRange()}, () => this.loadBilling())}>তারিখ রিসেট করুন</button>
                             </div>
                             {payments.length === 0 ? (
-                                <p className="text-muted mb-0">No subscription payments yet.</p>
+                                <p className="text-muted mb-0">এখনও কোনো সাবস্ক্রিপশন পেমেন্ট নেই।</p>
                             ) : (
                                 <ResponsiveDataTable
                                     columns={paymentColumns}

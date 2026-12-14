@@ -58,12 +58,12 @@ export default function PaymentResultCard({
                     )}
                     {retryHref && (
                         <a className="btn btn-outline-success px-4 py-2" href={retryHref}>
-                            Try payment again
+                            আবার পেমেন্টের চেষ্টা করুন
                         </a>
                     )}
                 </div>
                 <p className="mb-0 mt-4 small" style={{color: 'var(--text-secondary)'}}>
-                    Smart CanteenAI · Secure SSLCommerz checkout
+                    Smart MosqueAI · নিরাপদ SSLCommerz চেকআউট
                 </p>
             </section>
         </div>

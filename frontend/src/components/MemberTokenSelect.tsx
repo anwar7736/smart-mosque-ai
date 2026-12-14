@@ -15,7 +15,7 @@ export default function MemberTokenSelect({
   onChange,
   disabled = false,
   dropdownParent,
-  ariaLabel = 'Select member by name or token number',
+  ariaLabel = 'নাম বা টোকেন নম্বর দিয়ে সদস্য নির্বাচন করুন',
 }: {
   id: string;
   value: string;
@@ -34,10 +34,10 @@ export default function MemberTokenSelect({
       dropdownParent={dropdownParent}
       ariaLabel={ariaLabel}
     >
-      <option value="" disabled>Select a member by name or token</option>
+      <option value="" disabled>নাম বা টোকেন দিয়ে সদস্য নির্বাচন করুন</option>
       {members.map((member) => (
         <option key={member.id} value={String(member.token_no)}>
-          {member.name} · Token {member.token_no}
+          {member.name} · টোকেন {member.token_no}
         </option>
       ))}
     </Select2Field>

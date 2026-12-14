@@ -64,14 +64,14 @@ class Settings extends Component {
       let MobileRegx=/^(?:\+?88|0088)?01[15-9]\d{8}$/;
 
       const errors = {};
-      if (!shop_name.trim()) errors.shop_name = 'Enter the shop name.';
-      if (!shop_address.trim()) errors.shop_address = 'Enter the shop address.';
-      if (username && username.length < 3) errors.username = 'Username must be at least 3 characters.';
-      if (owner_phone && !MobileRegx.test(owner_phone)) errors.owner_phone = 'Enter a valid mobile number.';
+      if (!shop_name.trim()) errors.shop_name = 'দোকানের নাম লিখুন।';
+      if (!shop_address.trim()) errors.shop_address = 'দোকানের ঠিকানা লিখুন।';
+      if (username && username.length < 3) errors.username = 'ইউজারনেম কমপক্ষে ৩ অক্ষরের হতে হবে।';
+      if (owner_phone && !MobileRegx.test(owner_phone)) errors.owner_phone = 'সঠিক মোবাইল নম্বর লিখুন।';
       this.setState({errors, formError: ''});
       if (Object.keys(errors).length) return;
 
-            this.setState({updateBtn: 'Saving...'});
+            this.setState({updateBtn: 'সংরক্ষণ হচ্ছে...'});
             let MyForm = new FormData();
             if (shop_logo_file) MyForm.append('shop_logo', shop_logo_file);
             MyForm.append('shop_name', shop_name);
@@ -86,11 +86,11 @@ class Settings extends Component {
               if(response.status==200 && response.data==1)
                 {
                     this.setState({PageRefreshStatus:true, updateBtn: 'Submit', shop_logo_file: null})
-                    cogoToast.success('Admin profile updated successfully..');
+                    cogoToast.success('অ্যাডমিন প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।');
                     this.componentDidMount();
                 }
               else{
-                    this.setState({updateBtn: 'Submit', formError: 'There are no profile changes to save.'});
+                    this.setState({updateBtn: 'জমা দিন', formError: 'সংরক্ষণের মতো কোনো প্রোফাইল পরিবর্তন নেই।'});
                 }
             })
             .catch(error=>{
@@ -123,42 +123,42 @@ class Settings extends Component {
     render() {
         return (
             <Fragment>
-              <SideBar title="Settings">
+              <SideBar title="সেটিংস">
                  <div className="">
                     <div className="bg-light mt-4 animated zoomIn">
                         <Form onSubmit={this.onSubmitHandler}>
-                                <h5 className="text-success text-center m-4"><b>Admin Profile</b></h5><hr/>
+                                <h5 className="text-success text-center m-4"><b>অ্যাডমিন প্রোফাইল</b></h5><hr/>
                           <Form.Group controlId="formBasicPassword" className="mb-3">
-                            <Form.Label><b>Shop Name</b></Form.Label>
-                            <Form.Control value={this.state.shop_name} isInvalid={Boolean(this.state.errors.shop_name)} aria-invalid={Boolean(this.state.errors.shop_name)} onChange={(e)=>this.setState({shop_name:e.target.value, errors: {...this.state.errors, shop_name: ''}, formError: ''})} type="text" placeholder="Enter shop name..." />
+                            <Form.Label><b>দোকানের নাম</b></Form.Label>
+                            <Form.Control value={this.state.shop_name} isInvalid={Boolean(this.state.errors.shop_name)} aria-invalid={Boolean(this.state.errors.shop_name)} onChange={(e)=>this.setState({shop_name:e.target.value, errors: {...this.state.errors, shop_name: ''}, formError: ''})} type="text" placeholder="দোকানের নাম লিখুন..." />
                             {this.state.errors.shop_name && <Form.Control.Feedback type="invalid">{this.state.errors.shop_name}</Form.Control.Feedback>}
                           </Form.Group>
                           <Form.Group controlId="formBasicPassword" className="mb-3">
-                            <Form.Label><b>Shop Address</b></Form.Label>
-                            <Form.Control value={this.state.shop_address} isInvalid={Boolean(this.state.errors.shop_address)} aria-invalid={Boolean(this.state.errors.shop_address)} onChange={(e)=>this.setState({shop_address:e.target.value, errors: {...this.state.errors, shop_address: ''}, formError: ''})} type="text" placeholder="Enter shop address..." />
+                            <Form.Label><b>দোকানের ঠিকানা</b></Form.Label>
+                            <Form.Control value={this.state.shop_address} isInvalid={Boolean(this.state.errors.shop_address)} aria-invalid={Boolean(this.state.errors.shop_address)} onChange={(e)=>this.setState({shop_address:e.target.value, errors: {...this.state.errors, shop_address: ''}, formError: ''})} type="text" placeholder="দোকানের ঠিকানা লিখুন..." />
                             {this.state.errors.shop_address && <Form.Control.Feedback type="invalid">{this.state.errors.shop_address}</Form.Control.Feedback>}
                           </Form.Group>
                           <Form.Group controlId="formPassword" className="mb-3">
-                          <Form.Label><b>Owner Name</b></Form.Label>
-                            <Form.Control value={this.state.shop_owner} isInvalid={Boolean(this.state.errors.shop_owner)} aria-invalid={Boolean(this.state.errors.shop_owner)} onChange={(e)=>{this.setState({shop_owner:e.target.value, errors: {...this.state.errors, shop_owner: ''}, formError: ''})}} type="text" placeholder="Enter shop owner name..." />
+                          <Form.Label><b>মালিকের নাম</b></Form.Label>
+                            <Form.Control value={this.state.shop_owner} isInvalid={Boolean(this.state.errors.shop_owner)} aria-invalid={Boolean(this.state.errors.shop_owner)} onChange={(e)=>{this.setState({shop_owner:e.target.value, errors: {...this.state.errors, shop_owner: ''}, formError: ''})}} type="text" placeholder="দোকানের মালিকের নাম লিখুন..." />
                             {this.state.errors.shop_owner && <Form.Control.Feedback type="invalid">{this.state.errors.shop_owner}</Form.Control.Feedback>}
                           </Form.Group> 
                           <Form.Group controlId="formPassword" className="mb-3">
-                          <Form.Label><b>Username</b></Form.Label>
-                            <Form.Control value={this.state.username} isInvalid={Boolean(this.state.errors.username)} aria-invalid={Boolean(this.state.errors.username)} onChange={(e)=>{this.setState({username:e.target.value, errors: {...this.state.errors, username: ''}, formError: ''})}} type="text" placeholder="Enter username..." />
+                          <Form.Label><b>ইউজারনেম</b></Form.Label>
+                            <Form.Control value={this.state.username} isInvalid={Boolean(this.state.errors.username)} aria-invalid={Boolean(this.state.errors.username)} onChange={(e)=>{this.setState({username:e.target.value, errors: {...this.state.errors, username: ''}, formError: ''})}} type="text" placeholder="ইউজারনেম লিখুন..." />
                             {this.state.errors.username && <Form.Control.Feedback type="invalid">{this.state.errors.username}</Form.Control.Feedback>}
                           </Form.Group>
                           <Form.Group controlId="formPassword" className="mb-3">
-                          <Form.Label><b>Owner Mobile Number</b></Form.Label>
-                            <Form.Control maxLength="11" value={this.state.owner_phone} isInvalid={Boolean(this.state.errors.owner_phone)} aria-invalid={Boolean(this.state.errors.owner_phone)} onChange={(e)=>{this.setState({owner_phone:e.target.value, errors: {...this.state.errors, owner_phone: ''}, formError: ''})}} type="text" placeholder="Enter shop owner valid mobile number..." />
+                          <Form.Label><b>মালিকের মোবাইল নম্বর</b></Form.Label>
+                            <Form.Control maxLength="11" value={this.state.owner_phone} isInvalid={Boolean(this.state.errors.owner_phone)} aria-invalid={Boolean(this.state.errors.owner_phone)} onChange={(e)=>{this.setState({owner_phone:e.target.value, errors: {...this.state.errors, owner_phone: ''}, formError: ''})}} type="text" placeholder="মালিকের সঠিক মোবাইল নম্বর লিখুন..." />
                             {this.state.errors.owner_phone && <Form.Control.Feedback type="invalid">{this.state.errors.owner_phone}</Form.Control.Feedback>}
                           </Form.Group> 
                           <Form.Group controlId="formPassword" className="mb-3">
-                          <Form.Label><b>Owner Email Address</b></Form.Label>
-                            <Form.Control disabled value={this.state.owner_email} type="text" placeholder="No need to fill up this field..." />
+                          <Form.Label><b>মালিকের ইমেইল ঠিকানা</b></Form.Label>
+                            <Form.Control disabled value={this.state.owner_email} type="text" placeholder="এই ঘর পূরণ করার প্রয়োজন নেই..." />
                           </Form.Group> 
                           <Form.Group controlId="formPassword" className="mb-3">
-                          <Form.Label><b>Shop Logo</b></Form.Label><br/>
+                          <Form.Label><b>দোকানের লোগো</b></Form.Label><br/>
                             <img className="profile-image mb-2" src={this.state.shop_logo}/>
                             <Form.Control onChange={(e)=> this.setState({shop_logo_file:e.target.files[0] || null, errors: {...this.state.errors, shop_logo: ''}, formError: ''})} isInvalid={Boolean(this.state.errors.shop_logo)} aria-invalid={Boolean(this.state.errors.shop_logo)} type="file" />
                             {this.state.errors.shop_logo && <Form.Control.Feedback type="invalid">{this.state.errors.shop_logo}</Form.Control.Feedback>}

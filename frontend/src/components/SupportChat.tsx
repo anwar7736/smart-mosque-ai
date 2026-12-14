@@ -109,7 +109,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
 
   const loadConversations = useCallback(async () => {
     const {data} = await Axios.get(conversationsEndpoint);
-    if (!isConversationPage(data)) throw new Error('The chat inbox response was invalid.');
+    if (!isConversationPage(data)) throw new Error('চ্যাট ইনবক্সের তথ্য সঠিক নয়।');
     setConversations(data);
     return data;
   }, [conversationsEndpoint]);
@@ -120,7 +120,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
       ? `${API.MemberSupportConversations}/${id}`
       : `${API.TenantMemberConversations}/${id}`;
     const {data} = await Axios.get(endpoint);
-    if (!isConversation(data)) throw new Error('The conversation response was invalid.');
+    if (!isConversation(data)) throw new Error('কথোপকথনের তথ্য সঠিক নয়।');
     if (requestVersion === conversationLoadVersionRef.current) setActiveConversation(data);
   }, [isMember]);
 
@@ -130,7 +130,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
       : `${API.TenantMemberConversations}/${id}/read`;
     const {data} = await Axios.post(endpoint);
     if (!data || !Number.isInteger(data.unread_count)) {
-      throw new Error('The conversation read status response was invalid.');
+      throw new Error('কথোপকথন পড়ার অবস্থা সঠিক নয়।');
     }
     setConversations((current) => ({
       ...current,
@@ -155,7 +155,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
     setTenantLogo(localStorage.getItem('shop_logo') || '');
     Axios.get(API.GetShopLogo)
       .then(({data}) => {
-        if (!Array.isArray(data)) throw new Error('The canteen profile response was invalid.');
+        if (!Array.isArray(data)) throw new Error('মসজিদ প্রোফাইলের তথ্য সঠিক নয়।');
         const logo = data[0]?.shop_logo;
         if (typeof logo === 'string') {
           setTenantLogo(logo);
@@ -163,7 +163,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
         }
       })
       .catch((reason: unknown) => {
-        console.error('Unable to load canteen support logo:', reason);
+        console.error('Unable to load mosque support logo:', reason);
       });
   }, [isMember]);
 
@@ -176,7 +176,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
         if (active && page.data.length > 0) setSelectedId((current) => current ?? page.data[0].id);
       })
       .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : 'Unable to load chats.');
+        if (active) setError(reason instanceof Error ? reason.message : 'চ্যাট লোড করা যায়নি।');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -200,7 +200,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
     loadConversation(selectedId)
       .then(() => active ? markConversationRead(selectedId) : undefined)
       .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : 'Unable to load this conversation.');
+        if (active) setError(reason instanceof Error ? reason.message : 'এই কথোপকথন লোড করা যায়নি।');
       })
       .finally(() => {
         if (active) setLoadingConversation(false);
@@ -226,11 +226,11 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
         .then(() => markConversationRead(selectedId))
         .then(() => loadConversations())
         .catch((reason: unknown) => {
-          setError(reason instanceof Error ? reason.message : 'Unable to refresh this conversation.');
+          setError(reason instanceof Error ? reason.message : 'এই কথোপকথন হালনাগাদ করা যায়নি।');
         });
     } else {
       void loadConversations().catch((reason: unknown) => {
-        setError(reason instanceof Error ? reason.message : 'Unable to refresh the chat list.');
+        setError(reason instanceof Error ? reason.message : 'চ্যাটের তালিকা হালনাগাদ করা যায়নি।');
       });
     }
   }, [loadConversation, loadConversations, markConversationRead, selectedId]);
@@ -238,7 +238,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
   const handleRealtimeRead = useCallback((event: SupportConversationReadEvent) => {
     if (event.conversation_id !== selectedId || selectedId === null) return;
     void loadConversation(selectedId).catch((reason: unknown) => {
-      setError(reason instanceof Error ? reason.message : 'Unable to refresh message receipts.');
+      setError(reason instanceof Error ? reason.message : 'বার্তার প্রাপ্তি-স্বীকৃতি হালনাগাদ করা যায়নি।');
     });
   }, [loadConversation, selectedId]);
 
@@ -329,10 +329,10 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
     stopVoiceInput();
     const nextFieldErrors: Record<string, string> = {};
     if (composing && isMember) {
-      if (!subject.trim()) nextFieldErrors.subject = 'Enter a subject.';
-      if (!firstMessage.trim()) nextFieldErrors.firstMessage = 'Enter a message.';
+      if (!subject.trim()) nextFieldErrors.subject = 'বার্তার বিষয় লিখুন।';
+      if (!firstMessage.trim()) nextFieldErrors.firstMessage = 'বার্তা লিখুন।';
     } else if (!reply.trim()) {
-      nextFieldErrors.reply = 'Write a message before sending.';
+      nextFieldErrors.reply = 'পাঠানোর আগে বার্তা লিখুন।';
     }
 
     setFieldErrors(nextFieldErrors);
@@ -348,30 +348,30 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
           subject: subject.trim(),
           body: firstMessage.trim(),
         });
-        if (!isConversation(data)) throw new Error('The new conversation response was invalid.');
+        if (!isConversation(data)) throw new Error('নতুন কথোপকথনের উত্তরটি সঠিক নয়।');
         setSubject('');
         setFirstMessage('');
         setComposing(false);
         setSelectedId(data.id);
         setActiveConversation(data);
         await loadConversations();
-        cogoToast.success('Support conversation created.');
+        cogoToast.success('সহায়তার কথোপকথন তৈরি করা হয়েছে।');
         return;
       }
 
-      if (selectedId === null) throw new Error('Select a conversation before sending.');
+      if (selectedId === null) throw new Error('বার্তা পাঠানোর আগে একটি কথোপকথন নির্বাচন করুন।');
 
       const endpoint = isMember
         ? `${API.MemberSupportConversations}/${selectedId}/messages`
         : `${API.TenantMemberConversations}/${selectedId}/messages`;
       const {data} = await Axios.post(endpoint, {body: reply.trim()});
-      if (!isConversation(data)) throw new Error('The message response was invalid.');
+      if (!isConversation(data)) throw new Error('বার্তার উত্তরটি সঠিক নয়।');
       setActiveConversation(data);
       setReply('');
       await loadConversations();
-      cogoToast.success('Message sent.');
+      cogoToast.success('বার্তা পাঠানো হয়েছে।');
     } catch (reason) {
-      const message = reason instanceof Error ? reason.message : 'Unable to send this message.';
+      const message = reason instanceof Error ? reason.message : 'বার্তা পাঠানো যায়নি।';
       setError(message);
       cogoToast.error(message);
     } finally {
@@ -381,7 +381,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
 
   async function saveEditedMessage(messageId: number) {
     if (selectedId === null || !editingMessageBody.trim()) {
-      setError('Write a message before saving.');
+      setError('সংরক্ষণের আগে একটি বার্তা লিখুন।');
       return;
     }
 
@@ -392,13 +392,13 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
         ? `${API.MemberSupportConversations}/${selectedId}/messages/${messageId}`
         : `${API.TenantMemberConversations}/${selectedId}/messages/${messageId}`;
       const {data} = await Axios.patch(endpoint, {body: editingMessageBody.trim()});
-      if (!isConversation(data)) throw new Error('The updated conversation response was invalid.');
+      if (!isConversation(data)) throw new Error('হালনাগাদ কথোপকথনের উত্তরটি সঠিক নয়।');
       setActiveConversation(data);
       setEditingMessageId(null);
       setEditingMessageBody('');
       await loadConversations();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Unable to update this message.');
+      setError(reason instanceof Error ? reason.message : 'বার্তা হালনাগাদ করা যায়নি।');
     } finally {
       setSavingMessage(false);
     }
@@ -407,11 +407,11 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
   async function deleteSelectedMessages(deleteFor: 'me' | 'everyone') {
     if (selectedId === null || selectedMessageIds.length === 0) return;
     const confirmed = await confirmAction({
-      title: deleteFor === 'everyone' ? 'Delete for everyone?' : 'Delete for me?',
+      title: deleteFor === 'everyone' ? 'সবার জন্য মুছবেন?' : 'শুধু আপনার জন্য মুছবেন?',
       text: deleteFor === 'everyone'
-        ? 'Selected messages will be removed for everyone in this conversation.'
-        : 'Selected messages will only be hidden from your conversation.',
-      confirmButtonText: deleteFor === 'everyone' ? 'Delete for everyone' : 'Delete for me',
+        ? 'নির্বাচিত বার্তাগুলো এই কথোপকথনের সবার জন্য মুছে যাবে।'
+        : 'নির্বাচিত বার্তাগুলো শুধু আপনার কথোপকথন থেকে লুকানো হবে।',
+      confirmButtonText: deleteFor === 'everyone' ? 'সবার জন্য মুছুন' : 'শুধু আমার জন্য মুছুন',
     });
     if (!confirmed) return;
 
@@ -424,24 +424,24 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
       const {data} = await Axios.delete(endpoint, {
         data: {message_ids: selectedMessageIds, delete_for: deleteFor},
       });
-      if (!isConversation(data)) throw new Error('The updated conversation response was invalid.');
+      if (!isConversation(data)) throw new Error('হালনাগাদ কথোপকথনের উত্তরটি সঠিক নয়।');
       setActiveConversation(data);
       setSelectedMessageIds([]);
       setSelectingMessages(false);
       await loadConversations();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Unable to delete these messages.');
+      setError(reason instanceof Error ? reason.message : 'বার্তাগুলো মুছে ফেলা যায়নি।');
     } finally {
       setSavingMessage(false);
     }
   }
 
   const statusLabel = {
-    disabled: 'Realtime is off — add Pusher keys to enable live updates.',
-    connecting: 'Connecting…',
-    connected: 'Live',
-    disconnected: 'Reconnecting…',
-    error: 'Live connection failed. Messages still save normally.',
+    disabled: 'লাইভ আপডেট বন্ধ—চালু করতে Pusher সেটিংস যোগ করুন।',
+    connecting: 'সংযোগ স্থাপন হচ্ছে…',
+    connected: 'সক্রিয়',
+    disconnected: 'আবার সংযোগ হচ্ছে…',
+    error: 'লাইভ সংযোগ বিচ্ছিন্ন হয়েছে। বার্তাগুলো স্বাভাবিকভাবেই সংরক্ষিত হবে।',
   }[realtimeStatus];
   const statusClass = realtimeStatus === 'connected'
     ? 'is-live'
@@ -458,14 +458,14 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
             <FontAwesomeIcon icon={faComments} />
           </span>
           <div>
-            <p className="support-chat-eyebrow">{isMember ? 'Canteen support' : 'Member inbox'}</p>
+            <p className="support-chat-eyebrow">{isMember ? 'মসজিদ সহায়তা' : 'সদস্যের ইনবক্স'}</p>
             <h1 className="support-chat-title">
-              {isMember ? 'Chat with your canteen admin' : 'Member chats'}
+              {isMember ? 'মসজিদ প্রশাসকের সঙ্গে কথা বলুন' : 'সদস্যদের কথোপকথন'}
             </h1>
             <p className="support-chat-description">
               {isMember
-                ? 'Ask a question and keep the whole conversation in one place.'
-                : 'Reply to member questions and follow every conversation here.'}
+                ? 'আপনার প্রশ্ন করুন এবং সব কথোপকথন এক জায়গায় রাখুন।'
+                : 'সদস্যদের প্রশ্নের উত্তর দিন এবং সব কথোপকথন এখানে দেখুন।'}
             </p>
           </div>
         </div>
@@ -482,9 +482,9 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
         <aside className={`support-messenger-sidebar ${selectedId !== null || composing ? 'is-mobile-hidden' : ''}`}>
           <div className="support-messenger-sidebar-head">
             <div>
-              <h2 className="support-messenger-sidebar-title">Conversations</h2>
+              <h2 className="support-messenger-sidebar-title">কথোপকথন</h2>
               <p className="support-messenger-sidebar-subtitle">
-                {loading ? 'Loading your inbox…' : `${conversations.total} conversation${conversations.total === 1 ? '' : 's'}`}
+                {loading ? 'ইনবক্স লোড হচ্ছে…' : `${conversations.total}টি কথোপকথন`}
               </p>
             </div>
             {isMember && (
@@ -499,8 +499,8 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                   setFieldErrors({});
                   setError('');
                 }}
-                aria-label="Start a new chat"
-                title="Start a new chat"
+                aria-label="নতুন চ্যাট শুরু করুন"
+                title="নতুন চ্যাট শুরু করুন"
               >
                 <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
               </button>
@@ -514,17 +514,17 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search conversations"
-                aria-label="Search conversations"
+                placeholder="কথোপকথন খুঁজুন"
+                aria-label="কথোপকথন খুঁজুন"
               />
             </label>
           </div>
           <div className="support-messenger-list">
             {loading ? (
-              <p className="support-messenger-list-empty">Loading chats…</p>
+              <p className="support-messenger-list-empty">চ্যাট লোড হচ্ছে…</p>
             ) : filteredConversations.length > 0 ? (
               filteredConversations.map((conversation) => {
-                const contact = isMember ? 'Canteen admin' : conversation.creator?.name || 'Member';
+                const contact = isMember ? 'মসজিদ প্রশাসক' : conversation.creator?.name || 'সদস্য';
                 const unreadCount = conversation.unread_count || 0;
                 return (
                   <button
@@ -560,16 +560,16 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                       <span className="support-messenger-item-meta">
                         {contact}
                         <span aria-hidden="true">·</span>
-                        {conversation.messages_count || 0} messages
+                        {conversation.messages_count || 0}টি বার্তা
                         {unreadCount > 0 && (
-                          <span className="support-messenger-unread-badge" aria-label={`${unreadCount} unread messages`}>
+                          <span className="support-messenger-unread-badge" aria-label={`${unreadCount}টি অপঠিত বার্তা`}>
                             {unreadCount > 99 ? '99+' : unreadCount}
                           </span>
                         )}
                       </span>
                       {typingByConversation[conversation.id] && (
                         <TypingIndicator
-                          label={isMember ? 'Canteen admin is typing' : `${contact} is typing`}
+                          label={isMember ? 'মসজিদ প্রশাসক লিখছেন' : `${contact} লিখছেন`}
                           className="mt-1 text-xs"
                         />
                       )}
@@ -580,8 +580,8 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
             ) : (
               <div className="support-messenger-list-empty">
                 {search.trim()
-                  ? 'No conversations match your search.'
-                  : isMember ? 'Start a chat with your canteen admin.' : 'No member chats yet.'}
+                  ? 'আপনার খোঁজার সঙ্গে মেলে এমন কথোপকথন নেই।'
+                  : isMember ? 'মসজিদ প্রশাসকের সঙ্গে নতুন কথোপকথন শুরু করুন।' : 'এখনও কোনো সদস্যের কথোপকথন নেই।'}
               </div>
             )}
           </div>
@@ -598,22 +598,22 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                     stopVoiceInput();
                     setComposing(false);
                   }}
-                  aria-label="Back to conversations"
+                  aria-label="কথোপকথনের তালিকায় ফিরে যান"
                 >
                   <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
                 </button>
-                <SupportAvatar name="Canteen admin" photo={tenantLogo} className="is-admin" />
+                <SupportAvatar name="মসজিদ প্রশাসক" photo={tenantLogo} className="is-admin" />
                 <div>
-                  <h2 className="support-messenger-main-title">New message</h2>
-                  <p className="support-messenger-main-subtitle">Canteen admin support</p>
+                  <h2 className="support-messenger-main-title">নতুন বার্তা</h2>
+                  <p className="support-messenger-main-subtitle">মসজিদ প্রশাসকের সহায়তা</p>
                 </div>
               </header>
               <form noValidate onSubmit={sendMessage} className="support-messenger-form">
                 <div className="support-messenger-form-card">
-                  <h3>Start a conversation</h3>
-                  <p>Share a clear subject and your message. The canteen admin will reply here.</p>
+                  <h3>কথোপকথন শুরু করুন</h3>
+                  <p>বার্তার বিষয় ও বিবরণ স্পষ্টভাবে লিখুন। মসজিদ প্রশাসক এখানেই উত্তর দেবেন।</p>
                   <label className="support-messenger-field">
-                    Subject
+                    বিষয়
                     <input
                       value={subject}
                       onChange={(event) => {
@@ -628,7 +628,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                     {fieldErrors.subject && <span id="support-subject-error" className="field-error" role="alert">{fieldErrors.subject}</span>}
                   </label>
                   <div className="support-messenger-field">
-                    <label htmlFor="support-first-message">Message</label>
+                    <label htmlFor="support-first-message">বার্তা</label>
                     <div className="support-messenger-first-message-input">
                     <textarea
                       id="support-first-message"
@@ -649,16 +649,16 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                       className={`support-messenger-voice ${voiceInputActive ? 'is-listening' : ''}`}
                       onClick={toggleVoiceInput}
                       disabled={sending}
-                      aria-label={voiceInputActive ? 'Stop voice input' : 'Start voice input'}
+                      aria-label={voiceInputActive ? 'ভয়েস ইনপুট বন্ধ করুন' : 'ভয়েস ইনপুট চালু করুন'}
                       aria-pressed={voiceInputActive}
-                      title={voiceInputActive ? 'Stop voice input' : 'Speak in Bangla'}
+                      title={voiceInputActive ? 'ভয়েস ইনপুট বন্ধ করুন' : 'বাংলায় বলুন'}
                     >
                       <FontAwesomeIcon icon={voiceInputActive ? faStop : faMicrophone} aria-hidden="true" />
                     </button>
                     </div>
                     {(voiceInputActive || voiceInterimText) && (
                       <span className="support-messenger-voice-feedback" role="status">
-                        {voiceInputActive ? 'Listening…' : 'Transcribing…'} {voiceInterimText}
+                        {voiceInputActive ? 'শোনা হচ্ছে…' : 'লেখায় রূপান্তর হচ্ছে…'} {voiceInterimText}
                       </span>
                     )}
                     {voiceInputError && <span className="support-messenger-voice-error" role="alert">{voiceInputError}</span>}
@@ -667,7 +667,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                   <div className="support-messenger-form-actions">
                     <button type="submit" disabled={sending} className="support-messenger-send support-messenger-send-label">
                       <FontAwesomeIcon icon={faPaperPlane} aria-hidden="true" />
-                      {sending ? 'Sending…' : 'Send message'}
+                      {sending ? 'পাঠানো হচ্ছে…' : 'বার্তা পাঠান'}
                     </button>
                   </div>
                 </div>
@@ -683,23 +683,23 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                     setActiveConversation(null);
                     setSelectedId(null);
                   }}
-                  aria-label="Back to conversations"
+                  aria-label="কথোপকথনের তালিকায় ফিরে যান"
                 >
                   <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
                 </button>
                 <SupportAvatar
-                  name={isMember ? 'Canteen admin' : activeConversation.creator?.name || 'Member'}
+                  name={isMember ? 'মসজিদ প্রশাসক' : activeConversation.creator?.name || 'সদস্য'}
                   photo={isMember ? tenantLogo : activeConversation.creator?.photo}
                   className={isMember ? 'is-admin' : 'is-member'}
                 />
                 <div className="min-w-0">
                   <h2 className="support-messenger-main-title">{activeConversation.subject}</h2>
                   <p className="support-messenger-main-subtitle">
-                    {isMember ? 'Canteen admin' : activeConversation.creator?.name || 'Member'}
+                    {isMember ? 'মসজিদ প্রশাসক' : activeConversation.creator?.name || 'সদস্য'}
                   </p>
                 </div>
                 <span className={`support-messenger-status-pill ${activeConversation.status === 'open' ? 'is-open' : 'is-closed'}`}>
-                  {activeConversation.status}
+                  {activeConversation.status === 'open' ? 'চালু' : 'বন্ধ'}
                 </span>
                 <button
                   type="button"
@@ -711,22 +711,22 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                   }}
                   aria-pressed={selectingMessages}
                 >
-                  {selectingMessages ? 'Cancel' : <><FontAwesomeIcon icon={faTrash} aria-hidden="true" /> Select</>}
+                  {selectingMessages ? 'বাতিল' : <><FontAwesomeIcon icon={faTrash} aria-hidden="true" /> নির্বাচন করুন</>}
                 </button>
               </header>
               <div ref={threadRef} onScroll={handleThreadScroll} className="support-messenger-thread">
                 {messageList.length === 0 ? (
                   <div className="support-messenger-empty">
                     <span className="support-messenger-empty-mark"><FontAwesomeIcon icon={faComments} aria-hidden="true" /></span>
-                    <h3>No messages yet</h3>
-                    <p>Send the first message to get this conversation started.</p>
+                    <h3>এখনও কোনো বার্তা নেই</h3>
+                    <p>কথোপকথন শুরু করতে প্রথম বার্তাটি পাঠান।</p>
                   </div>
                 ) : messageList.map((message, index) => {
                   const mine = isMember ? message.author_role === 'user' : message.author_role === 'admin';
                   const previousMessage = messageList[index - 1];
                   const showDay = !previousMessage
                     || new Date(previousMessage.created_at).toDateString() !== new Date(message.created_at).toDateString();
-                  const author = mine ? 'You' : isMember ? 'Canteen admin' : message.author?.name || 'Member';
+                  const author = mine ? 'আপনি' : isMember ? 'মসজিদ প্রশাসক' : message.author?.name || 'সদস্য';
                   const deletedForEveryone = Boolean(message.deleted_for_everyone_at);
                   const ownsMessage = currentUserId !== null && message.author_id === currentUserId;
                   const editing = editingMessageId === message.id;
@@ -739,7 +739,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                           <input
                             type="checkbox"
                             className="support-messenger-message-select"
-                            aria-label={`Select message from ${author}`}
+                            aria-label={`${author} থেকে বার্তা নির্বাচন করুন`}
                             checked={selectedMessageIds.includes(message.id)}
                             onChange={(event) => setSelectedMessageIds((current) => (
                               event.target.checked
@@ -757,10 +757,10 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                               onChange={(event) => setEditingMessageBody(event.target.value)}
                               maxLength={20000}
                               rows={3}
-                              aria-label="Edit message"
+                              aria-label="বার্তা সম্পাদনা করুন"
                             />
                           ) : deletedForEveryone ? (
-                            <p className="support-messenger-bubble-text is-deleted">This message was deleted.</p>
+                            <p className="support-messenger-bubble-text is-deleted">এই বার্তাটি মুছে ফেলা হয়েছে।</p>
                           ) : (
                             <p className="support-messenger-bubble-text">{message.body}</p>
                           )}
@@ -796,8 +796,8 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                   className="support-messenger-scroll-bottom"
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => scrollToBottom()}
-                  aria-label="Scroll to latest messages"
-                  title="Scroll to latest messages"
+                  aria-label="সর্বশেষ বার্তায় যান"
+                  title="সর্বশেষ বার্তায় যান"
                 >
                   <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
                 </button>
@@ -805,26 +805,26 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
               {typingByConversation[activeConversation.id] && (
                 <div className="support-chat-typing">
                   <TypingIndicator
-                    label={isMember ? 'Canteen admin is typing' : `${activeConversation.creator?.name || 'Member'} is typing`}
+                    label={isMember ? 'মসজিদ প্রশাসক লিখছেন' : `${activeConversation.creator?.name || 'সদস্য'} লিখছেন`}
                   />
                 </div>
               )}
               {selectingMessages && (
                 <div className="support-messenger-delete-toolbar">
-                  <span>{selectedMessageIds.length} selected</span>
+                  <span>{selectedMessageIds.length}টি নির্বাচিত</span>
                   <button
                     type="button"
                     disabled={savingMessage || selectedMessageIds.length === 0}
                     onClick={() => void deleteSelectedMessages('me')}
                   >
-                    Delete for me
+                    শুধু আমার জন্য মুছুন
                   </button>
                   <button
                     type="button"
                     disabled={savingMessage || selectedMessageIds.length === 0}
                     onClick={() => void deleteSelectedMessages('everyone')}
                   >
-                    Delete for everyone
+                    সবার জন্য মুছুন
                   </button>
                 </div>
               )}
@@ -851,10 +851,10 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                     rows={1}
                     maxLength={20000}
                     required
-                    aria-label="Write a message"
+                    aria-label="বার্তা লিখুন"
                     aria-invalid={Boolean(fieldErrors.reply)}
                     aria-describedby={fieldErrors.reply ? 'support-reply-error' : undefined}
-                    placeholder="Write a message…"
+                    placeholder="বার্তা লিখুন…"
                     className="support-messenger-input"
                   />
                   <button
@@ -862,45 +862,45 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                     className={`support-messenger-voice ${voiceInputActive ? 'is-listening' : ''}`}
                     onClick={toggleVoiceInput}
                     disabled={sending}
-                    aria-label={voiceInputActive ? 'Stop voice input' : 'Start voice input'}
+                    aria-label={voiceInputActive ? 'ভয়েস ইনপুট বন্ধ করুন' : 'ভয়েস ইনপুট চালু করুন'}
                     aria-pressed={voiceInputActive}
-                    title={voiceInputActive ? 'Stop voice input' : 'Speak in Bangla'}
+                    title={voiceInputActive ? 'ভয়েস ইনপুট বন্ধ করুন' : 'বাংলায় বলুন'}
                   >
                     <FontAwesomeIcon icon={voiceInputActive ? faStop : faMicrophone} aria-hidden="true" />
                   </button>
                 </div>
-                <button type="submit" disabled={sending || !reply.trim()} className="support-messenger-send" aria-label="Send message" title="Send message">
+                <button type="submit" disabled={sending || !reply.trim()} className="support-messenger-send" aria-label="বার্তা পাঠান" title="বার্তা পাঠান">
                   <FontAwesomeIcon icon={faPaperPlane} aria-hidden="true" />
                 </button>
               </form>
               {(voiceInputActive || voiceInterimText) && (
                 <p className="support-messenger-voice-feedback" role="status">
-                  {voiceInputActive ? 'Listening…' : 'Transcribing…'} {voiceInterimText}
+                  {voiceInputActive ? 'শোনা হচ্ছে…' : 'লেখায় রূপান্তর হচ্ছে…'} {voiceInterimText}
                 </p>
               )}
               {voiceInputError && <p className="support-messenger-voice-error" role="alert">{voiceInputError}</p>}
-              <div className="support-messenger-hint">Enter to send · Shift + Enter for a new line</div>
+              <div className="support-messenger-hint">পাঠাতে Enter চাপুন · নতুন লাইনের জন্য Shift + Enter চাপুন</div>
             </>
           ) : loadingConversation ? (
             <div className="support-messenger-empty" role="status">
               <span className="support-messenger-empty-mark"><FontAwesomeIcon icon={faComments} aria-hidden="true" /></span>
-              <h3>Loading conversation</h3>
-              <p>Your messages will appear here in a moment.</p>
+              <h3>কথোপকথন লোড হচ্ছে</h3>
+              <p>কিছুক্ষণের মধ্যেই আপনার বার্তাগুলো এখানে দেখা যাবে।</p>
             </div>
           ) : loading ? (
             <div className="support-messenger-empty">
               <span className="support-messenger-empty-mark"><FontAwesomeIcon icon={faComments} aria-hidden="true" /></span>
-              <h3>Loading conversation</h3>
-              <p>Your messages will appear here in a moment.</p>
+              <h3>কথোপকথন লোড হচ্ছে</h3>
+              <p>কিছুক্ষণের মধ্যেই আপনার বার্তাগুলো এখানে দেখা যাবে।</p>
             </div>
           ) : (
             <div className="support-messenger-empty">
               <span className="support-messenger-empty-mark"><FontAwesomeIcon icon={faComments} aria-hidden="true" /></span>
-              <h3>{isMember ? 'Your canteen chat starts here' : 'Your member conversations'}</h3>
+              <h3>{isMember ? 'আপনার মসজিদের সহায়তা কথোপকথন এখান থেকে শুরু' : 'আপনার সদস্যদের কথোপকথন'}</h3>
               <p>
                 {isMember
-                  ? 'Choose a conversation to see the full message history, or start a new chat with your canteen admin.'
-                  : 'Choose a member conversation to read the messages and reply directly.'}
+                  ? 'পুরো বার্তার ইতিহাস দেখতে একটি কথোপকথন বেছে নিন, অথবা মসজিদ প্রশাসকের সঙ্গে নতুন কথোপকথন শুরু করুন।'
+                  : 'বার্তা পড়তে এবং সরাসরি উত্তর দিতে সদস্যের কথোপকথন বেছে নিন।'}
               </p>
               {isMember && conversations.data.length === 0 && (
                 <button
@@ -913,7 +913,7 @@ export default function SupportChat({panel}: {panel: ChatPanel}) {
                   }}
                 >
                   <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
-                  Start a new conversation
+                  নতুন কথোপকথন শুরু করুন
                 </button>
               )}
             </div>

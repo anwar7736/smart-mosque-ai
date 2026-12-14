@@ -10,7 +10,7 @@ export function getFieldErrors(error, fieldAliases = {}) {
   );
 }
 
-export function getFormError(error, fallback = 'Please check the form and try again.') {
+export function getFormError(error, fallback = 'ফর্মটি যাচাই করে আবার চেষ্টা করুন।') {
   const responseData = error?.response?.data;
   if (typeof responseData === 'string') return responseData;
   return responseData?.message || fallback;

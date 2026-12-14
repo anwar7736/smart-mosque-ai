@@ -63,3 +63,43 @@ describe('AuthService workspace selection', () => {
     })).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });
+
+describe('AuthService platform sign-in verification', () => {
+  it('requires an authenticator code only for platform admins with two-factor enabled', async () => {
+    const user = {
+      disabledAt: null,
+      isPlatformAdmin: true,
+      passwordHash: await hash('correct-password', 4),
+      twoFactorEnabledAt: new Date(),
+      twoFactorSecretCipher: 'encrypted-secret',
+    };
+    const prisma = {
+      user: { findUnique: jest.fn().mockResolvedValue(user) },
+    } as unknown as PrismaService;
+    const service = new AuthService(prisma, {} as JwtService, {} as AuthEmailService);
+
+    await expect(service.platformLoginOptions({
+      email: 'admin@example.test',
+      password: 'correct-password',
+    })).resolves.toEqual({ twoFactorRequired: true });
+  });
+
+  it('allows a verified platform admin to proceed when two-factor is not enabled', async () => {
+    const user = {
+      disabledAt: null,
+      isPlatformAdmin: true,
+      passwordHash: await hash('correct-password', 4),
+      twoFactorEnabledAt: null,
+      twoFactorSecretCipher: null,
+    };
+    const prisma = {
+      user: { findUnique: jest.fn().mockResolvedValue(user) },
+    } as unknown as PrismaService;
+    const service = new AuthService(prisma, {} as JwtService, {} as AuthEmailService);
+
+    await expect(service.platformLoginOptions({
+      email: 'admin@example.test',
+      password: 'correct-password',
+    })).resolves.toEqual({ ready: true });
+  });
+});

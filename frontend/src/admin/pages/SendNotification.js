@@ -62,17 +62,17 @@ class SendNotification extends React.Component{
 		const id = localStorage.getItem('id');
 		const {from_date, to_date} = this.state;
 		if (!from_date || !to_date) {
-			this.setState({filterError: 'Choose both dates to filter message history.'});
+			this.setState({filterError: 'বার্তার ইতিহাস ফিল্টার করতে দুটি তারিখ নির্বাচন করুন।'});
 			return;
 		}
 		if (from_date > to_date) {
-			this.setState({filterError: 'The start date must be on or before the end date.'});
+			this.setState({filterError: 'শুরুর তারিখ শেষ তারিখের আগে বা সমান হতে হবে।'});
 			return;
 		}
 		this.setState({filterError: ''});
 		Axios.get(API.GetAllNotificationForAdmin + id, {params: {from_date, to_date}})
 			.then((response) => this.setState({data: response.data}))
-			.catch((error) => this.setState({filterError: getFormError(error, 'Unable to load message history.')}));
+			.catch((error) => this.setState({filterError: getFormError(error, 'বার্তার ইতিহাস লোড করা যায়নি।')}));
 	}
 
 	handleDateFilterChange=(field, value)=>{
@@ -88,12 +88,12 @@ class SendNotification extends React.Component{
 		const {msg_title, msg_body} = this.state;
 
 		const errors = {};
-		if (!msg_title.trim()) errors.msg_title = 'Enter a message title.';
-		if (!hasRichTextContent(msg_body)) errors.msg_body = 'Enter your message.';
+		if (!msg_title.trim()) errors.msg_title = 'বার্তার শিরোনাম লিখুন।';
+		if (!hasRichTextContent(msg_body)) errors.msg_body = 'আপনার বার্তা লিখুন।';
 		this.setState({errors, formError: ''});
 		if (Object.keys(errors).length) return;
 
-			this.setState({submitBtn : 'Submitting...', isDisabled : true});
+			this.setState({submitBtn : 'পাঠানো হচ্ছে...', isDisabled : true});
 			let MyForm = new FormData();
 			MyForm.append('msg_title', msg_title);
 			MyForm.append('msg_body', msg_body);
@@ -101,7 +101,7 @@ class SendNotification extends React.Component{
 	                 .then(response=>{
 	                   if(response.status === 200 && response.data === 1)
 	                   {
-	                   		cogoToast.success('Message has been sent.');
+	                   		cogoToast.success('বার্তা পাঠানো হয়েছে।');
 							this.closeSendModal();
 							   this.filterByDate();
 	                   }
@@ -110,7 +110,7 @@ class SendNotification extends React.Component{
 							this.setState({
 								submitBtn : 'Submit', 
 								isDisabled : false,
-								formError: 'The notification could not be sent. Please try again.',
+								formError: 'বিজ্ঞপ্তি পাঠানো যায়নি। আবার চেষ্টা করুন।',
 							});
 	                   }
 	                 })
@@ -130,10 +130,10 @@ class SendNotification extends React.Component{
 
 		const {receivers, msg_title, email_body, customChecked} = this.state;
 		const errors = {};
-		if (!msg_title.trim()) errors.msg_title = 'Enter a message title.';
-		if (!hasRichTextContent(email_body)) errors.email_body = 'Enter your message.';
-		if (customChecked && !receivers.trim()) errors.receivers = 'Enter at least one recipient email.';
-		else if (customChecked && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(receivers)) errors.receivers = 'Enter a valid email address.';
+		if (!msg_title.trim()) errors.msg_title = 'বার্তার শিরোনাম লিখুন।';
+		if (!hasRichTextContent(email_body)) errors.email_body = 'আপনার বার্তা লিখুন।';
+		if (customChecked && !receivers.trim()) errors.receivers = 'কমপক্ষে একজন প্রাপকের ইমেইল লিখুন।';
+		else if (customChecked && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(receivers)) errors.receivers = 'সঠিক ইমেইল ঠিকানা লিখুন।';
 		this.setState({errors, formError: ''});
 		if (Object.keys(errors).length) return;
 
@@ -155,12 +155,12 @@ class SendNotification extends React.Component{
 			 	.then(res=>{
 			 		if(res.status === 200 && res.data === 1)
 			 		{
-			 			cogoToast.success('Message has been sent...');
+			 			cogoToast.success('বার্তা পাঠানো হয়েছে...');
 						this.closeSendModal();
 						this.filterByDate();
 			 		}
 			 		else {
-						this.setState({formError: 'The notification could not be sent. Please try again.'});
+						this.setState({formError: 'বিজ্ঞপ্তি পাঠানো যায়নি। আবার চেষ্টা করুন।'});
 			 		}
 			 	})
 			 	.catch(err=>{
@@ -230,7 +230,7 @@ editIconOnClick=(id)=>{
 	.then(res=>{
 		const notification = res.data?.[0];
 		if (!notification) {
-			cogoToast.error('Notification could not be loaded.');
+			cogoToast.error('বিজ্ঞপ্তি লোড করা যায়নি।');
 			return;
 		}
 		this.setState({
@@ -241,7 +241,7 @@ editIconOnClick=(id)=>{
 		});
 	}).
 	catch(error=>{
-		cogoToast.error(getFormError(error, 'Notification could not be loaded.'));
+		cogoToast.error(getFormError(error, 'বিজ্ঞপ্তি লোড করা যায়নি।'));
 	});
 }
 
@@ -250,24 +250,24 @@ deleteIconOnClick=(id)=>{
 	.then(res=>{
 		if(res.status == 200 && res.data == 1)
 			{
-				cogoToast.success('Notification has been deleted!');
+				cogoToast.success('বিজ্ঞপ্তি মুছে ফেলা হয়েছে!');
 				this.componentDidMount();
 			}
 			else{
-				cogoToast.error('Something went wrong!');
+				cogoToast.error('কিছু একটা সমস্যা হয়েছে!');
 			}
 	})
 	.catch(err=>{
-		cogoToast.error('Something went wrong!');
+		cogoToast.error('কিছু একটা সমস্যা হয়েছে।');
 	});
 }
 
 EditNotification=()=>{
 	const{editID, author_name, msg_title, msg_body} = this.state;
 	const errors = {};
-	if (!author_name.trim()) errors.author_name = 'Enter the author name.';
-	if (!msg_title.trim()) errors.msg_title = 'Enter a message title.';
-	if (!hasRichTextContent(msg_body)) errors.msg_body = 'Enter your message.';
+	if (!author_name.trim()) errors.author_name = 'লেখকের নাম লিখুন।';
+	if (!msg_title.trim()) errors.msg_title = 'বার্তার শিরোনাম লিখুন।';
+	if (!hasRichTextContent(msg_body)) errors.msg_body = 'আপনার বার্তা লিখুন।';
 	this.setState({errors, formError: ''});
 	if (Object.keys(errors).length) return;
 
@@ -280,13 +280,13 @@ EditNotification=()=>{
 		.then(res=>{
 			if(res.status == 200 && res.data == 1)
 			{
-				cogoToast.success('Notification has been updated');
+				cogoToast.success('বিজ্ঞপ্তি হালনাগাদ করা হয়েছে');
 				this.clearForm();
 				this.handleClose();
 				this.componentDidMount();
 			}
 			else{
-				this.setState({formError: 'The notification could not be updated. Please try again.'});
+				this.setState({formError: 'বিজ্ঞপ্তি হালনাগাদ করা যায়নি। আবার চেষ্টা করুন।'});
 			}
 		})
 		.catch(err=>{
@@ -302,13 +302,13 @@ EditNotification=()=>{
 		const {data, show, showSendModal, showReceiver, customChecked, allChecked, author_name, msg_title, msg_body, sender_email, sender_mobile, receivers, from_date, to_date, filterError} = this.state;
  	const columns = [
             {
-                name: 'Author',
+                name: 'লেখক',
                 selector: 'author_name',
                 sortable: true,
 
             },
             {
-                name: 'Title',
+                name: 'শিরোনাম',
                 selector: row => row.msg_title,
                 sortable: true,
                 cell: row => (
@@ -322,26 +322,26 @@ EditNotification=()=>{
 				),
             },
             {
-                name: 'Date',
+                name: 'তারিখ',
                 selector: 'create_date',
                 sortable: true,
             }, 
             {
-                name: 'Action',
+                name: 'কার্যক্রম',
                 selector: 'id',
                 sortable: false,
                 width: '104px',
                 minWidth: '104px',
                 cell: row => (
                     <div className="table-action-group">
-                        <button type="button" onClick={this.editIconOnClick.bind(this,row.id)} className="table-action-button table-action-success" title="Edit notification" aria-label="Edit notification">
+                        <button type="button" onClick={this.editIconOnClick.bind(this,row.id)} className="table-action-button table-action-success" title="বিজ্ঞপ্তি সম্পাদনা" aria-label="বিজ্ঞপ্তি সম্পাদনা">
                             <i className="fa fa-edit"/>
                         </button>
                         <button type="button" onClick={async()=>{
-                            if(await confirmAction({title: 'Delete this message?', text: 'This action cannot be undone.', confirmButtonText: 'Delete message'})) {
+                            if(await confirmAction({title: 'এই বার্তাটি মুছবেন?', text: 'এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।', confirmButtonText: 'বার্তা মুছুন'})) {
                                 this.deleteIconOnClick(row.id);
                             }
-                        }} className="table-action-button table-action-danger" title="Delete notification" aria-label="Delete notification">
+                        }} className="table-action-button table-action-danger" title="বিজ্ঞপ্তি মুছুন" aria-label="বিজ্ঞপ্তি মুছুন">
                             <i className="fa fa-trash-alt"/>
                         </button>
                     </div>
@@ -350,23 +350,23 @@ EditNotification=()=>{
         ];
  	return(
  		<Fragment>
-		<SideBar title="Messages">
+		<SideBar title="বার্তা">
 			<div className="animated zoomIn">
 				<div className="container-fluid p-3 p-md-4">
 			<div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
-				<h4 className="text-danger mb-0">Messages</h4>
-				<Button variant="primary" size="sm" className="message-send-trigger align-self-end" onClick={this.openSendModal}>Send message</Button>
+				<h4 className="text-danger mb-0">বার্তা</h4>
+				<Button variant="primary" size="sm" className="message-send-trigger align-self-end" onClick={this.openSendModal}>বার্তা পাঠান</Button>
 			</div>
 			<hr/>
 			<Modal centered scrollable animation={false} size="lg" show={showSendModal} onHide={this.closeSendModal}>
 				<Modal.Header closeButton>
-					<Modal.Title>Send message</Modal.Title>
+					<Modal.Title>বার্তা পাঠান</Modal.Title>
 				</Modal.Header>
 				<Modal.Body>
-			  <div className="notification-tabs" role="tablist" aria-label="Notification delivery method">
+			  <div className="notification-tabs" role="tablist" aria-label="বিজ্ঞপ্তি পাঠানোর পদ্ধতি">
 			    {[
-					{key: 'database', label: 'In-app message'},
-					{key: 'email', label: 'E-mail'},
+					{key: 'database', label: 'অ্যাপের মধ্যে বার্তা'},
+					{key: 'email', label: 'ইমেইল'},
 					{key: 'sms', label: 'SMS'},
 				].map(({key, label}) => (
 					<button
@@ -387,22 +387,22 @@ EditNotification=()=>{
 			{this.state.activeTab === 'database' && (
 			<div id="notification-panel-database" className="notification-panel" role="tabpanel" aria-labelledby="notification-tab-database" tabIndex={0}>
 				<br/>
-			  <h5><center>Notification Send via Database</center></h5>
+			  <h5><center>ডেটাবেজ দিয়ে বিজ্ঞপ্তি পাঠান</center></h5>
 			 <hr/>
 			   <form id="database-notification-form" method="POST" onSubmit={this.SendMessage}>
 			      <div className="form-group">
-			        <label htmlFor="database-title">Message Title :</label>
-			        <input type="text" className={`form-control ${this.state.errors.msg_title ? 'is-invalid' : ''}`} aria-invalid={Boolean(this.state.errors.msg_title)} value={msg_title} onChange={(e)=>this.setState({msg_title:e.target.value, errors: {...this.state.errors, msg_title: ''}, formError: ''})} placeholder="Enter message title..." id="database-title"/>
+			        <label htmlFor="database-title">বার্তার শিরোনাম :</label>
+			        <input type="text" className={`form-control ${this.state.errors.msg_title ? 'is-invalid' : ''}`} aria-invalid={Boolean(this.state.errors.msg_title)} value={msg_title} onChange={(e)=>this.setState({msg_title:e.target.value, errors: {...this.state.errors, msg_title: ''}, formError: ''})} placeholder="বার্তার শিরোনাম লিখুন..." id="database-title"/>
 					{this.state.errors.msg_title && <p className="field-error" role="alert">{this.state.errors.msg_title}</p>}
 			      </div>
 			      <div className="form-group">
-			        <label htmlFor="database-body">Message Body :</label>
+			        <label htmlFor="database-body">বার্তার মূল অংশ :</label>
 					<RichTextEditor id="database-body" value={msg_body} invalid={Boolean(this.state.errors.msg_body)} onChange={(value)=>this.setState({msg_body:value, errors: {...this.state.errors, msg_body: ''}, formError: ''})}/>
 					{this.state.errors.msg_body && <p className="field-error" role="alert">{this.state.errors.msg_body}</p>}
 			      </div>
 				  {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
 			      <div className="notification-form-actions message-form-actions d-flex align-items-center gap-2 mt-3">
-				    <button type="button" onClick={this.clearForm} className="btn btn-outline-secondary">Clear</button>
+				    <button type="button" onClick={this.clearForm} className="btn btn-outline-secondary">মুছুন</button>
 			      </div>
 			    </form>   
 
@@ -413,38 +413,38 @@ EditNotification=()=>{
 			{this.state.activeTab === 'email' && (
 			<div id="notification-panel-email" className="notification-panel" role="tabpanel" aria-labelledby="notification-tab-email" tabIndex={0}>
 					<br/>
-			   <h5><center>Notification Send via E-mail</center></h5>
+			   <h5><center>ইমেইল দিয়ে বিজ্ঞপ্তি পাঠান</center></h5>
 			    <hr/>
 			  <form id="email-notification-form" method="POST" onSubmit={this.sendEmail}>
 			      <div className="form-group">
-			        <label htmlFor="email-sender">From :</label>
-			        <input type="email" className="form-control" value={sender_email}  disabled placeholder="Sender email address..." id="email-sender"/>
+			        <label htmlFor="email-sender">প্রেরক :</label>
+			        <input type="email" className="form-control" value={sender_email}  disabled placeholder="প্রেরকের ইমেইল ঠিকানা..." id="email-sender"/>
 			      </div>
 			      {/*
 			      	<div class="form-group">
 			        <label for="name">To :</label>
 			        <label>
-			        	<input type="radio" className="ml-3" checked={customChecked} name="via" onClick={(e)=>this.onshowReceivers('custom')} id="custom" value=""/> Custom
+			        	<input type="radio" className="ml-3" checked={customChecked} name="via" onClick={(e)=>this.onshowReceivers('custom')} id="custom" value=""/> নির্দিষ্ট
 			        </label>
 			        <label>
-			        	<input type="radio" className="ml-3" checked={allChecked} name="via" onClick={(e)=>this.onshowReceivers('all')} id="all" value=""/> All
+			        	<input type="radio" className="ml-3" checked={allChecked} name="via" onClick={(e)=>this.onshowReceivers('all')} id="all" value=""/> সবাই
 			        </label>
-			        <input type="text" className={showReceiver + " form-control"} value={receivers}  onChange={(e)=>this.setState({receivers:e.target.value})} placeholder="Enter receivers mail address..." id="name"/>
+			        <input type="text" className={showReceiver + " form-control"} value={receivers}  onChange={(e)=>this.setState({receivers:e.target.value})} placeholder="প্রাপকের ইমেইল ঠিকানা লিখুন..." id="name"/>
 			      </div>
 			      */}
 			      <div className="form-group">
-			        <label htmlFor="email-title">Message Title :</label>
-			        <input type="text" className={`form-control ${this.state.errors.msg_title ? 'is-invalid' : ''}`} aria-invalid={Boolean(this.state.errors.msg_title)} value={msg_title} onChange={(e)=>this.setState({msg_title:e.target.value, errors: {...this.state.errors, msg_title: ''}, formError: ''})} placeholder="Enter message title..." id="email-title"/>
+			        <label htmlFor="email-title">বার্তার শিরোনাম :</label>
+			        <input type="text" className={`form-control ${this.state.errors.msg_title ? 'is-invalid' : ''}`} aria-invalid={Boolean(this.state.errors.msg_title)} value={msg_title} onChange={(e)=>this.setState({msg_title:e.target.value, errors: {...this.state.errors, msg_title: ''}, formError: ''})} placeholder="বার্তার শিরোনাম লিখুন..." id="email-title"/>
 					{this.state.errors.msg_title && <p className="field-error" role="alert">{this.state.errors.msg_title}</p>}
 			      </div>
 			      <div className="form-group">
-			        <label htmlFor="email-body">Message Body :</label>
+			        <label htmlFor="email-body">বার্তার মূল অংশ :</label>
 			        <RichTextEditor id="email-body" value={this.state.email_body} invalid={Boolean(this.state.errors.email_body)} onChange={(value)=>this.setState({email_body:value, errors: {...this.state.errors, email_body: ''}, formError: ''})}/>
 					{this.state.errors.email_body && <p className="field-error" role="alert">{this.state.errors.email_body}</p>}
 			      </div>
 				  {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
 			      <div className="notification-form-actions message-form-actions d-flex align-items-center gap-2 mt-3">
-			        <button type="button" onClick={this.clearForm} className="btn btn-outline-secondary">Clear</button>
+			        <button type="button" onClick={this.clearForm} className="btn btn-outline-secondary">মুছুন</button>
 			      </div>
 			    </form> 
 			</div>
@@ -452,35 +452,35 @@ EditNotification=()=>{
 		{this.state.activeTab === 'sms' && (
 		<div id="notification-panel-sms" className="notification-panel" role="tabpanel" aria-labelledby="notification-tab-sms" tabIndex={0}>
 					<br/>
-			   <h5><center>Notification Send via SMS</center></h5>
+			   <h5><center>SMS দিয়ে বিজ্ঞপ্তি পাঠান</center></h5>
 			    <hr/>
 			  <div className="notification-unavailable" role="status">
-				  SMS delivery is not configured yet. Configure an SMS provider before sending text messages.
+				  SMS delivery এখনও কনফিগার করা হয়নি। টেক্সট বার্তা পাঠানোর আগে SMS প্রদানকারী কনফিগার করুন।
 			  </div>
 			</div>
 			)}
 					</Modal.Body>
 					<Modal.Footer>
-						<Button variant="danger" onClick={this.closeSendModal}>Close</Button>
+						<Button variant="danger" onClick={this.closeSendModal}>বন্ধ করুন</Button>
 						{this.state.activeTab === 'database' && (
                             <Button variant="success" type="submit" form="database-notification-form" disabled={this.state.isDisabled}>
-                                Send
+                                পাঠান
                             </Button>
                         )}
                         {this.state.activeTab === 'email' && (
                             <Button variant="success" type="submit" form="email-notification-form" disabled={this.state.isDisabled}>
-                                Send
+                                পাঠান
                             </Button>
                         )}
 					</Modal.Footer>
 				</Modal>
 		<div>
 			<div className="m-4">
-				<h4 className="text-danger"><center>Message history</center></h4><hr/>
+				<h4 className="text-danger"><center>বার্তার ইতিহাস</center></h4><hr/>
 				  <div className="report-date-filters">
-					<label>From <input value={from_date} onChange={(event)=>this.handleDateFilterChange('from_date', event.target.value)} className="form-control form-control-sm" type="date"/></label>
-					<label>To <input value={to_date} onChange={(event)=>this.handleDateFilterChange('to_date', event.target.value)} className="form-control form-control-sm" type="date"/></label>
-					<button type="button" onClick={this.resetDateFilter} className="btn btn-sm btn-outline-secondary">Reset dates</button>
+					<label>শুরু <input value={from_date} onChange={(event)=>this.handleDateFilterChange('from_date', event.target.value)} className="form-control form-control-sm" type="date"/></label>
+					<label>শেষ <input value={to_date} onChange={(event)=>this.handleDateFilterChange('to_date', event.target.value)} className="form-control form-control-sm" type="date"/></label>
+					<button type="button" onClick={this.resetDateFilter} className="btn btn-sm btn-outline-secondary">তারিখ রিসেট করুন</button>
 					{filterError && <p className="field-error w-100" role="alert">{filterError}</p>}
 				  </div>
 				  <ResponsiveDataTable
@@ -496,16 +496,16 @@ EditNotification=()=>{
  		</SideBar>
         <Modal centered scrollable={true} animation={false} className="animated zoomIn" show={show} onHide={this.handleClose}>
                     <Modal.Header>
-                        <strong><p className="text-danger">Edit Notification</p></strong>
+                        <strong><p className="text-danger">বিজ্ঞপ্তি সম্পাদনা</p></strong>
                     </Modal.Header>
                     <Modal.Body>
-                        <label className="form-label"><b>Author Name</b></label>
+                        <label className="form-label"><b>লেখকের নাম</b></label>
                         <input value={author_name} disabled className="form-control form-control-sm" type="text"/>
 						{this.state.errors.author_name && <p className="field-error" role="alert">{this.state.errors.author_name}</p>}
-                        <label className="form-label"><b>Message Title</b></label>
+                        <label className="form-label"><b>বার্তার শিরোনাম</b></label>
                         <textarea value={msg_title} aria-invalid={Boolean(this.state.errors.msg_title)} onChange={(e)=>this.setState({msg_title:e.target.value, errors: {...this.state.errors, msg_title: ''}, formError: ''})} className={`form-control form-control-sm ${this.state.errors.msg_title ? 'is-invalid' : ''}`} type="text"/>
 						{this.state.errors.msg_title && <p className="field-error" role="alert">{this.state.errors.msg_title}</p>}
-                         <label className="form-label"><b>Message Body</b></label>
+                         <label className="form-label"><b>বার্তার মূল অংশ</b></label>
                         <RichTextEditor id="notification-edit-body" value={msg_body} invalid={Boolean(this.state.errors.msg_body)} onChange={(value)=>this.setState({msg_body:value, errors: {...this.state.errors, msg_body: ''}, formError: ''})}/>
 						{this.state.errors.msg_body && <p className="field-error" role="alert">{this.state.errors.msg_body}</p>}
 						{this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
@@ -513,10 +513,10 @@ EditNotification=()=>{
                     </Modal.Body>
                     <Modal.Footer>
                         <Button className="btn-sm btn-danger" onClick={this.handleClose}>
-                            Close
+                            বন্ধ করুন
                         </Button>
                         <button  className="btn btn-sm btn-success"  onClick={this.EditNotification}>
-                            Update
+                            হালনাগাদ
                         </button>
                     </Modal.Footer>
             </Modal>

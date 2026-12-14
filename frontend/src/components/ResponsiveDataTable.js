@@ -43,7 +43,7 @@ function ResponsiveDataTable({
     paginationPerPage = 5,
     hideExports = false,
     searchLabel = 'Search Table',
-    searchPlaceholder = 'Search records...',
+    searchPlaceholder = 'তথ্য খুঁজুন...',
     toolbarAction,
     ...props
 }) {
@@ -136,7 +136,7 @@ function ResponsiveDataTable({
     function printTable() {
         const printWindow = window.open('', '_blank');
         if (!printWindow) {
-            window.alert('Allow pop-ups to open the print view.');
+            window.alert('প্রিন্টের পূর্বরূপ খুলতে পপ-আপ চালু করুন।');
             return;
         }
 
@@ -144,7 +144,7 @@ function ResponsiveDataTable({
         const rows = filteredRows.map((row, rowIndex) => (
             `<tr>${exportColumns.map((column) => `<td>${escapeHtml(toPlainText(getCellValue(row, column, rowIndex)))}</td>`).join('')}</tr>`
         )).join('');
-        printWindow.document.write(`<!doctype html><html><head><title>Table report</title><style>body{font:14px Arial,sans-serif;padding:24px}h1{font-size:20px;margin-bottom:16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}</style></head><body><h1>Table report</h1><table><thead><tr>${headings}</tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>{window.print();window.close()}</script></body></html>`);
+        printWindow.document.write(`<!doctype html><html><head><title>টেবিল প্রতিবেদন</title><style>body{font:14px Arial,sans-serif;padding:24px}h1{font-size:20px;margin-bottom:16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}</style></head><body><h1>টেবিল প্রতিবেদন</h1><table><thead><tr>${headings}</tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>{window.print();window.close()}</script></body></html>`);
         printWindow.document.close();
     }
 
@@ -166,16 +166,16 @@ function ResponsiveDataTable({
                 <div className="responsive-data-actions">
                     {!hideExports && (
                         <>
-                            <button type="button" className="btn btn-outline-success btn-sm responsive-data-export-csv" onClick={exportCsv}>Export CSV</button>
+                            <button type="button" className="btn btn-outline-success btn-sm responsive-data-export-csv" onClick={exportCsv}>CSV এক্সপোর্ট করুন</button>
                             <button
                                 type="button"
                                 className="btn btn-outline-success btn-sm responsive-data-export-excel"
                                 onClick={exportExcel}
                                 disabled={exportColumns.length === 0}
                             >
-                                Download Excel
+                                Excel ডাউনলোড করুন
                             </button>
-                            <button type="button" className="btn btn-outline-secondary btn-sm responsive-data-print" onClick={printTable}>Print</button>
+                            <button type="button" className="btn btn-outline-secondary btn-sm responsive-data-print" onClick={printTable}>প্রিন্ট করুন</button>
                         </>
                     )}
                     {toolbarAction}
@@ -203,9 +203,9 @@ function ResponsiveDataTable({
                                     type="checkbox"
                                     checked={selectedRowKeys.includes(String(row[keyField]))}
                                     onChange={(event) => selectMobileRow(row, event.target.checked)}
-                                    aria-label={`Select row ${rowIndex + 1}`}
+                                    aria-label={`সারি ${rowIndex + 1} নির্বাচন করুন`}
                                 />
-                                <span>Select</span>
+                                <span>নির্বাচন করুন</span>
                             </label>
                         )}
                         {mobileDataColumns.map((column, columnIndex) => {
@@ -222,7 +222,7 @@ function ResponsiveDataTable({
                         })}
                         {mobileActionColumns.length > 0 && (
                             <div className="responsive-data-card-row responsive-data-card-actions" key="actions">
-                                <span className="responsive-data-card-label">Actions</span>
+                                <span className="responsive-data-card-label">করণীয়</span>
                                 <span className="responsive-data-card-value">
                                     {mobileActionColumns.map((column, columnIndex) => (
                                         <React.Fragment key={`${String(column.name || 'action')}-${columnIndex}`}>
@@ -236,7 +236,7 @@ function ResponsiveDataTable({
                 ))}
                 {filteredRows.length === 0 && (
                     <div className="responsive-data-empty">
-                        {search ? 'No records match your search.' : props.noDataComponent || 'There are no records to display.'}
+                        {search ? 'আপনার খোঁজার সঙ্গে কোনো তথ্য মেলেনি।' : props.noDataComponent || 'দেখানোর মতো কোনো তথ্য নেই।'}
                     </div>
                 )}
                 {visibleCount < filteredRows.length && (

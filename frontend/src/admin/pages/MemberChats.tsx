@@ -3,7 +3,7 @@ import SupportChat from '../../components/SupportChat';
 
 export default function MemberChats() {
   return (
-    <SideBar title="Member chats">
+    <SideBar title="সদস্য বার্তা">
       <SupportChat panel="tenant-admin" />
     </SideBar>
   );

@@ -11,7 +11,7 @@ class Login extends React.Component{
  			<title>404</title>
  			<NavBar/>
 			<div className="user-page-main">
- 			<h4 className="text-center mt-5 text-danger">404 | PAGE NOT FOUND</h4>
+ 			<h4 className="text-center mt-5 text-danger">৪০৪ | পৃষ্ঠা খুঁজে পাওয়া যায়নি</h4>
  			<Footer/>
 			</div>
  		</Fragment>

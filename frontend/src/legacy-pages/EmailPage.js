@@ -37,7 +37,7 @@ class EmailPage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>Email Verification</title>
+ 			<title>ইমেইল যাচাই</title>
  			<NavBar/>
 			<div className="user-page-main auth-page-main">
  			<EmailVerify/>

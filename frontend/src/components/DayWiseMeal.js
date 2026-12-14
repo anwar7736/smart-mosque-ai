@@ -37,7 +37,7 @@ class DayWiseMeal extends React.Component{
              .then(response => this.setState({business: response.data}))
              .catch(error => {
                  console.error('Unable to load invoice business details:', error);
-                 cogoToast.error('Business details could not be loaded for the invoice.');
+                 cogoToast.error('চালানের জন্য প্রতিষ্ঠানের তথ্য লোড করা যায়নি।');
              });
          Axios.get(API.GetUserInvoiceProfile)
              .then(response => this.setState(current => ({
@@ -90,7 +90,7 @@ class DayWiseMeal extends React.Component{
       filterByDate=()=>{
            const {user_id, from_date, to_date} = this.state;
            if (from_date > to_date) {
-               this.setState({filterError: 'The start date must be on or before the end date.'});
+               this.setState({filterError: 'শুরুর তারিখ শেষ তারিখের পরে হতে পারে না।'});
                return;
            }
            this.setState({filterError: ''});
@@ -104,7 +104,7 @@ class DayWiseMeal extends React.Component{
                  this.setState({dataTable : response.data});
              })
              .catch(error=>{
-                cogoToast.error('Something went wrong!');
+                cogoToast.error('কিছু একটা সমস্যা হয়েছে!');
              })
          } 
 
@@ -174,8 +174,8 @@ class DayWiseMeal extends React.Component{
                             type="button"
                             onClick={()=>this.setState({selectedOrder: row})}
                             className="table-action-button table-action-success"
-                            title="Preview order invoice"
-                            aria-label="Preview order invoice"
+                            title="অর্ডারের চালান দেখুন"
+                            aria-label="অর্ডারের চালান দেখুন"
                         >
                             <i className="fa fa-eye"/>
                         </button>
@@ -183,8 +183,8 @@ class DayWiseMeal extends React.Component{
                             type="button"
                             onClick={()=>this.printOrder(row)}
                             className="table-action-button table-action-danger"
-                            title="Print order invoice"
-                            aria-label="Print order invoice"
+                            title="অর্ডারের চালান প্রিন্ট করুন"
+                            aria-label="অর্ডারের চালান প্রিন্ট করুন"
                         >
                             <i className="fa fa-print"/>
                         </button>
@@ -196,11 +196,11 @@ class DayWiseMeal extends React.Component{
  	return(
  		<Fragment>
  			  <div className="container-fluid animated zoomIn transaction-preview">
-                    <h3 className="heading-title text-danger text-center m-3">Day Wise Meal Report</h3><hr/>
+                    <h3 className="heading-title text-danger text-center m-3">দিনভিত্তিক খাবারের প্রতিবেদন</h3><hr/>
                     <div className="report-date-filters">
                         <label>From <input value={from_date} onChange={(e)=> this.handleDateChange('from_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
                         <label>To <input value={to_date} onChange={(e)=> this.handleDateChange('to_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
-                        <button onClick={this.resetForm} className="btn btn-sm btn-outline-secondary">Reset dates</button>
+                        <button onClick={this.resetForm} className="btn btn-sm btn-outline-secondary">তারিখ মুছুন</button>
                         {filterError && <p className="field-error w-100" role="alert">{filterError}</p>}
                     </div>
                 </div>
@@ -214,7 +214,7 @@ class DayWiseMeal extends React.Component{
                     />
                     <Modal centered size="xl" scrollable animation={false} show={Boolean(this.state.selectedOrder) && !this.state.isPrintingInvoice} onHide={this.closeOrderDetails}>
                         <Modal.Header closeButton>
-                            <Modal.Title>Order invoice preview</Modal.Title>
+                            <Modal.Title>অর্ডারের চালানের পূর্বরূপ</Modal.Title>
                         </Modal.Header>
                         <Modal.Body>
                             {this.state.selectedOrder && !this.state.isPrintingInvoice && (
@@ -227,13 +227,13 @@ class DayWiseMeal extends React.Component{
                             )}
                         </Modal.Body>
                         <Modal.Footer>
-                            <Button variant="danger" onClick={this.closeOrderDetails}>Close</Button>
+                            <Button variant="danger" onClick={this.closeOrderDetails}>বন্ধ করুন</Button>
                             <Button
                                 variant="primary"
                                 onClick={()=>this.printOrder(this.state.selectedOrder)}
                                 disabled={!this.state.selectedOrder}
                             >
-                                Print invoice
+                                চালান প্রিন্ট করুন
                             </Button>
                         </Modal.Footer>
                     </Modal>

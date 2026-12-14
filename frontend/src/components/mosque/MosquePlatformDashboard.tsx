@@ -50,7 +50,7 @@ export default function MosquePlatformDashboard() {
     } catch (cause) {
       console.error('Unable to sign out:', cause);
       setSigningOut(false);
-      cogoToast.error('Unable to sign out. Please try again.');
+      cogoToast.error('সাইন আউট করা যায়নি। আবার চেষ্টা করুন।');
     }
   }
 
@@ -61,11 +61,11 @@ export default function MosquePlatformDashboard() {
       const response = await fetch('/api/mosque/platform/mosques', { cache: 'no-store' });
       const data: unknown = await response.json();
       if (!response.ok || !Array.isArray(data)) {
-        throw new Error(readMessage(data, 'Could not load mosque workspaces.'));
+        throw new Error(readMessage(data, 'মসজিদ ওয়ার্কস্পেস লোড করা যায়নি।'));
       }
       setMosques(data as PlatformMosque[]);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not load mosque workspaces.');
+      setError(cause instanceof Error ? cause.message : 'মসজিদ ওয়ার্কস্পেস লোড করা যায়নি।');
     } finally {
       setLoading(false);
     }
@@ -94,7 +94,7 @@ export default function MosquePlatformDashboard() {
       });
       const result: unknown = await response.json();
       if (!response.ok || !result || typeof result !== 'object' || !('token' in result) || typeof result.token !== 'string') {
-        throw new Error(readMessage(result, 'Admin setup QR could not be created.'));
+        throw new Error(readMessage(result, 'অ্যাডমিন সেটআপ QR তৈরি করা যায়নি।'));
       }
       setActiveInvite({
         mosqueName: mosque.name,
@@ -103,9 +103,9 @@ export default function MosquePlatformDashboard() {
         email: 'email' in result && typeof result.email === 'string' ? result.email : '',
         expiresAt: 'expiresAt' in result && typeof result.expiresAt === 'string' ? result.expiresAt : '',
       });
-      cogoToast.success('Administrator setup QR created.');
+      cogoToast.success('অ্যাডমিন সেটআপ QR তৈরি করা হয়েছে।');
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Admin setup QR could not be created.';
+      const message = cause instanceof Error ? cause.message : 'অ্যাডমিন সেটআপ QR তৈরি করা যায়নি।';
       setError(message);
       cogoToast.error(message);
     }
@@ -118,16 +118,16 @@ export default function MosquePlatformDashboard() {
       const result = await shareQrCode(
         'admin-invite-qr-code',
         `${activeInvite.mosqueName} administrator setup`,
-        'Complete your mosque administrator account setup.',
+        'মসজিদের অ্যাডমিন অ্যাকাউন্ট তৈরির সেটআপ সম্পন্ন করুন।',
         url,
       );
       if (result === 'copied') {
-        setNotice('Invite link copied. Share it with the initial mosque administrator.');
-        cogoToast.success('Invite link copied.');
+        setNotice('আমন্ত্রণের লিংক কপি করা হয়েছে। প্রথম মসজিদ অ্যাডমিনের সঙ্গে এটি শেয়ার করুন।');
+        cogoToast.success('আমন্ত্রণের লিংক কপি করা হয়েছে।');
       }
     } catch (cause) {
       if (cause instanceof DOMException && cause.name === 'AbortError') return;
-      const message = cause instanceof Error ? cause.message : 'Could not share the invite link.';
+      const message = cause instanceof Error ? cause.message : 'আমন্ত্রণের লিংক শেয়ার করা যায়নি।';
       setError(message);
       cogoToast.error(message);
     }
@@ -139,7 +139,7 @@ export default function MosquePlatformDashboard() {
     const validationErrors = validateFormFields(form);
     setFieldErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
-      cogoToast.error('Please correct the highlighted fields.');
+      cogoToast.error('চিহ্নিত ঘরগুলোর তথ্য ঠিক করুন।');
       return;
     }
     const values = new FormData(form);
@@ -164,14 +164,14 @@ export default function MosquePlatformDashboard() {
         }),
       });
       const result: unknown = await response.json();
-      if (!response.ok) throw new Error(readMessage(result, 'Mosque workspace could not be created.'));
+      if (!response.ok) throw new Error(readMessage(result, 'মসজিদ ওয়ার্কস্পেস তৈরি করা যায়নি।'));
       form.reset();
       setFieldErrors({});
-      setNotice('Mosque workspace and its first administrator were created.');
-      cogoToast.success('Mosque workspace created successfully.');
+      setNotice('মসজিদ ওয়ার্কস্পেস ও এর প্রথম অ্যাডমিন অ্যাকাউন্ট তৈরি হয়েছে।');
+      cogoToast.success('মসজিদ ওয়ার্কস্পেস তৈরি হয়েছে।');
       await loadMosques();
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Mosque workspace could not be created.';
+      const message = cause instanceof Error ? cause.message : 'মসজিদ ওয়ার্কস্পেস তৈরি করা যায়নি।';
       setError(message);
       cogoToast.error(message);
     } finally {
@@ -189,12 +189,12 @@ export default function MosquePlatformDashboard() {
         body: JSON.stringify(values),
       });
       const result: unknown = await response.json();
-      if (!response.ok) throw new Error(readMessage(result, 'Mosque status could not be updated.'));
-      setNotice(`${mosque.name} status updated.`);
-      cogoToast.success(`${mosque.name} status updated.`);
+      if (!response.ok) throw new Error(readMessage(result, 'মসজিদের অবস্থা হালনাগাদ করা যায়নি।'));
+      setNotice(`${mosque.name} অবস্থা হালনাগাদ হয়েছে।`);
+      cogoToast.success(`${mosque.name} অবস্থা হালনাগাদ হয়েছে।`);
       await loadMosques();
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Mosque status could not be updated.';
+      const message = cause instanceof Error ? cause.message : 'মসজিদের অবস্থা হালনাগাদ করা যায়নি।';
       setError(message);
       cogoToast.error(message);
     }
@@ -204,18 +204,18 @@ export default function MosquePlatformDashboard() {
     <main className="mosque-platform-page">
       <header className="mosque-workspace-topbar">
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>
-        <nav><Link href="/">Public directory</Link><Link href="/platform/backups">Backup</Link><button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button></nav>
+        <nav><Link href="/">পাবলিক তালিকা</Link><Link href="/platform/backups">ব্যাকআপ</Link><button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>{signingOut ? 'সাইন আউট হচ্ছে…' : 'সাইন আউট'}</button></nav>
       </header>
       <div className="mosque-platform-content">
         <div className="mosque-workspace-title">
-          <div><p className="mosque-eyebrow">Platform administration</p><h1>Mosque workspaces</h1></div>
-          <span className="mosque-workspace-slug">{mosques.length} registered</span>
+          <div><p className="mosque-eyebrow">প্ল্যাটফর্ম প্রশাসন</p><h1>মসজিদ ওয়ার্কস্পেস</h1></div>
+          <span className="mosque-workspace-slug">{mosques.length} নিবন্ধিত</span>
         </div>
         {error && <p className="mosque-inline-error" role="alert">{error}</p>}
         {notice && <p className="mosque-success-note" role="status">{notice}</p>}
         <div className="mosque-platform-grid">
           <section className="mosque-panel-card">
-            <p className="mosque-eyebrow">Onboarding</p><h2>Create a mosque</h2>
+            <p className="mosque-eyebrow">নতুন সেটআপ</p><h2>মসজিদ তৈরি করুন</h2>
             <form
               noValidate
               onSubmit={createMosque}
@@ -224,62 +224,62 @@ export default function MosquePlatformDashboard() {
               }}
               className="mosque-workspace-form mosque-platform-form"
             >
-              <label>Mosque name<input name="name" minLength={2} required aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? fieldErrorId('name') : undefined} />{fieldErrors.name && <InlineFieldError name="name" message={fieldErrors.name} />}</label>
-              <label>Public slug<input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="central-mosque-dhaka" required aria-invalid={Boolean(fieldErrors.slug)} aria-describedby={fieldErrors.slug ? fieldErrorId('slug') : undefined} />{fieldErrors.slug && <InlineFieldError name="slug" message={fieldErrors.slug} />}</label>
-              <label>Street address<input name="address" minLength={5} required aria-invalid={Boolean(fieldErrors.address)} aria-describedby={fieldErrors.address ? fieldErrorId('address') : undefined} />{fieldErrors.address && <InlineFieldError name="address" message={fieldErrors.address} />}</label>
-              <label>City<input name="city" minLength={2} required aria-invalid={Boolean(fieldErrors.city)} aria-describedby={fieldErrors.city ? fieldErrorId('city') : undefined} />{fieldErrors.city && <InlineFieldError name="city" message={fieldErrors.city} />}</label>
-              <label>Latitude (optional)<input type="number" step="any" name="latitude" min="-90" max="90" aria-invalid={Boolean(fieldErrors.latitude)} aria-describedby={fieldErrors.latitude ? fieldErrorId('latitude') : undefined} />{fieldErrors.latitude && <InlineFieldError name="latitude" message={fieldErrors.latitude} />}</label>
-              <label>Longitude (optional)<input type="number" step="any" name="longitude" min="-180" max="180" aria-invalid={Boolean(fieldErrors.longitude)} aria-describedby={fieldErrors.longitude ? fieldErrorId('longitude') : undefined} />{fieldErrors.longitude && <InlineFieldError name="longitude" message={fieldErrors.longitude} />}</label>
-              <label>Public email<input type="email" name="email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? fieldErrorId('email') : undefined} />{fieldErrors.email && <InlineFieldError name="email" message={fieldErrors.email} />}</label>
-              <label>Phone<input type="tel" name="phone" /></label>
+              <label>মসজিদের নাম<input name="name" minLength={2} required aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name ? fieldErrorId('name') : undefined} />{fieldErrors.name && <InlineFieldError name="name" message={fieldErrors.name} />}</label>
+              <label>পাবলিক স্লাগ<input name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="central-mosque-dhaka" required aria-invalid={Boolean(fieldErrors.slug)} aria-describedby={fieldErrors.slug ? fieldErrorId('slug') : undefined} />{fieldErrors.slug && <InlineFieldError name="slug" message={fieldErrors.slug} />}</label>
+              <label>রাস্তার ঠিকানা<input name="address" minLength={5} required aria-invalid={Boolean(fieldErrors.address)} aria-describedby={fieldErrors.address ? fieldErrorId('address') : undefined} />{fieldErrors.address && <InlineFieldError name="address" message={fieldErrors.address} />}</label>
+              <label>শহর<input name="city" minLength={2} required aria-invalid={Boolean(fieldErrors.city)} aria-describedby={fieldErrors.city ? fieldErrorId('city') : undefined} />{fieldErrors.city && <InlineFieldError name="city" message={fieldErrors.city} />}</label>
+              <label>অক্ষাংশ (ঐচ্ছিক)<input type="number" step="any" name="latitude" min="-90" max="90" aria-invalid={Boolean(fieldErrors.latitude)} aria-describedby={fieldErrors.latitude ? fieldErrorId('latitude') : undefined} />{fieldErrors.latitude && <InlineFieldError name="latitude" message={fieldErrors.latitude} />}</label>
+              <label>দ্রাঘিমাংশ (ঐচ্ছিক)<input type="number" step="any" name="longitude" min="-180" max="180" aria-invalid={Boolean(fieldErrors.longitude)} aria-describedby={fieldErrors.longitude ? fieldErrorId('longitude') : undefined} />{fieldErrors.longitude && <InlineFieldError name="longitude" message={fieldErrors.longitude} />}</label>
+              <label>পাবলিক ইমেইল<input type="email" name="email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? fieldErrorId('email') : undefined} />{fieldErrors.email && <InlineFieldError name="email" message={fieldErrors.email} />}</label>
+              <label>ফোন<input type="tel" name="phone" /></label>
               <hr />
-              <h3>First mosque administrator</h3>
-              <label>Name<input name="initialAdminName" minLength={2} required aria-invalid={Boolean(fieldErrors.initialAdminName)} aria-describedby={fieldErrors.initialAdminName ? fieldErrorId('initialAdminName') : undefined} />{fieldErrors.initialAdminName && <InlineFieldError name="initialAdminName" message={fieldErrors.initialAdminName} />}</label>
-              <label>Email<input type="email" name="initialAdminEmail" required aria-invalid={Boolean(fieldErrors.initialAdminEmail)} aria-describedby={fieldErrors.initialAdminEmail ? fieldErrorId('initialAdminEmail') : undefined} />{fieldErrors.initialAdminEmail && <InlineFieldError name="initialAdminEmail" message={fieldErrors.initialAdminEmail} />}</label>
-              <p>The initial administrator will set a password using a private setup QR. Existing accounts keep their current password.</p>
-              <div className="mosque-platform-check"><label><input type="checkbox" name="publishImmediately" /> Publish mosque profile after creation</label></div>
+              <h3>মসজিদের প্রথম অ্যাডমিন</h3>
+              <label>নাম<input name="initialAdminName" minLength={2} required aria-invalid={Boolean(fieldErrors.initialAdminName)} aria-describedby={fieldErrors.initialAdminName ? fieldErrorId('initialAdminName') : undefined} />{fieldErrors.initialAdminName && <InlineFieldError name="initialAdminName" message={fieldErrors.initialAdminName} />}</label>
+              <label>ইমেইল<input type="email" name="initialAdminEmail" required aria-invalid={Boolean(fieldErrors.initialAdminEmail)} aria-describedby={fieldErrors.initialAdminEmail ? fieldErrorId('initialAdminEmail') : undefined} />{fieldErrors.initialAdminEmail && <InlineFieldError name="initialAdminEmail" message={fieldErrors.initialAdminEmail} />}</label>
+              <p>প্রথম অ্যাডমিন ব্যক্তিগত সেটআপ QR ব্যবহার করে পাসওয়ার্ড নির্ধারণ করবেন। বিদ্যমান অ্যাকাউন্টের পাসওয়ার্ড অপরিবর্তিত থাকবে।</p>
+              <div className="mosque-platform-check"><label><input type="checkbox" name="publishImmediately" /> তৈরির পর মসজিদের প্রোফাইল প্রকাশ করুন</label></div>
               <hr />
-              <h3>Optional mosque SSLCommerz merchant</h3>
-              <p>Credentials belong to this mosque, are encrypted at rest, and are never shown again in the dashboard.</p>
-              <label>Store ID<input name="sslCommerzStoreId" autoComplete="off" /></label>
-              <label>Store password<input type="password" name="sslCommerzStorePassword" autoComplete="new-password" /></label>
-              <div className="mosque-platform-check"><label><input type="checkbox" name="sslCommerzSandbox" defaultChecked /> Use SSLCommerz sandbox</label></div>
-              <button className="mosque-primary-button" disabled={saving}>{saving ? 'Creating…' : 'Create workspace'}</button>
+              <h3>ঐচ্ছিক মসজিদ SSLCommerz মার্চেন্ট</h3>
+              <p>এই পরিচয়তথ্য মসজিদের নিজস্ব, সংরক্ষণের সময় এনক্রিপ্ট করা হয় এবং ড্যাশবোর্ডে পরে আর দেখানো হয় না।</p>
+              <label>স্টোর আইডি<input name="sslCommerzStoreId" autoComplete="off" /></label>
+              <label>স্টোর পাসওয়ার্ড<input type="password" name="sslCommerzStorePassword" autoComplete="new-password" /></label>
+              <div className="mosque-platform-check"><label><input type="checkbox" name="sslCommerzSandbox" defaultChecked /> SSLCommerz স্যান্ডবক্স ব্যবহার করুন</label></div>
+              <button className="mosque-primary-button" disabled={saving}>{saving ? 'তৈরি হচ্ছে…' : 'ওয়ার্কস্পেস তৈরি করুন'}</button>
             </form>
           </section>
           <section className="mosque-panel-card mosque-platform-list">
-            <p className="mosque-eyebrow">Tenants</p><h2>Registered mosques</h2>
-            {loading ? <p>Loading workspaces…</p> : mosques.length ? (
+            <p className="mosque-eyebrow">ওয়ার্কস্পেস</p><h2>নিবন্ধিত মসজিদ</h2>
+            {loading ? <p>ওয়ার্কস্পেস লোড হচ্ছে…</p> : mosques.length ? (
               <div className="mosque-platform-table">
                 {mosques.map((mosque) => (
                   <article key={mosque.id}>
                     <div className="mosque-platform-row-heading">
                       <div><h3>{mosque.name}</h3><span>{mosque.city} · /{mosque.slug}</span></div>
-                      <span className={mosque.isSuspended ? 'mosque-status-pill suspended' : 'mosque-status-pill'}>{mosque.isSuspended ? 'Suspended' : 'Active'}</span>
+                      <span className={mosque.isSuspended ? 'mosque-status-pill suspended' : 'mosque-status-pill'}>{mosque.isSuspended ? 'স্থগিত' : 'সক্রিয়'}</span>
                     </div>
-                    <p>{mosque._count.memberships} members · {mosque._count.donations} donation records</p>
+                    <p>{mosque._count.memberships} সদস্য · {mosque._count.donations} অনুদানের নথি</p>
                     <div className="mosque-platform-actions">
-                      <Link href={`/mosques/${encodeURIComponent(mosque.slug)}`} target="_blank">Public profile</Link>
+                      <Link href={`/mosques/${encodeURIComponent(mosque.slug)}`} target="_blank">পাবলিক প্রোফাইল</Link>
                       {mosque.memberships?.[0]?.status === 'INVITED' && (
-                        <button type="button" onClick={() => void createAdminInvite(mosque)}>Create setup QR</button>
+                        <button type="button" onClick={() => void createAdminInvite(mosque)}>সেটআপ QR তৈরি করুন</button>
                       )}
-                      <button type="button" onClick={() => void updateStatus(mosque, { isPublished: !mosque.isPublished })}>{mosque.isPublished ? 'Unpublish' : 'Publish'}</button>
-                      <button type="button" onClick={() => void updateStatus(mosque, { isSuspended: !mosque.isSuspended })}>{mosque.isSuspended ? 'Activate' : 'Suspend'}</button>
+                      <button type="button" onClick={() => void updateStatus(mosque, { isPublished: !mosque.isPublished })}>{mosque.isPublished ? 'প্রকাশনা প্রত্যাহার করুন' : 'প্রকাশ করুন'}</button>
+                      <button type="button" onClick={() => void updateStatus(mosque, { isSuspended: !mosque.isSuspended })}>{mosque.isSuspended ? 'সক্রিয় করুন' : 'স্থগিত করুন'}</button>
                     </div>
                   </article>
                 ))}
               </div>
-            ) : <p className="mosque-empty-state">No mosque workspaces yet.</p>}
+            ) : <p className="mosque-empty-state">এখনও কোনো মসজিদ ওয়ার্কস্পেস নেই।</p>}
           </section>
         </div>
       </div>
       {activeInvite && origin && (
         <div className="mosque-modal-backdrop" role="presentation" onClick={() => setActiveInvite(null)}>
           <section className="mosque-invite-modal" role="dialog" aria-modal="true" aria-labelledby="admin-invite-title" onClick={(event) => event.stopPropagation()}>
-            <button type="button" className="mosque-modal-close" aria-label="Close invite QR" onClick={() => setActiveInvite(null)}>×</button>
-            <p className="mosque-eyebrow">Private administrator setup</p>
+            <button type="button" className="mosque-modal-close" aria-label="আমন্ত্রণ QR বন্ধ করুন" onClick={() => setActiveInvite(null)}>×</button>
+            <p className="mosque-eyebrow">অ্যাডমিনের ব্যক্তিগত সেটআপ</p>
             <h2 id="admin-invite-title">{activeInvite.mosqueName}</h2>
-            <p>Share this one-time QR with <strong>{activeInvite.email}</strong>. It expires in seven days.</p>
+            <p>এই একবার ব্যবহারযোগ্য QR-টি শেয়ার করুন <strong>{activeInvite.email}</strong>. এটির মেয়াদ সাত দিনে শেষ হবে।</p>
             <div className="mosque-invite-qr">
               <QRCodeSVG
                 id="admin-invite-qr-code"
@@ -294,9 +294,9 @@ export default function MosquePlatformDashboard() {
                 href={`/admin-invite/print?mosque=${encodeURIComponent(activeInvite.mosqueSlug)}&token=${encodeURIComponent(activeInvite.token)}&name=${encodeURIComponent(activeInvite.mosqueName)}`}
                 target="_blank"
               >
-                Print A4
+                A4 প্রিন্ট করুন
               </Link>
-              <button type="button" onClick={() => void shareInvite()}>Share invite</button>
+              <button type="button" onClick={() => void shareInvite()}>আমন্ত্রণ শেয়ার করুন</button>
             </div>
           </section>
         </div>

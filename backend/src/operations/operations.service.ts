@@ -119,7 +119,7 @@ export class OperationsService {
   async updateAsset(mosqueId: string, userId: string, membershipId: string, id: string, input: UpdateAssetDto) {
     return this.prisma.$transaction(async (tx) => {
       const current = await tx.asset.findFirst({ where: { id, mosqueId }, select: { id: true } });
-      if (!current) throw new NotFoundException('Asset not found.');
+      if (!current) throw new NotFoundException('সম্পদ পাওয়া যায়নি।');
       const asset = await tx.asset.update({
         where: { id },
         data: {
@@ -147,7 +147,7 @@ export class OperationsService {
   async createEvent(mosqueId: string, userId: string, membershipId: string, input: CreateEventDto) {
     const startsAt = new Date(input.startsAt);
     if (input.endsAt && new Date(input.endsAt) < startsAt) {
-      throw new BadRequestException('Event end time must be after its start time.');
+      throw new BadRequestException('অনুষ্ঠানের শেষ সময় অবশ্যই শুরু সময়ের পরে হতে হবে।');
     }
     return this.prisma.$transaction(async (tx) => {
       const event = await tx.event.create({
@@ -171,11 +171,11 @@ export class OperationsService {
 
   async updateEvent(mosqueId: string, userId: string, membershipId: string, id: string, input: UpdateEventDto) {
     const current = await this.prisma.event.findFirst({ where: { id, mosqueId } });
-    if (!current) throw new NotFoundException('Event not found.');
+    if (!current) throw new NotFoundException('অনুষ্ঠান পাওয়া যায়নি।');
     const startsAt = input.startsAt ? new Date(input.startsAt) : current.startsAt;
     const endsAt = input.endsAt ? new Date(input.endsAt) : current.endsAt;
     if (endsAt && endsAt < startsAt) {
-      throw new BadRequestException('Event end time must be after its start time.');
+      throw new BadRequestException('অনুষ্ঠানের শেষ সময় অবশ্যই শুরু সময়ের পরে হতে হবে।');
     }
     return this.prisma.$transaction(async (tx) => {
       const event = await tx.event.update({
@@ -210,7 +210,7 @@ export class OperationsService {
         where: { id: input.membershipId, mosqueId, status: 'ACTIVE' },
         select: { id: true },
       });
-      if (!activeMembership) throw new BadRequestException('Volunteer membership is not active in this mosque.');
+      if (!activeMembership) throw new BadRequestException('এই মসজিদে স্বেচ্ছাসেবকের সদস্যপদ সক্রিয় নয়।');
     }
     return this.prisma.$transaction(async (tx) => {
       const volunteer = await tx.volunteerProfile.create({
@@ -243,13 +243,13 @@ export class OperationsService {
       where: { id: input.volunteerId, mosqueId, isActive: true },
       select: { id: true },
     });
-    if (!volunteer) throw new NotFoundException('Volunteer not found.');
+    if (!volunteer) throw new NotFoundException('স্বেচ্ছাসেবক পাওয়া যায়নি।');
     if (input.eventId) {
       const event = await this.prisma.event.findFirst({
         where: { id: input.eventId, mosqueId },
         select: { id: true },
       });
-      if (!event) throw new NotFoundException('Event not found.');
+      if (!event) throw new NotFoundException('অনুষ্ঠান পাওয়া যায়নি।');
     }
     return this.prisma.$transaction(async (tx) => {
       const assignment = await tx.volunteerAssignment.create({
@@ -279,7 +279,7 @@ export class OperationsService {
       where: { id, volunteer: { mosqueId } },
       select: { id: true },
     });
-    if (!assignment) throw new NotFoundException('Volunteer assignment not found.');
+    if (!assignment) throw new NotFoundException('স্বেচ্ছাসেবকের দায়িত্ব পাওয়া যায়নি।');
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.volunteerAssignment.update({
         where: { id },
@@ -356,17 +356,17 @@ export class OperationsService {
 
   private async requireExpense(tx: Prisma.TransactionClient, mosqueId: string, id: string) {
     const expense = await tx.expense.findFirst({ where: { id, mosqueId }, select: { id: true } });
-    if (!expense) throw new NotFoundException('Expense not found.');
+    if (!expense) throw new NotFoundException('খরচের তথ্য পাওয়া যায়নি।');
   }
 }
 
 function dateOnly(value: string): Date {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    throw new BadRequestException('Date must use the YYYY-MM-DD format.');
+    throw new BadRequestException('তারিখ অবশ্যই YYYY-MM-DD বিন্যাসে দিতে হবে।');
   }
   const parsed = new Date(`${value}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
-    throw new BadRequestException('Invalid calendar date.');
+    throw new BadRequestException('ক্যালেন্ডারের তারিখটি সঠিক নয়।');
   }
   return parsed;
 }

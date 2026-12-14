@@ -18,7 +18,7 @@ export default function MealQuantityStepper({id, label, value, invalid, disabled
                 className="meal-quantity-stepper-button"
                 onClick={() => adjustQuantity(-1)}
                 disabled={disabled || currentQuantity <= 0}
-                aria-label={`Decrease ${label} quantity`}
+                aria-label={`${label} এর পরিমাণ কমান`}
             >
                 <FontAwesomeIcon icon={faMinus} aria-hidden="true" />
             </button>
@@ -41,7 +41,7 @@ export default function MealQuantityStepper({id, label, value, invalid, disabled
                 className="meal-quantity-stepper-button"
                 onClick={() => adjustQuantity(1)}
                 disabled={disabled || currentQuantity >= 5}
-                aria-label={`Increase ${label} quantity`}
+                aria-label={`${label} এর পরিমাণ বাড়ান`}
             >
                 <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
             </button>

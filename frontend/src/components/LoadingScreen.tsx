@@ -5,7 +5,7 @@ export default function LoadingScreen() {
         <span className="app-loading__ring" />
         <span className="app-loading__center" />
       </div>
-      <div className="app-loading__label">Loading...</div>
+      <div className="app-loading__label">লোড হচ্ছে…</div>
       <div className="app-loading__dots" aria-hidden="true">
         <span />
         <span />

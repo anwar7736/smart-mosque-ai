@@ -27,7 +27,7 @@ class OrderDailyMealPage extends React.Component{
  render(){
     return(
         <Fragment>
-            <title>Order Daily Meal</title>
+            <title>দৈনিক খাবারের অর্ডার</title>
             <NavBar/>
 			<div className="user-page-main">
                 <OrderDailyMeal/>

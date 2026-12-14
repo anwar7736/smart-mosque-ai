@@ -15,14 +15,14 @@ import AssistantWidget from './AssistantWidget';
 import {subscribeToAppRealtime} from '../lib/app-realtime';
 
 const primaryLinks = [
-    {to: '/', label: 'Dashboard', icon: faHouse, end: true},
-    {to: '/user_profile', label: 'My profile', icon: faUser},
-    {to: '/order_daily_meal', label: 'Meal orders', icon: faListCheck},
-    {to: '/make_payment', label: 'Payments', icon: faMoneyBillWave},
-    {to: '/day_wise_meal', label: 'Meal reports', icon: faChartLine},
-    {to: '/dailyMealItem', label: 'Meal schedule', icon: faBookOpen},
-    {to: '/all_notification', label: 'Messages', icon: faBell},
-    {to: '/support_chat', label: 'Chat with admin', icon: faComments},
+    {to: '/', label: 'ড্যাশবোর্ড', icon: faHouse, end: true},
+    {to: '/user_profile', label: 'আমার প্রোফাইল', icon: faUser},
+    {to: '/order_daily_meal', label: 'খাবারের অর্ডার', icon: faListCheck},
+    {to: '/make_payment', label: 'পেমেন্ট', icon: faMoneyBillWave},
+    {to: '/day_wise_meal', label: 'খাবারের প্রতিবেদন', icon: faChartLine},
+    {to: '/dailyMealItem', label: 'খাবারের সময়সূচি', icon: faBookOpen},
+    {to: '/all_notification', label: 'বার্তা', icon: faBell},
+    {to: '/support_chat', label: 'অ্যাডমিনের সঙ্গে চ্যাট', icon: faComments},
 ];
 
 function NavigationBar() {
@@ -43,7 +43,7 @@ function NavigationBar() {
             .then(({data}) => {
                 const unreadCount = Number(data?.unread_count);
                 if (!Number.isSafeInteger(unreadCount) || unreadCount < 0) {
-                    throw new Error('The support unread count response was invalid.');
+                    throw new Error('সহায়তা বার্তার অপঠিত সংখ্যা সঠিক নয়।');
                 }
                 setSupportUnreadCount(unreadCount);
             })
@@ -61,7 +61,7 @@ function NavigationBar() {
     useEffect(() => {
         const userId = localStorage.getItem('id');
         setLogin(Boolean(localStorage.getItem('login')));
-        setDisplayName(localStorage.getItem('name') || 'Canteen user');
+        setDisplayName(localStorage.getItem('name') || 'মসজিদ সদস্য');
         setShopLogo(localStorage.getItem('shop_logo') || '');
 
         if (userId) {
@@ -146,17 +146,17 @@ function NavigationBar() {
 
     return (
         <div className={`user-shell${showNavigation ? ' is-authenticated' : ''}`}>
-            <aside className={`user-sidebar ${sideNav ? 'is-open' : ''}`} aria-label="User navigation">
+            <aside className={`user-sidebar ${sideNav ? 'is-open' : ''}`} aria-label="ব্যবহারকারীর নেভিগেশন">
                     <div className="brand-lockup">
                         <div className="brand-mark">
                             {shopLogo ? <img src={shopLogo} alt="" className="h-8 w-8 rounded-xl object-cover"/> : 'C'}
                         </div>
                         <div className="min-w-0">
                             <div className="brand-title">Smart MosqueAI</div>
-                            <div className="brand-subtitle">Your canteen, in one place</div>
+                            <div className="brand-subtitle">আপনার মসজিদ, এক জায়গায়</div>
                         </div>
                     </div>
-                    <div className="sidebar-section-label">Menu</div>
+                    <div className="sidebar-section-label">মেনু</div>
                     <nav className="sidebar-nav">
                         {primaryLinks.map(({to, label, icon, end}) => (
                             <NavLink
@@ -167,18 +167,18 @@ function NavigationBar() {
                                 onClick={(event) => {
                                     rememberSidebarScroll(event.currentTarget.pathname);
                                     setSideNav(false);
-                                    if (label === 'Messages') openNotifications();
+                                    if (label === 'বার্তা') openNotifications();
                                 }}
                             >
                                 <FontAwesomeIcon icon={icon}/>
                                 <span>{label}</span>
-                                {label === 'Messages' && Number(countLatest) > 0 && (
+                                {label === 'বার্তা' && Number(countLatest) > 0 && (
                                     <span className="ml-auto rounded-full bg-rose-500 px-2 py-0.5 text-[10px] text-white">
                                         {countLatest}
                                     </span>
                                 )}
-                                {label === 'Chat with admin' && supportUnreadCount > 0 && (
-                                    <span className="support-unread-nav-badge" aria-label={`${supportUnreadCount} unread messages`}>
+                                {label === 'অ্যাডমিনের সঙ্গে চ্যাট' && supportUnreadCount > 0 && (
+                                    <span className="support-unread-nav-badge" aria-label={`${supportUnreadCount} টি অপঠিত বার্তা`}>
                                         {supportUnreadCount > 99 ? '99+' : supportUnreadCount}
                                     </span>
                                 )}
@@ -192,7 +192,7 @@ function NavigationBar() {
                                 setSideNav(false);
                             }}
                         >
-                            <FontAwesomeIcon icon={faMoneyBillWave}/><span>Payment statement</span>
+                            <FontAwesomeIcon icon={faMoneyBillWave}/><span>পেমেন্টের হিসাব</span>
                         </NavLink>
                         <NavLink
                             to="/monthly_statement"
@@ -202,7 +202,7 @@ function NavigationBar() {
                                 setSideNav(false);
                             }}
                         >
-                            <FontAwesomeIcon icon={faChartLine}/><span>Monthly statement</span>
+                            <FontAwesomeIcon icon={faChartLine}/><span>মাসিক হিসাব</span>
                         </NavLink>
                         <NavLink
                             to="/user_token"
@@ -212,7 +212,7 @@ function NavigationBar() {
                                 setSideNav(false);
                             }}
                         >
-                            <FontAwesomeIcon icon={faListCheck}/><span>My token</span>
+                            <FontAwesomeIcon icon={faListCheck}/><span>আমার টোকেন</span>
                         </NavLink>
                         <NavLink
                             to="/change_password"
@@ -222,7 +222,7 @@ function NavigationBar() {
                                 setSideNav(false);
                             }}
                         >
-                            <FontAwesomeIcon icon={faKey}/><span>Change password</span>
+                            <FontAwesomeIcon icon={faKey}/><span>পাসওয়ার্ড পরিবর্তন</span>
                         </NavLink>
                         <NavLink
                             to="/security"
@@ -232,15 +232,15 @@ function NavigationBar() {
                                 setSideNav(false);
                             }}
                         >
-                            <FontAwesomeIcon icon={faShieldHalved}/><span>Two-factor security</span>
+                            <FontAwesomeIcon icon={faShieldHalved}/><span>দুই ধাপের নিরাপত্তা</span>
                         </NavLink>
                     </nav>
                     <div className="sidebar-footer">
                         <div className="truncate font-semibold text-slate-200">{displayName}</div>
-                        <div className="mt-1">{login ? 'Canteen member' : 'Guest access'}</div>
+                        <div className="mt-1">{login ? 'মসজিদ সদস্য' : 'অতিথি প্রবেশ'}</div>
                         {!login && (
                             <Link className="sidebar-link mt-3" to="/login">
-                                <FontAwesomeIcon icon={faPowerOff}/><span>Sign in</span>
+                                <FontAwesomeIcon icon={faPowerOff}/><span>সাইন ইন</span>
                             </Link>
                         )}
                     </div>
@@ -249,7 +249,7 @@ function NavigationBar() {
                     type="button"
                     className={`user-sidebar-backdrop ${sideNav ? 'is-open' : ''}`}
                     onClick={() => setSideNav(false)}
-                    aria-label="Close navigation"
+                    aria-label="নেভিগেশন বন্ধ করুন"
             />
             {showNavigation && (
                 <header className="user-topbar">
@@ -258,13 +258,13 @@ function NavigationBar() {
                             type="button"
                             className="user-sidebar-toggle"
                             onClick={() => setSideNav(true)}
-                            aria-label="Open navigation"
+                            aria-label="নেভিগেশন খুলুন"
                         >
                             <FontAwesomeIcon icon={faBars}/>
                         </button>
                         <div className="min-w-0">
-                            <div className="topbar-shop">{localStorage.getItem('shop_name') || 'Canteen workspace'}</div>
-                            <div className="topbar-caption">Welcome back, {displayName}</div>
+                            <div className="topbar-shop">{localStorage.getItem('shop_name') || 'মসজিদ ওয়ার্কস্পেস'}</div>
+                            <div className="topbar-caption">স্বাগতম, {displayName}</div>
                         </div>
                     </div>
                     <div className="user-topbar-actions flex items-center gap-3">
@@ -272,7 +272,7 @@ function NavigationBar() {
                         <Link
                             to="/admin_notification"
                             className="relative grid h-10 w-10 place-items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)]"
-                            aria-label="Open notifications"
+                            aria-label="বিজ্ঞপ্তি খুলুন"
                         >
                             <FontAwesomeIcon icon={faBell}/>
                             {Number(countLatest) > 0 && (
@@ -294,10 +294,10 @@ function NavigationBar() {
                             className="platform-signout user-topbar-signout disabled:opacity-60"
                             onClick={logout}
                             disabled={signingOut}
-                            aria-label={signingOut ? 'Signing out' : 'Sign out'}
+                            aria-label={signingOut ? 'সাইন আউট হচ্ছে' : 'সাইন আউট'}
                         >
                             <FontAwesomeIcon icon={faPowerOff} aria-hidden="true"/>
-                            <span className="topbar-signout-label">{signingOut ? 'Signing out…' : 'Sign out'}</span>
+                            <span className="topbar-signout-label">{signingOut ? 'সাইন আউট হচ্ছে…' : 'সাইন আউট'}</span>
                         </button>
                     </div>
                 </header>

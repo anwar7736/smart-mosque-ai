@@ -48,16 +48,16 @@ class Profile extends Component {
       let photo = this.state.photo;
       let address = this.state.address;
       const errors = {};
-      if (!name.trim()) errors.name = 'Enter your name.';
-      else if (!/^[A-Za-z'\s.:-]+$/.test(name)) errors.name = 'Enter a valid name.';
-      if (!username.trim()) errors.username = 'Enter your username.';
-      else if (username.length < 3) errors.username = 'Username must be at least 3 characters.';
-      else if (!/^[A-Za-z0-9'\s.:-]+$/.test(username)) errors.username = 'Enter a valid username.';
-      if (!email.trim()) errors.email = 'Enter your email address.';
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Enter a valid email address.';
-      if (!phone.trim()) errors.phone = 'Enter your mobile number.';
-      else if (!/^(?:\+?88|0088)?01[15-9]\d{8}$/.test(phone)) errors.phone = 'Enter a valid mobile number.';
-      if (!address.trim()) errors.address = 'Enter your current address.';
+      if (!name.trim()) errors.name = 'আপনার নাম লিখুন.';
+      else if (!/^[A-Za-z'\s.:-]+$/.test(name)) errors.name = 'সঠিক নাম লিখুন।';
+      if (!username.trim()) errors.username = 'আপনার ব্যবহারকারীর নাম লিখুন.';
+      else if (username.length < 3) errors.username = 'ব্যবহারকারীর নাম অন্তত ৩ অক্ষরের হতে হবে।';
+      else if (!/^[A-Za-z0-9'\s.:-]+$/.test(username)) errors.username = 'সঠিক ব্যবহারকারীর নাম লিখুন।';
+      if (!email.trim()) errors.email = 'আপনার ইমেইল ঠিকানা লিখুন।';
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'সঠিক ইমেইল ঠিকানা লিখুন।';
+      if (!phone.trim()) errors.phone = 'আপনার মোবাইল নম্বর লিখুন।';
+      else if (!/^(?:\+?88|0088)?01[15-9]\d{8}$/.test(phone)) errors.phone = 'সঠিক মোবাইল নম্বর লিখুন।';
+      if (!address.trim()) errors.address = 'আপনার বর্তমান ঠিকানা লিখুন।';
       this.setState({errors, formError: ''});
       if (Object.keys(errors).length) return;
 
@@ -92,7 +92,7 @@ class Profile extends Component {
                         errors: {},
                         formError: '',
                     });
-                    cogoToast.success('Your profile updated successfully..');
+                    cogoToast.success('আপনার প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।');
                     // localStorage.removeItem('name');
                     // localStorage.removeItem('username');
                     // localStorage.removeItem('email');
@@ -122,29 +122,29 @@ class Profile extends Component {
             <Fragment>
                 <div className="container card mt-4 col-lg-5 col-md-5 col-sm-8 col-xs-12 animated zoomIn">
                         <Form noValidate className="profile-form" onSubmit={this.onUpdateProfile}>
-                                <h5 className="text-success text-center m-4"><b>YOUR PROFILE</b></h5><hr/>
+                                <h5 className="text-success text-center m-4"><b>আপনার প্রোফাইল</b></h5><hr/>
                           <Form.Group className="mb-3" controlId="formBasicPassword">
-                            <Form.Label>Your Name</Form.Label>
-                            <Form.Control value={this.state.name} isInvalid={Boolean(this.state.errors.name)} aria-invalid={Boolean(this.state.errors.name)} onChange={(e)=>this.setState({name:e.target.value, errors: {...this.state.errors, name: ''}, formError: ''})} type="text" placeholder="Enter your name" />
+                            <Form.Label>আপনার নাম</Form.Label>
+                            <Form.Control value={this.state.name} isInvalid={Boolean(this.state.errors.name)} aria-invalid={Boolean(this.state.errors.name)} onChange={(e)=>this.setState({name:e.target.value, errors: {...this.state.errors, name: ''}, formError: ''})} type="text" placeholder="আপনার নাম লিখুন" />
                             {this.state.errors.name && <Form.Control.Feedback type="invalid">{this.state.errors.name}</Form.Control.Feedback>}
                           </Form.Group>
                           <Form.Group className="mb-3" controlId="formBasicPassword">
-                            <Form.Label>Your Username</Form.Label>
-                            <Form.Control value={this.state.username} isInvalid={Boolean(this.state.errors.username)} aria-invalid={Boolean(this.state.errors.username)} onChange={(e)=>this.setState({username:e.target.value, errors: {...this.state.errors, username: ''}, formError: ''})} type="text" placeholder="Enter your username" />
+                            <Form.Label>আপনার ব্যবহারকারীর নাম</Form.Label>
+                            <Form.Control value={this.state.username} isInvalid={Boolean(this.state.errors.username)} aria-invalid={Boolean(this.state.errors.username)} onChange={(e)=>this.setState({username:e.target.value, errors: {...this.state.errors, username: ''}, formError: ''})} type="text" placeholder="আপনার ব্যবহারকারীর নাম লিখুন" />
                             {this.state.errors.username && <Form.Control.Feedback type="invalid">{this.state.errors.username}</Form.Control.Feedback>}
                           </Form.Group>
                           <Form.Group className="mb-3" controlId="formPassword">
-                          <Form.Label>Your Email Address</Form.Label>
-                            <Form.Control value={this.state.email} isInvalid={Boolean(this.state.errors.email)} aria-invalid={Boolean(this.state.errors.email)} onChange={(e)=>{this.setState({email:e.target.value, errors: {...this.state.errors, email: ''}, formError: ''})}} type="email" placeholder="Enter your valid email address..." />
+                          <Form.Label>আপনার ইমেইল ঠিকানা</Form.Label>
+                            <Form.Control value={this.state.email} isInvalid={Boolean(this.state.errors.email)} aria-invalid={Boolean(this.state.errors.email)} onChange={(e)=>{this.setState({email:e.target.value, errors: {...this.state.errors, email: ''}, formError: ''})}} type="email" placeholder="আপনার সঠিক ইমেইল ঠিকানা লিখুন..." />
                             {this.state.errors.email && <Form.Control.Feedback type="invalid">{this.state.errors.email}</Form.Control.Feedback>}
                           </Form.Group>
                           <Form.Group className="mb-3" controlId="formPassword">
-                          <Form.Label>Your Mobile Number</Form.Label>
-                            <Form.Control maxLength="15" value={this.state.phone} isInvalid={Boolean(this.state.errors.phone)} aria-invalid={Boolean(this.state.errors.phone)} onChange={(e)=>{this.setState({phone:e.target.value, errors: {...this.state.errors, phone: ''}, formError: ''})}} type="text" placeholder="Enter your valid mobile number..." />
+                          <Form.Label>আপনার মোবাইল নম্বর</Form.Label>
+                            <Form.Control maxLength="15" value={this.state.phone} isInvalid={Boolean(this.state.errors.phone)} aria-invalid={Boolean(this.state.errors.phone)} onChange={(e)=>{this.setState({phone:e.target.value, errors: {...this.state.errors, phone: ''}, formError: ''})}} type="text" placeholder="আপনার সঠিক মোবাইল নম্বর লিখুন..." />
                             {this.state.errors.phone && <Form.Control.Feedback type="invalid">{this.state.errors.phone}</Form.Control.Feedback>}
                           </Form.Group> 
                           <Form.Group className="mb-3" controlId="formPassword">
-                          <Form.Label>Your Profile Picture</Form.Label><br/>
+                          <Form.Label>আপনার প্রোফাইল ছবি</Form.Label><br/>
                             {this.state.previewImg ? (
                                 <img className="profile-image mb-2" src={this.state.previewImg} alt={`${this.state.name || 'Member'} profile`}/>
                             ) : (
@@ -156,8 +156,8 @@ class Profile extends Component {
                             {this.state.errors.photo && <Form.Control.Feedback type="invalid">{this.state.errors.photo}</Form.Control.Feedback>}
                           </Form.Group>
                           <Form.Group className="mb-3" controlId="formPassword">
-                          <Form.Label>Your Current Address</Form.Label>
-                            <Form.Control value={this.state.address} isInvalid={Boolean(this.state.errors.address)} aria-invalid={Boolean(this.state.errors.address)} onChange={(e)=>{this.setState({address:e.target.value, errors: {...this.state.errors, address: ''}, formError: ''})}} type="text" placeholder="Enter your current location..." />
+                          <Form.Label>আপনার বর্তমান ঠিকানা</Form.Label>
+                            <Form.Control value={this.state.address} isInvalid={Boolean(this.state.errors.address)} aria-invalid={Boolean(this.state.errors.address)} onChange={(e)=>{this.setState({address:e.target.value, errors: {...this.state.errors, address: ''}, formError: ''})}} type="text" placeholder="আপনার বর্তমান ঠিকানা লিখুন..." />
                             {this.state.errors.address && <Form.Control.Feedback type="invalid">{this.state.errors.address}</Form.Control.Feedback>}
                           </Form.Group> 
                           {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
@@ -165,7 +165,7 @@ class Profile extends Component {
                           {this.state.updateBtn}
                           </Button><br/><br/>
                             <Link to="/">
-                            <p className="forget-pass">Back to Home Page</p>
+                            <p className="forget-pass">হোম পাতায় ফিরে যান</p>
                             </Link>
                         </Form>
                     </div>

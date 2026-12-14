@@ -11,6 +11,7 @@ import { OperationsModule } from './operations/operations.module';
 import { AssistantModule } from './assistant/assistant.module';
 import { PaymentsModule } from './payments/payments.module';
 import { BackupsModule } from './backups/backups.module';
+import { PlatformSettingsModule } from './platform-settings/platform-settings.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { BackupsModule } from './backups/backups.module';
     AssistantModule,
     PaymentsModule,
     BackupsModule,
+    PlatformSettingsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

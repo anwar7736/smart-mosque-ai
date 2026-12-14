@@ -27,7 +27,7 @@ class PaymentSummaryPage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>Payment Summary</title>
+ 			<title>পেমেন্ট সারসংক্ষেপ</title>
  			<NavBar/>
 			<div className="user-page-main">
  				<PaymentSummary/>

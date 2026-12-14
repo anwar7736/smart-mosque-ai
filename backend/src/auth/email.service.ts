@@ -16,12 +16,12 @@ export class AuthEmailService {
       || this.config.get<string>('RESEND_API_KEY');
     const from = this.config.get<string>('MAIL_FROM_ADDRESS');
     if (!apiKey || !from) {
-      throw new ServiceUnavailableException('Email delivery is not configured.');
+      throw new ServiceUnavailableException('ইমেইল পাঠানোর ব্যবস্থা কনফিগার করা নেই।');
     }
 
     const senderName = this.config.get<string>('MAIL_FROM_NAME') || 'Smart MosqueAI';
     const escapedName = escapeHtml(name);
-    const text = `Hello ${name},\n\nYour Smart MosqueAI verification code is ${code}. It expires in 10 minutes.`;
+    const text = `নমস্কার ${name},\n\nআপনার Smart MosqueAI যাচাইকরণ কোড হলো ${code}। এটি ১০ মিনিটের মধ্যে মেয়াদ উত্তীর্ণ হবে।`;
 
     let response: Response;
     try {
@@ -34,9 +34,9 @@ export class AuthEmailService {
         body: JSON.stringify({
           from: `${senderName} <${from}>`,
           to: [email],
-          subject: 'Your Smart MosqueAI verification code',
+          subject: 'আপনার Smart MosqueAI যাচাইকরণ কোড',
           text,
-          html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:32px;color:#143b3c"><p style="font-size:13px;font-weight:700;letter-spacing:1px;color:#147d78">SMART MOSQUEAI</p><h1 style="font-size:24px">Verify your email</h1><p>Hello ${escapedName}, use this code to continue:</p><p style="font-size:32px;font-weight:700;letter-spacing:8px;padding:16px 0">${code}</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p></div>`,
+          html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:32px;color:#143b3c"><p style="font-size:13px;font-weight:700;letter-spacing:1px;color:#147d78">SMART MOSQUEAI</p><h1 style="font-size:24px">আপনার ইমেইল যাচাই করুন</h1><p>নমস্কার ${escapedName}, এগিয়ে যেতে এই কোডটি ব্যবহার করুন:</p><p style="font-size:32px;font-weight:700;letter-spacing:8px;padding:16px 0">${code}</p><p>এই কোডটির মেয়াদ ১০ মিনিট। আপনি যদি এটি অনুরোধ না করে থাকেন, এই ইমেইলটি উপেক্ষা করুন।</p></div>`,
         }),
         signal: AbortSignal.timeout(10_000),
       });
@@ -45,12 +45,12 @@ export class AuthEmailService {
         'Resend API request failed.',
         error instanceof Error ? error.stack : undefined,
       );
-      throw new ServiceUnavailableException('Email delivery failed. Please try again later.');
+      throw new ServiceUnavailableException('ইমেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।');
     }
 
     if (!response.ok) {
       this.logger.error(`Resend API returned HTTP ${response.status}.`);
-      throw new ServiceUnavailableException('Email delivery failed. Please try again later.');
+      throw new ServiceUnavailableException('ইমেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।');
     }
   }
 }

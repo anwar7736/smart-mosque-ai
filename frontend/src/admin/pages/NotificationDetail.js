@@ -6,7 +6,7 @@ import NotificationDetailView from '../../components/NotificationDetailView';
 export default function NotificationDetail() {
     const location = useLocation();
     return (
-        <SideBar title="Notification details">
+        <SideBar title="বিজ্ঞপ্তির বিবরণ">
             <NotificationDetailView backTo={location.state?.backTo || '/admin/notification'}/>
         </SideBar>
     );

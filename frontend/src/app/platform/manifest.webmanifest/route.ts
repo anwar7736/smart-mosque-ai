@@ -4,12 +4,12 @@ import type { MetadataRoute } from 'next';
 export async function GET() {
   const manifest: MetadataRoute.Manifest = createPanelManifest({
     id: '/platform/platform-admin-app',
-    name: 'Smart MosqueAI Platform Admin',
-    shortName: 'Platform Admin',
+    name: 'স্মার্ট মসজিদএআই প্ল্যাটফর্ম অ্যাডমিন',
+    shortName: 'প্ল্যাটফর্ম অ্যাডমিন',
     startUrl: '/platform/?pwa_app=platform-admin',
     scope: '/platform/',
     manifestUrl: '/platform/manifest.webmanifest',
-    description: 'Smart MosqueAI platform administration panel.',
+    description: 'স্মার্ট মসজিদএআই প্ল্যাটফর্ম প্রশাসন প্যানেল।',
     themeColor: '#0f172a',
   });
 

@@ -72,8 +72,8 @@ class MyNotification extends React.Component{
 	saveNotification = () => {
 		const {editingNotificationId, editingTitle, editingBody} = this.state;
 		const errors = {};
-		if (!editingTitle.trim()) errors.msg_title = 'Enter a message title.';
-		if (!hasRichTextContent(editingBody)) errors.msg_body = 'Enter your message.';
+		if (!editingTitle.trim()) errors.msg_title = 'বার্তার শিরোনাম লিখুন।';
+		if (!hasRichTextContent(editingBody)) errors.msg_body = 'আপনার বার্তা লিখুন।';
 		this.setState({editErrors: errors});
 		if (Object.keys(errors).length || !editingNotificationId) return;
 
@@ -82,20 +82,20 @@ class MyNotification extends React.Component{
 			msg_title: editingTitle,
 			msg_body: editingBody,
 		}).then(() => {
-			cogoToast.success('Message has been updated.');
+			cogoToast.success('বার্তাটি হালনাগাদ করা হয়েছে।');
 			this.setState({showEditModal: false, editBusy: false});
 			this.loadNotifications();
 		}).catch(() => {
 			this.setState({editBusy: false});
-			cogoToast.error('The message could not be updated.');
+			cogoToast.error('বার্তাটি হালনাগাদ করা যায়নি।');
 		});
 	}
 
 	deleteNotification = async (notification) => {
 		const confirmed = await confirmAction({
 			title: 'Delete this message?',
-			text: 'This action cannot be undone.',
-			confirmButtonText: 'Delete message',
+			text: 'এই কাজটি আর ফিরিয়ে নেওয়া যাবে না।',
+			confirmButtonText: 'বার্তা মুছুন',
 		});
 		if (!confirmed) return;
 		const id = Number(notification.notification_id ?? notification.id);
@@ -103,10 +103,10 @@ class MyNotification extends React.Component{
 
 		Axios.delete(API.DeleteOwnNotification + id)
 			.then(() => {
-				cogoToast.success('Message has been deleted.');
+				cogoToast.success('বার্তাটি মুছে ফেলা হয়েছে।');
 				this.loadNotifications();
 			})
-			.catch(() => cogoToast.error('The message could not be deleted.'));
+			.catch(() => cogoToast.error('বার্তাটি মুছে ফেলা যায়নি।'));
 	}
 
 	render(){
@@ -152,10 +152,10 @@ class MyNotification extends React.Component{
 				width: '112px',
 				cell: row => (
 					<div className="table-action-group">
-						<button type="button" onClick={() => this.openEditNotification(row)} className="table-action-button table-action-success" title="Edit message" aria-label="Edit message">
+						<button type="button" onClick={() => this.openEditNotification(row)} className="table-action-button table-action-success" title="বার্তা সম্পাদনা করুন" aria-label="বার্তা সম্পাদনা করুন">
 							<i className="fa fa-edit"/>
 						</button>
-						<button type="button" onClick={() => void this.deleteNotification(row)} className="table-action-button table-action-danger" title="Delete message" aria-label="Delete message">
+						<button type="button" onClick={() => void this.deleteNotification(row)} className="table-action-button table-action-danger" title="বার্তা মুছুন" aria-label="বার্তা মুছুন">
 							<i className="fa fa-trash-alt"/>
 						</button>
 					</div>
@@ -165,9 +165,9 @@ class MyNotification extends React.Component{
 		return(
 				<>
 					<div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mx-3 mt-3 mb-3">
-						<h2 className="text-danger mb-0">Messages</h2>
+						<h2 className="text-danger mb-0">বার্তা</h2>
 						<Button className="message-send-trigger align-self-end" size="sm" onClick={this.openSendMessageModal}>
-							Send message
+							বার্তা পাঠান
 						</Button>
 					</div>
 					<div className="notification-table-wrap">
@@ -177,7 +177,7 @@ class MyNotification extends React.Component{
 							keyField="id"
 							paginationPerPage={5}
 							paginationRowsPerPageOptions={[5, 10, 20, 50]}
-							noDataComponent="No notifications to display."
+							noDataComponent="দেখানোর মতো কোনো বিজ্ঞপ্তি নেই।"
 						/>
 					</div>
 					<Modal
@@ -186,7 +186,7 @@ class MyNotification extends React.Component{
 						centered
 					>
 						<Modal.Header closeButton>
-							<Modal.Title>Send message to admin</Modal.Title>
+							<Modal.Title>অ্যাডমিনকে বার্তা পাঠান</Modal.Title>
 						</Modal.Header>
 						<Modal.Body>
 							<SendMessage
@@ -197,18 +197,18 @@ class MyNotification extends React.Component{
 							/>
 						</Modal.Body>
 						<Modal.Footer>
-							<Button variant="danger" disabled={this.state.sendMessageBusy} onClick={() => this.setState({showSendMessageModal: false})}>Close</Button>
+							<Button variant="danger" disabled={this.state.sendMessageBusy} onClick={() => this.setState({showSendMessageModal: false})}>বন্ধ করুন</Button>
 							<Button variant="success" type="submit" form="send-message-modal-form" disabled={this.state.sendMessageBusy}>
-								{this.state.sendMessageBusy ? 'Sending…' : 'Send message'}
+								{this.state.sendMessageBusy ? 'পাঠানো হচ্ছে…' : 'বার্তা পাঠান'}
 							</Button>
 						</Modal.Footer>
 					</Modal>
 					<Modal show={this.state.showEditModal} onHide={() => !this.state.editBusy && this.setState({showEditModal: false})} centered>
 						<Modal.Header closeButton>
-							<Modal.Title>Edit sent message</Modal.Title>
+							<Modal.Title>পাঠানো বার্তা সম্পাদনা করুন</Modal.Title>
 						</Modal.Header>
 						<Modal.Body>
-							<label className="form-label" htmlFor="member-message-title">Title</label>
+							<label className="form-label" htmlFor="member-message-title">শিরোনাম</label>
 							<input
 								id="member-message-title"
 								className={`form-control ${this.state.editErrors.msg_title ? 'is-invalid' : ''}`}
@@ -220,7 +220,7 @@ class MyNotification extends React.Component{
 								maxLength={255}
 							/>
 							{this.state.editErrors.msg_title && <p className="field-error" role="alert">{this.state.editErrors.msg_title}</p>}
-							<label className="form-label mt-3" htmlFor="member-message-body">Message</label>
+							<label className="form-label mt-3" htmlFor="member-message-body">বার্তা</label>
 							<RichTextEditor
 								id="member-message-body"
 								value={this.state.editingBody}
@@ -233,7 +233,7 @@ class MyNotification extends React.Component{
 							{this.state.editErrors.msg_body && <p className="field-error" role="alert">{this.state.editErrors.msg_body}</p>}
 						</Modal.Body>
 						<Modal.Footer>
-							<Button variant="danger" disabled={this.state.editBusy} onClick={() => this.setState({showEditModal: false})}>Cancel</Button>
+							<Button variant="danger" disabled={this.state.editBusy} onClick={() => this.setState({showEditModal: false})}>বাতিল</Button>
 							<Button variant="success" disabled={this.state.editBusy} onClick={this.saveNotification}>
 								{this.state.editBusy ? 'Saving…' : 'Save changes'}
 							</Button>

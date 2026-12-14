@@ -67,6 +67,10 @@ model User {
   name            String
   passwordHash    String
   phone           String?
+  address         String?
+  photoUrl        String?
+  twoFactorSecretCipher String?
+  twoFactorEnabledAt DateTime?
   isPlatformAdmin Boolean          @default(false)
   disabledAt      DateTime?
   createdAt       DateTime         @default(now())
@@ -96,6 +100,9 @@ model Mosque {
   isSuspended              Boolean            @default(false)
   sslCommerzEnabled        Boolean            @default(false)
   sslCommerzSandbox        Boolean            @default(true)
+  onlinePaymentsEnabled    Boolean            @default(true)
+  aiAssistantEnabled       Boolean            @default(true)
+  supportImageUrl          String?
   sslCommerzStoreId        String?
   sslCommerzPasswordCipher String?
   createdAt                DateTime           @default(now())
@@ -115,6 +122,13 @@ model Mosque {
 
   @@index([isPublished, isSuspended, city])
   @@index([latitude, longitude])
+}
+
+model PlatformSetting {
+ key       String   @id
+ value     String
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
 }
 
 model Role {

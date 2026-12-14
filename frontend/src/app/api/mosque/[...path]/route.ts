@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 const methods = new Set(['GET', 'POST', 'PATCH', 'PUT', 'DELETE']);
 
 function isPublicRoute(method: string, path: string[]) {
+  if (method === 'GET' && path.length === 2 && path[0] === 'public' && path[1] === 'settings') return true;
   if (method === 'GET' && path[0] === 'public' && path[1] === 'mosques') return true;
   if (
     method === 'POST'
@@ -43,10 +44,10 @@ async function proxy(
   const { path } = await context.params;
   const method = request.method.toUpperCase();
   if (!path.length || !path.every((part) => /^[A-Za-z0-9_-]+$/.test(part))) {
-    return NextResponse.json({ message: 'Not found.' }, { status: 404 });
+    return NextResponse.json({ message: 'তথ্য পাওয়া যায়নি।' }, { status: 404 });
   }
   if (!methods.has(method)) {
-    return NextResponse.json({ message: 'Method not allowed.' }, { status: 405 });
+    return NextResponse.json({ message: 'এই পদ্ধতিতে অনুরোধ করা যাবে না।' }, { status: 405 });
   }
 
   const publicRoute = isPublicRoute(method, path);
@@ -54,18 +55,18 @@ async function proxy(
     ? null
     : await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
   if (!publicRoute && (!session || typeof session.apiToken !== 'string')) {
-    return NextResponse.json({ message: 'Unauthenticated.' }, { status: 401 });
+    return NextResponse.json({ message: 'সাইন ইন করা হয়নি।' }, { status: 401 });
   }
 
   if (!publicRoute) {
     const isPlatform = path[0] === 'platform';
     if (isPlatform && session?.role !== 'platform_admin') {
-      return NextResponse.json({ message: 'Platform administrator access is required.' }, { status: 403 });
+      return NextResponse.json({ message: 'প্ল্যাটফর্ম অ্যাডমিন হিসেবে প্রবেশাধিকার প্রয়োজন।' }, { status: 403 });
     }
     if (!isPlatform) {
       const tenantSlug = typeof session?.tenantSlug === 'string' ? session.tenantSlug : '';
       if (path[0] !== 'mosques' || path[1] !== tenantSlug) {
-        return NextResponse.json({ message: 'This session is limited to another mosque.' }, { status: 403 });
+        return NextResponse.json({ message: 'এই সেশনটি অন্য একটি মসজিদের জন্য সীমাবদ্ধ।' }, { status: 403 });
       }
     }
   }
@@ -110,7 +111,7 @@ async function proxy(
       error instanceof Error ? error.message : 'Unknown error',
     );
     return NextResponse.json(
-      { message: 'The mosque API service is unavailable.' },
+      { message: 'মসজিদ এপিআই সেবা সাময়িকভাবে পাওয়া যাচ্ছে না।' },
       { status: 502, headers: { 'Cache-Control': 'no-store' } },
     );
   }

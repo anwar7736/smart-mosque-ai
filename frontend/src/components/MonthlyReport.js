@@ -42,7 +42,7 @@ class MonthlyReport extends React.Component{
                  this.setState({dataTable : response.data});
              })
              .catch(error=>{
-                cogoToast.error(error?.response?.data?.message || 'Unable to load the monthly statement.');
+                cogoToast.error(error?.response?.data?.message || 'মাসিক হিসাব বিবরণী লোড করা যায়নি।');
              })
          } 
 
@@ -122,9 +122,9 @@ class MonthlyReport extends React.Component{
  	return(
  		<Fragment>
  			  <div className="container-fluid animated zoomIn transaction-preview">
-                    <h3 className="heading-title text-danger text-center m-3">Month Wise Statement</h3><hr/>
+                    <h3 className="heading-title text-danger text-center m-3">মাসভিত্তিক হিসাব বিবরণী</h3><hr/>
                     <div className="report-date-filters">
-                        <label htmlFor="monthly-statement-period">Month and year
+                        <label htmlFor="monthly-statement-period">মাস ও বছর
                             <input
                                 id="monthly-statement-period"
                                 className="form-control form-control-sm"
@@ -138,7 +138,7 @@ class MonthlyReport extends React.Component{
                                 }}
                             />
                         </label>
-                        <button onClick={this.resetForm} className="btn btn-sm btn-outline-secondary">Reset period</button>
+                        <button onClick={this.resetForm} className="btn btn-sm btn-outline-secondary">সময়কাল মুছুন</button>
                     </div>
                         
                     </div>

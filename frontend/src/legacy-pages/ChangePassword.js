@@ -31,7 +31,7 @@ class ChangePassword extends React.Component{
  render(){
  	return(
  		<Fragment>
- 				<title>Change Password</title>
+ 				<title>পাসওয়ার্ড পরিবর্তন</title>
  			<NavBar/>
 			<div className="user-page-main">
  			<Change/>

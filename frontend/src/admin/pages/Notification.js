@@ -21,7 +21,7 @@ class NotificationContent extends React.Component{
 		 	this.setState({notification_list : res.data});
 		 })
 		 .catch(err=>{
-		 	cogoToast.error('Something went wrong!');
+		 	cogoToast.error('কিছু একটা সমস্যা হয়েছে।');
 		 })
 	}
 
@@ -45,7 +45,7 @@ class NotificationContent extends React.Component{
 		try {
 			await this.changeStatus(id, status);
 		} catch (error) {
-			cogoToast.error('Could not mark the notification as read.');
+			cogoToast.error('বিজ্ঞপ্তিটিকে পড়া হিসেবে চিহ্নিত করা যায়নি।');
 		}
 		this.props.navigate(`/admin/notification/${id}`);
 	}
@@ -53,23 +53,23 @@ class NotificationContent extends React.Component{
 	removeNotification=async (id)=>{
 		if (this.state.deletingNotificationId !== null) return;
 		const confirmed = await confirmAction({
-			title: 'Remove this notification?',
-			text: 'This will remove the notification from your inbox.',
-			confirmButtonText: 'Remove notification',
+			title: 'এই বিজ্ঞপ্তি সরাতে চান?',
+			text: 'এটি আপনার ইনবক্স থেকে বিজ্ঞপ্তিটি সরিয়ে দেবে।',
+			confirmButtonText: 'বিজ্ঞপ্তি সরান',
 		});
 		if (!confirmed || this.state.deletingNotificationId !== null) return;
 		this.setState({deletingNotificationId: id});
 		try {
 			const {data} = await Axios.delete(API.RemoveAdminInboxNotification + id);
-			if (data?.deleted !== true) throw new Error('The notification was not removed.');
+			if (data?.deleted !== true) throw new Error('বিজ্ঞপ্তিটি সরানো যায়নি।');
 			this.setState(({notification_list}) => ({
 				notification_list: notification_list.filter(
 					notification => notification.notification_id !== id
 				),
 			}));
-			cogoToast.success('Notification removed from your inbox.');
+			cogoToast.success('আপনার ইনবক্স থেকে বিজ্ঞপ্তিটি সরানো হয়েছে।');
 		} catch (error) {
-			cogoToast.error(getFormError(error, 'Could not remove this notification.'));
+			cogoToast.error(getFormError(error, 'এই বিজ্ঞপ্তিটি সরানো যায়নি।'));
 		} finally {
 			this.setState({deletingNotificationId: null});
 		}
@@ -92,10 +92,10 @@ class NotificationContent extends React.Component{
 											notification.status
 										)}
 									>
-										<p className="text-dark">Status : {notification.status}</p>
-										<p className="text-success">Author : {notification.author_name}</p>
-										<p className="text-danger">Title : {notification.msg_title}</p>
-										<p className="text-muted">Published Date &amp; Time : {notification.create_date} | {notification.create_time}</p>
+										<p className="text-dark">অবস্থা : {notification.status}</p>
+										<p className="text-success">লেখক : {notification.author_name}</p>
+										<p className="text-danger">শিরোনাম : {notification.msg_title}</p>
+										<p className="text-muted">প্রকাশের তারিখ ও সময় : {notification.create_date} | {notification.create_time}</p>
 									</Link>
 									<button
 										type="button"
@@ -103,7 +103,7 @@ class NotificationContent extends React.Component{
 										className="btn btn-sm btn-danger"
 										disabled={deletingNotificationId !== null}
 									>
-										{deletingNotificationId === notification.notification_id ? 'Removing…' : 'Remove'}
+										{deletingNotificationId === notification.notification_id ? 'সরানো হচ্ছে…' : 'সরান'}
 									</button>
 								</div>
 							</div>
@@ -115,8 +115,8 @@ class NotificationContent extends React.Component{
 		})
 		return(
 				<>
-				<SideBar title="Notification">
-					<h2 className="text-center m-3 text-danger">All Notification From Customer</h2>
+				<SideBar title="বিজ্ঞপ্তি">
+					<h2 className="text-center m-3 text-danger">সদস্যদের সব বিজ্ঞপ্তি</h2>
 					{notification_item}
 				</SideBar>
 				</>

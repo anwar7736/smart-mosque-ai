@@ -32,12 +32,12 @@ class FaqManagement extends Component {
     loadFaqs = () => {
         Axios.get(API.TenantFaqs)
             .then(({data}) => {
-                if (!Array.isArray(data)) throw new Error('The FAQ list response was invalid.');
+                if (!Array.isArray(data)) throw new Error('প্রশ্নোত্তরের তালিকার উত্তরটি সঠিক নয়।');
                 this.setState({faqs: data, loading: false});
             })
             .catch((error) => {
                 this.setState({loading: false});
-                cogoToast.error(getFormError(error, 'Unable to load canteen FAQs.'));
+                cogoToast.error(getFormError(error, 'প্রশ্নোত্তরের তালিকা লোড করা যায়নি।'));
             });
     };
 
@@ -63,12 +63,12 @@ class FaqManagement extends Component {
         const {form, editingId} = this.state;
         const sortOrder = Number(form.sort_order);
         const errors = {};
-        if (!form.question.trim()) errors.question = 'Enter a question.';
-        if (form.question.trim().length > 255) errors.question = 'Questions can be at most 255 characters.';
-        if (!form.answer.trim()) errors.answer = 'Enter an answer.';
-        if (form.answer.trim().length > 2000) errors.answer = 'Answers can be at most 2,000 characters.';
+        if (!form.question.trim()) errors.question = 'প্রশ্ন লিখুন।';
+        if (form.question.trim().length > 255) errors.question = 'প্রশ্ন সর্বোচ্চ ২৫৫ অক্ষরের হতে হবে।';
+        if (!form.answer.trim()) errors.answer = 'উত্তর লিখুন।';
+        if (form.answer.trim().length > 2000) errors.answer = 'উত্তর সর্বোচ্চ ২,০০০ অক্ষরের হতে হবে।';
         if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 65535) {
-            errors.sort_order = 'Enter a whole number from 0 to 65,535.';
+            errors.sort_order = '০ থেকে ৬৫,৫৩৫-এর মধ্যে একটি পূর্ণসংখ্যা লিখুন।';
         }
         this.setState({errors, formError: ''});
         if (Object.keys(errors).length) return;
@@ -88,7 +88,7 @@ class FaqManagement extends Component {
             .then(() => {
                 this.setState({saving: false});
                 this.resetForm();
-                cogoToast.success(editingId ? 'FAQ updated.' : 'FAQ added.');
+                cogoToast.success(editingId ? 'FAQ হালনাগাদ করা হয়েছে।' : 'FAQ যোগ করা হয়েছে।');
                 this.loadFaqs();
             })
             .catch((error) => {
@@ -123,27 +123,27 @@ class FaqManagement extends Component {
             sort_order: faq.sort_order,
         })
             .then(() => {
-                cogoToast.success(faq.is_active ? 'FAQ unpublished.' : 'FAQ published.');
+                cogoToast.success(faq.is_active ? 'FAQ অপ্রকাশিত করা হয়েছে।' : 'FAQ প্রকাশ করা হয়েছে।');
                 this.loadFaqs();
             })
-            .catch((error) => cogoToast.error(getFormError(error, 'Unable to update FAQ status.')));
+            .catch((error) => cogoToast.error(getFormError(error, 'প্রশ্নোত্তরের অবস্থা হালনাগাদ করা যায়নি।')));
     };
 
     deleteFaq = async (faq) => {
         const confirmed = await confirmAction({
-            title: 'Delete this FAQ?',
-            text: 'It will no longer be available to the assistant.',
-            confirmButtonText: 'Delete FAQ',
+            title: 'এই FAQ মুছে ফেলবেন?',
+            text: 'এটি সহায়ক অ্যাসিস্ট্যান্ট আর পাবে না।',
+            confirmButtonText: 'FAQ মুছুন',
         });
         if (!confirmed) return;
 
         Axios.delete(`${API.TenantFaqs}/${faq.id}`)
             .then(() => {
-                cogoToast.success('FAQ deleted.');
+                cogoToast.success('FAQ মুছে ফেলা হয়েছে।');
                 if (this.state.editingId === faq.id) this.resetForm();
                 this.loadFaqs();
             })
-            .catch((error) => cogoToast.error(getFormError(error, 'Unable to delete FAQ.')));
+            .catch((error) => cogoToast.error(getFormError(error, 'প্রশ্নোত্তর মুছে ফেলা যায়নি।')));
     };
 
     render() {
@@ -152,24 +152,23 @@ class FaqManagement extends Component {
 
         return (
             <Fragment>
-                <SideBar title="Canteen FAQs">
+                <SideBar title="ক্যানটিন FAQ">
                     <div className="container-fluid mt-4">
-                        <h3 className="heading-title text-center">Canteen FAQ library</h3>
+                        <h3 className="heading-title text-center">ক্যানটিন FAQ সংগ্রহ</h3>
                         <p className="text-center text-muted">
-                            Published answers can be sent to Gemini through your n8n assistant workflow.
-                            Never include member details, payment data, passwords, or OTPs.
+                            প্রকাশিত উত্তর n8n সহায়ক কর্মধারা দিয়ে Gemini-তে পাঠানো যেতে পারে।
+                            সদস্যের তথ্য, পেমেন্ট তথ্য, পাসওয়ার্ড বা OTP অন্তর্ভুক্ত করবেন না।
                         </p>
                         <Alert variant="info">
-                            {publishedCount} of 30 FAQs are published. Only published FAQs are available to
-                            members and the assistant.
+                            ৩০টি FAQ-এর মধ্যে {publishedCount}টি প্রকাশিত। শুধু প্রকাশিত FAQ সদস্য ও সহায়ক অ্যাসিস্ট্যান্ট পাবে।
                         </Alert>
 
                         <Card className="mb-4">
                             <Card.Body>
-                                <h5 className="mb-3">{editingId ? 'Edit FAQ' : 'Add an FAQ'}</h5>
+                                <h5 className="mb-3">{editingId ? 'FAQ সম্পাদনা' : 'FAQ যোগ করুন'}</h5>
                                 <Form noValidate onSubmit={this.saveFaq}>
                                     <Form.Group className="mb-3" controlId="faq-question">
-                                        <Form.Label>Question</Form.Label>
+                                        <Form.Label>প্রশ্ন</Form.Label>
                                         <Form.Control
                                             value={form.question}
                                             maxLength={255}
@@ -179,7 +178,7 @@ class FaqManagement extends Component {
                                         <Form.Control.Feedback type="invalid">{errors.question}</Form.Control.Feedback>
                                     </Form.Group>
                                     <Form.Group className="mb-3" controlId="faq-answer">
-                                        <Form.Label>Approved answer</Form.Label>
+                                        <Form.Label>অনুমোদিত উত্তর</Form.Label>
                                         <Form.Control
                                             as="textarea"
                                             rows={4}
@@ -192,7 +191,7 @@ class FaqManagement extends Component {
                                     </Form.Group>
                                     <div className="d-flex flex-wrap align-items-end gap-3">
                                         <Form.Group controlId="faq-sort-order">
-                                            <Form.Label>Display order</Form.Label>
+                                            <Form.Label>প্রদর্শনের ক্রম</Form.Label>
                                             <Form.Control
                                                 type="number"
                                                 min="0"
@@ -209,16 +208,16 @@ class FaqManagement extends Component {
                                         <Form.Check
                                             type="switch"
                                             id="faq-published"
-                                            label="Published"
+                                            label="প্রকাশিত"
                                             checked={form.is_active}
                                             onChange={(event) => this.updateField('is_active', event.target.checked)}
                                         />
                                         <Button type="submit" variant="success" disabled={saving}>
-                                            {saving ? 'Saving…' : editingId ? 'Save changes' : 'Add FAQ'}
+                                            {saving ? 'সংরক্ষণ হচ্ছে…' : editingId ? 'পরিবর্তন সংরক্ষণ করুন' : 'FAQ যোগ করুন'}
                                         </Button>
                                         {editingId && (
                                             <Button type="button" variant="outline-secondary" onClick={this.resetForm}>
-                                                Cancel edit
+                                                সম্পাদনা বাতিল
                                             </Button>
                                         )}
                                     </div>
@@ -229,11 +228,11 @@ class FaqManagement extends Component {
 
                         <Card>
                             <Card.Body>
-                                <h5 className="mb-3">Saved FAQs</h5>
+                                <h5 className="mb-3">সংরক্ষিত FAQ</h5>
                                 {loading ? (
-                                    <p role="status">Loading FAQs…</p>
+                                    <p role="status">FAQ লোড হচ্ছে…</p>
                                 ) : faqs.length === 0 ? (
-                                    <p className="mb-0 text-muted">No FAQs have been added yet.</p>
+                                    <p className="mb-0 text-muted">এখনও কোনো FAQ যোগ করা হয়নি।</p>
                                 ) : (
                                     <div className="d-grid gap-3">
                                         {faqs.map((faq) => (

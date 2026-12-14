@@ -69,7 +69,7 @@ export default function PlatformPasswordRecovery({
     try {
       const { response, data } = await postRecoveryRequest(basePath, 'send-otp', { email: email.trim() });
       if (!response.ok) {
-        const message = getErrorMessage(data, 'Unable to send a verification code. Please try again.');
+        const message = getErrorMessage(data, 'যাচাইকরণ কোড পাঠানো যায়নি। আবার চেষ্টা করুন।');
         setError(message);
         cogoToast.error(message);
         return;
@@ -78,12 +78,12 @@ export default function PlatformPasswordRecovery({
       const seconds = typeof expiration.data === 'number' ? expiration.data : 300;
       setSecondsRemaining(Math.max(0, seconds));
       setNotice(isPlatform
-        ? 'If this is the platform administrator email, a verification code has been sent.'
-        : 'If this email has an active mosque account, a verification code has been sent.');
-      cogoToast.success('Verification code sent.');
+        ? 'এটি প্ল্যাটফর্ম অ্যাডমিন ইমেইল হলে একটি যাচাইকরণ কোড পাঠানো হয়েছে।'
+        : 'এ ইমেইলে একটি সক্রিয় মসজিদ অ্যাকাউন্ট থাকলে যাচাইকরণ কোড পাঠানো হয়েছে।');
+      cogoToast.success('যাচাইকরণ কোড পাঠানো হয়েছে।');
       setStep('otp');
     } catch {
-      const message = 'Unable to send a verification code. Please try again.';
+      const message = 'যাচাইকরণ কোড পাঠানো যায়নি। আবার চেষ্টা করুন।';
       setError(message);
       cogoToast.error(message);
     } finally {
@@ -103,7 +103,7 @@ export default function PlatformPasswordRecovery({
         return;
       }
       if (!email.trim()) {
-        setFieldErrors({ email: isPlatform ? 'Enter your admin email.' : 'Enter your email.' });
+        setFieldErrors({ email: isPlatform ? 'আপনার অ্যাডমিন ইমেইল লিখুন।' : 'আপনার ইমেইল লিখুন।' });
         return;
       }
       setFieldErrors({});
@@ -118,7 +118,7 @@ export default function PlatformPasswordRecovery({
         return;
       }
       if (!/^\d{6}$/.test(otp)) {
-        setFieldErrors({ otp: 'Enter the 6-digit verification code.' });
+        setFieldErrors({ otp: '৬ সংখ্যার যাচাইকরণ কোড লিখুন।' });
         return;
       }
       setFieldErrors({});
@@ -129,20 +129,20 @@ export default function PlatformPasswordRecovery({
           otp,
         });
         if (!response.ok) {
-          const message = getErrorMessage(data, 'The verification code is invalid or expired.');
+          const message = getErrorMessage(data, 'যাচাইকরণ কোডটি ভুল বা মেয়াদোত্তীর্ণ।');
           setFieldErrors({ otp: message });
           cogoToast.error(message);
           return;
         }
         if (!data || typeof data !== 'object' || !('reset_token' in data)
           || typeof data.reset_token !== 'string') {
-          setError('Unable to verify the code. Please request a new one.');
+          setError('কোড যাচাই করা যায়নি। নতুন কোডের অনুরোধ করুন।');
           return;
         }
         setResetToken(data.reset_token);
         setStep('password');
       } catch {
-        const message = 'Unable to verify the code. Please try again.';
+        const message = 'কোড যাচাই করা যায়নি। আবার চেষ্টা করুন।';
         setError(message);
         cogoToast.error(message);
       } finally {
@@ -161,11 +161,11 @@ export default function PlatformPasswordRecovery({
         return;
       }
       if (password.length < 8) {
-        setFieldErrors({ password: 'Your password must be at least 8 characters.' });
+        setFieldErrors({ password: 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।' });
         return;
       }
       if (password !== passwordConfirmation) {
-        setFieldErrors({ passwordConfirmation: 'The passwords do not match.' });
+        setFieldErrors({ passwordConfirmation: 'পাসওয়ার্ড দুটি মিলছে না।' });
         return;
       }
       setFieldErrors({});
@@ -177,16 +177,16 @@ export default function PlatformPasswordRecovery({
           reset_token: resetToken,
         });
         if (!response.ok) {
-          const message = getErrorMessage(data, 'Unable to reset your password. Please restart the recovery process.');
+          const message = getErrorMessage(data, 'পাসওয়ার্ড রিসেট করা যায়নি। পুনরুদ্ধার প্রক্রিয়া আবার শুরু করুন।');
           setError(message);
           cogoToast.error(message);
           return;
         }
         setStep('complete');
-        setNotice('Your password has been updated. Sign in with your new password.');
-        cogoToast.success('Password updated successfully.');
+        setNotice('আপনার পাসওয়ার্ড আপডেট করা হয়েছে। নতুন পাসওয়ার্ড দিয়ে সাইন ইন করুন।');
+        cogoToast.success('পাসওয়ার্ড সফলভাবে আপডেট হয়েছে।');
       } catch {
-        const message = 'Unable to reset your password. Please try again.';
+        const message = 'পাসওয়ার্ড রিসেট করা যায়নি। আবার চেষ্টা করুন।';
         setError(message);
         cogoToast.error(message);
       } finally {
@@ -196,27 +196,27 @@ export default function PlatformPasswordRecovery({
   }
 
   const titles: Record<RecoveryStep, string> = {
-    email: 'Forgot password?',
-    otp: 'Verify your email',
-    password: 'Create a new password',
-    complete: 'Password updated',
+    email: 'পাসওয়ার্ড ভুলে গেছেন?',
+    otp: 'আপনার ইমেইল যাচাই করুন',
+    password: 'নতুন পাসওয়ার্ড তৈরি করুন',
+    complete: 'পাসওয়ার্ড আপডেট হয়েছে',
   };
   const descriptions: Record<RecoveryStep, string> = {
     email: isPlatform
-      ? 'We will send a verification code to your platform administrator email.'
-      : 'We will send a verification code to your email if it belongs to an active mosque account.',
-    otp: `Enter the 6-digit code sent to ${email}.`,
+      ? 'আপনার প্ল্যাটফর্ম অ্যাডমিন ইমেইলে একটি যাচাইকরণ কোড পাঠানো হবে।'
+      : 'ইমেইলটি একটি সক্রিয় মসজিদ অ্যাকাউন্টের হলে সেখানে যাচাইকরণ কোড পাঠানো হবে।',
+    otp: `${email}-এ পাঠানো ৬ সংখ্যার কোড লিখুন।`,
     password: isPlatform
-      ? 'Choose a new password for your platform administrator account.'
-      : 'Choose a new password for your mosque account.',
-    complete: 'Your password has been updated. You can sign in now.',
+      ? 'প্ল্যাটফর্ম অ্যাডমিন অ্যাকাউন্টের জন্য একটি নতুন পাসওয়ার্ড বেছে নিন।'
+      : 'মসজিদ অ্যাকাউন্টের জন্য একটি নতুন পাসওয়ার্ড বেছে নিন।',
+    complete: 'আপনার পাসওয়ার্ড আপডেট করা হয়েছে। এখন সাইন ইন করতে পারবেন।',
   };
 
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="platform-recovery-title">
         <div className="auth-brand" aria-hidden="true">☾</div>
-        <p className="auth-eyebrow">{isPlatform ? 'Smart MosqueAI Platform' : 'Smart MosqueAI workspace'}</p>
+        <p className="auth-eyebrow">{isPlatform ? 'স্মার্ট মসজিদএআই প্ল্যাটফর্ম' : 'স্মার্ট মসজিদএআই ওয়ার্কস্পেস'}</p>
         <h1 id="platform-recovery-title">{titles[step]}</h1>
         <p className="auth-description">{descriptions[step]}</p>
         {error && <p className="auth-error" role="alert">{error}</p>}
@@ -226,7 +226,7 @@ export default function PlatformPasswordRecovery({
           <form noValidate onSubmit={submit}>
             {step === 'email' && (
               <div className="auth-field">
-                <label htmlFor="recovery-email">{isPlatform ? 'Admin email' : 'Email'}</label>
+                <label htmlFor="recovery-email">{isPlatform ? 'অ্যাডমিন ইমেইল' : 'ইমেইল'}</label>
                 <input
                   id="recovery-email"
                   name="email"
@@ -238,7 +238,7 @@ export default function PlatformPasswordRecovery({
                     setFieldErrors((current) => ({ ...current, email: undefined }));
                   }}
                   onBlur={() => {
-                    if (!email.trim()) setFieldErrors((current) => ({ ...current, email: isPlatform ? 'Enter your admin email.' : 'Enter your email.' }));
+                    if (!email.trim()) setFieldErrors((current) => ({ ...current, email: isPlatform ? 'আপনার অ্যাডমিন ইমেইল লিখুন।' : 'আপনার ইমেইল লিখুন।' }));
                   }}
                   aria-invalid={Boolean(fieldErrors.email)}
                   aria-describedby={fieldErrors.email ? fieldErrorId('recovery-email') : undefined}
@@ -251,7 +251,7 @@ export default function PlatformPasswordRecovery({
             {step === 'otp' && (
               <>
                 <div className="auth-field">
-                  <label htmlFor="recovery-otp">Verification code</label>
+                  <label htmlFor="recovery-otp">যাচাইকরণ কোড</label>
                   <input
                     id="recovery-otp"
                     name="otp"
@@ -266,7 +266,7 @@ export default function PlatformPasswordRecovery({
                       setFieldErrors((current) => ({ ...current, otp: undefined }));
                     }}
                     onBlur={() => {
-                      if (otp && !/^\d{6}$/.test(otp)) setFieldErrors((current) => ({ ...current, otp: 'Enter the 6-digit verification code.' }));
+                      if (otp && !/^\d{6}$/.test(otp)) setFieldErrors((current) => ({ ...current, otp: '৬ সংখ্যার যাচাইকরণ কোড লিখুন।' }));
                     }}
                     aria-invalid={Boolean(fieldErrors.otp)}
                     aria-describedby={fieldErrors.otp ? fieldErrorId('recovery-otp') : undefined}
@@ -281,14 +281,14 @@ export default function PlatformPasswordRecovery({
                   onClick={sendCode}
                   disabled={pending || secondsRemaining > 0}
                 >
-                  {secondsRemaining > 0 ? `Resend code in ${secondsRemaining}s` : 'Resend code'}
+                  {secondsRemaining > 0 ? `${secondsRemaining} সেকেন্ড পরে কোড আবার পাঠান` : 'কোড আবার পাঠান'}
                 </button>
               </>
             )}
             {step === 'password' && (
               <>
                 <div className="auth-field">
-                  <label htmlFor="recovery-password">New password</label>
+                  <label htmlFor="recovery-password">নতুন পাসওয়ার্ড</label>
                   <PasswordField
                     id="recovery-password"
                     name="password"
@@ -299,7 +299,7 @@ export default function PlatformPasswordRecovery({
                       setFieldErrors((current) => ({ ...current, password: undefined, passwordConfirmation: undefined }));
                     }}
                     onBlur={() => {
-                      if (password && password.length < 8) setFieldErrors((current) => ({ ...current, password: 'Your password must be at least 8 characters.' }));
+                      if (password && password.length < 8) setFieldErrors((current) => ({ ...current, password: 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।' }));
                     }}
                     aria-invalid={Boolean(fieldErrors.password)}
                     aria-describedby={fieldErrors.password ? fieldErrorId('recovery-password') : undefined}
@@ -309,7 +309,7 @@ export default function PlatformPasswordRecovery({
                   {fieldErrors.password && <p className="field-error" id={fieldErrorId('recovery-password')} role="alert">{fieldErrors.password}</p>}
                 </div>
                 <div className="auth-field">
-                  <label htmlFor="recovery-password-confirmation">Confirm new password</label>
+                  <label htmlFor="recovery-password-confirmation">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
                   <PasswordField
                     id="recovery-password-confirmation"
                     name="password_confirmation"
@@ -320,7 +320,7 @@ export default function PlatformPasswordRecovery({
                       setFieldErrors((current) => ({ ...current, passwordConfirmation: undefined }));
                     }}
                     onBlur={() => {
-                      if (passwordConfirmation && password !== passwordConfirmation) setFieldErrors((current) => ({ ...current, passwordConfirmation: 'The passwords do not match.' }));
+                      if (passwordConfirmation && password !== passwordConfirmation) setFieldErrors((current) => ({ ...current, passwordConfirmation: 'পাসওয়ার্ড দুটি মিলছে না।' }));
                     }}
                     aria-invalid={Boolean(fieldErrors.passwordConfirmation)}
                     aria-describedby={fieldErrors.passwordConfirmation ? fieldErrorId('recovery-password-confirmation') : undefined}
@@ -333,12 +333,12 @@ export default function PlatformPasswordRecovery({
             )}
             <button className="btn btn-success auth-submit" type="submit" disabled={pending}>
               {pending
-                ? 'Please wait…'
+                ? 'অনুগ্রহ করে অপেক্ষা করুন…'
                 : step === 'email'
-                  ? 'Send verification code'
+                  ? 'যাচাইকরণ কোড পাঠান'
                   : step === 'otp'
-                    ? 'Verify code'
-                    : 'Reset password'}
+                    ? 'কোড যাচাই করুন'
+                    : 'পাসওয়ার্ড রিসেট করুন'}
             </button>
             {step !== 'email' && (
               <button
@@ -351,13 +351,13 @@ export default function PlatformPasswordRecovery({
                 }}
                 disabled={pending}
               >
-                Back
+                পিছনে
               </button>
             )}
           </form>
         ) : null}
         <Link className="auth-forgot" href={signInPath}>
-          {step === 'complete' ? 'Return to sign in' : 'Back to sign in'}
+          {step === 'complete' ? 'সাইন ইন পৃষ্ঠায় ফিরুন' : 'সাইন ইন পৃষ্ঠায় ফিরে যান'}
         </Link>
       </section>
     </main>

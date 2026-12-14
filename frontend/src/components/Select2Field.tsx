@@ -5,22 +5,30 @@ import $ from 'jquery';
 
 type Select2FieldProps = {
   id?: string;
+  name?: string;
   value: string;
   onChange: (value: string) => void;
   children: React.ReactNode;
   className?: string;
   disabled?: boolean;
+  required?: boolean;
+  ariaInvalid?: boolean;
+  ariaDescribedBy?: string;
   ariaLabel?: string;
   dropdownParent?: string;
 };
 
 export default function Select2Field({
   id,
+  name,
   value,
   onChange,
   children,
   className = '',
   disabled = false,
+  required = false,
+  ariaInvalid,
+  ariaDescribedBy,
   ariaLabel,
   dropdownParent,
 }: Select2FieldProps) {
@@ -76,9 +84,13 @@ export default function Select2Field({
     <select
       ref={selectRef}
       id={id}
+      name={name}
       value={value}
       disabled={disabled}
+      required={required}
       aria-label={ariaLabel}
+      aria-invalid={ariaInvalid}
+      aria-describedby={ariaDescribedBy}
       className={`form-control ${className}`}
       onChange={(event) => onChangeRef.current(event.target.value)}
     >

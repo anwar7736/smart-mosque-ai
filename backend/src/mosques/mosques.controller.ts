@@ -62,7 +62,7 @@ export class PublicMosquesController {
     const latitude = parseCoordinate(lat, -90, 90);
     const longitude = parseCoordinate(lng, -180, 180);
     if ((latitude === undefined) !== (longitude === undefined)) {
-      throw new BadRequestException('Both lat and lng are required for nearby mosque search.');
+      throw new BadRequestException('কাছের মসজিদ খোঁজার জন্য lat ও lng উভয়ই প্রয়োজন।');
     }
     return this.mosques.listPublic(query, city, latitude, longitude);
   }
@@ -136,6 +136,13 @@ export class TenantMosquesController {
     return this.mosques.updateProfile(membership.mosqueId, user.sub, membership.id, input);
   }
 
+  @Get('features')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('mosque:profile:update')
+  getFeatures(@CurrentMembership() membership: AuthenticatedMembership) {
+    return this.mosques.getTenantFeatures(membership.mosqueId);
+  }
+
   @Post('members')
   @UseGuards(PermissionsGuard)
   @RequirePermissions('members:create')
@@ -181,7 +188,7 @@ function parseCoordinate(value: string | undefined, min: number, max: number): n
   if (value === undefined || value === '') return undefined;
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
-    throw new BadRequestException('Invalid map coordinate.');
+    throw new BadRequestException('মানচিত্রের অবস্থানভিত্তিক অক্ষাংশ বা দ্রাঘিমাংশ সঠিক নয়।');
   }
   return parsed;
 }

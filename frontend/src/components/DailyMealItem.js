@@ -40,10 +40,10 @@ class DailyMealItem extends React.Component{
 					dinner_rate_bangla: res.data[0].dinner_rate_bangla,
 				});
 			}
-			else cogoToast.error('Something went wrong!');
+			else cogoToast.error('কিছু একটা সমস্যা হয়েছে!');
 		})
 		.catch(err=>{
-			cogoToast.error('Something went wrong!');
+			cogoToast.error('কিছু একটা সমস্যা হয়েছে!');
 		});
 	}
  render(){

@@ -55,17 +55,17 @@ class Profile extends Component {
     	        <Container className="token-page animated zoomIn">
     	            <div className="token-page-heading">
     	                <div>
-    	                    <p className="token-page-eyebrow">Membership</p>
-    	                    <h1>My token</h1>
-    	                    <p className="token-page-description">Your canteen membership details.</p>
+    	                    <p className="token-page-eyebrow">সদস্যতা</p>
+    	                    <h1>আমার টোকেন</h1>
+    	                    <p className="token-page-description">আপনার মসজিদ সদস্যতার বিবরণ।</p>
                         </div>
     	                <button onClick={this.printToken} className={`${btn} btn btn-success no-print`}>
-    	                    Print token
+    	                    টোকেন প্রিন্ট করুন
     	                </button>
     	            </div>
 
                     <TokenCard
-                        shopName={localStorage.getItem('shop_name') || 'Smart CanteenAI'}
+                        shopName={localStorage.getItem('shop_name') || 'Smart MosqueAI'}
                         name={name}
                         tokenNo={token_no}
                         email={email}

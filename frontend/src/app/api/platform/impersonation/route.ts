@@ -81,14 +81,14 @@ export async function POST(request: NextRequest) {
     secret: process.env.NEXTAUTH_SECRET,
   });
   if (platformToken?.role !== 'platform_admin' || typeof platformToken.apiToken !== 'string') {
-    return NextResponse.json({ message: 'A platform-admin session is required.' }, { status: 401 });
+    return NextResponse.json({ message: 'প্ল্যাটফর্ম অ্যাডমিন হিসেবে সাইন ইন করুন।' }, { status: 401 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ message: 'A valid JSON request body is required.' }, { status: 400 });
+    return NextResponse.json({ message: 'সঠিক JSON অনুরোধ পাঠান।' }, { status: 400 });
   }
   if (
     !body ||
@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
     body.reason.trim().length > 500
   ) {
     return NextResponse.json({
-      message: 'Provide a valid user ID and an audit reason of 8 to 500 characters.',
+      message: 'সঠিক ব্যবহারকারী আইডি এবং ৮ থেকে ৫০০ অক্ষরের নিরীক্ষা কারণ দিন।',
     }, { status: 422 });
   }
 
@@ -119,25 +119,25 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Platform impersonation request failed:', error instanceof Error ? error.message : 'Unknown error');
-    return NextResponse.json({ message: 'The API service is unavailable.' }, { status: 502 });
+    return NextResponse.json({ message: 'এপিআই সেবা সাময়িকভাবে পাওয়া যাচ্ছে না।' }, { status: 502 });
   }
 
   const result: unknown = await backendResponse.json().catch(() => null);
   if (!backendResponse.ok) {
     const message = result && typeof result === 'object' && 'message' in result
       ? String(result.message)
-      : 'Could not start impersonation.';
+      : 'অন্য অ্যাকাউন্টে প্রবেশ শুরু করা যায়নি।';
     return NextResponse.json({ message, errors: result && typeof result === 'object' && 'errors' in result ? result.errors : undefined }, {
       status: backendResponse.status,
     });
   }
   if (!isStartResponse(result)) {
-    return NextResponse.json({ message: 'The impersonation response was invalid.' }, { status: 502 });
+    return NextResponse.json({ message: 'অন্য অ্যাকাউন্টে প্রবেশের উত্তর সঠিক নয়।' }, { status: 502 });
   }
 
   const secret = process.env.NEXTAUTH_SECRET;
   if (!secret) {
-    return NextResponse.json({ message: 'The session secret is not configured.' }, { status: 500 });
+    return NextResponse.json({ message: 'সেশন নিরাপত্তা সেটআপ করা নেই।' }, { status: 500 });
   }
   const cookie = await encode({
     token: {

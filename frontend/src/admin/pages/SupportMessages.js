@@ -90,13 +90,13 @@ class SupportMessages extends Component {
                         this.markConversationRead(event.conversation_id)
                             .then(this.loadConversations)
                             .catch((error) => this.setState({
-                                error: getFormError(error, 'Unable to mark this conversation as read.'),
+                                error: getFormError(error, 'এই কথোপকথনটি পড়া হয়েছে হিসেবে চিহ্নিত করা যায়নি।'),
                             }));
                     });
                 })
                 .catch((error) => {
                     if (requestId === this.conversationLoadRequestId) {
-                        this.setState({error: getFormError(error, 'Unable to refresh this conversation.')});
+                        this.setState({error: getFormError(error, 'এই কথোপকথনটি রিফ্রেশ করা যায়নি।')});
                     }
                 });
         } else {
@@ -116,7 +116,7 @@ class SupportMessages extends Component {
             })
             .catch((error) => {
                 if (requestId === this.conversationLoadRequestId) {
-                    this.setState({error: getFormError(error, 'Unable to refresh message receipts.')});
+                    this.setState({error: getFormError(error, 'বার্তার প্রাপ্তির তথ্য রিফ্রেশ করা যায়নি।')});
                 }
             });
     };
@@ -193,14 +193,14 @@ class SupportMessages extends Component {
             .then(({data}) => this.setState({conversations: data.data || [], loadingList: false}))
             .catch((error) => this.setState({
                 loadingList: false,
-                error: getFormError(error, 'Unable to load platform support messages.'),
+                error: getFormError(error, 'প্ল্যাটফর্ম সহায়তার বার্তা লোড করা যায়নি।'),
             }));
     };
 
     markConversationRead = (id) => Axios.post(`${API.SupportConversations}/${id}/read`)
         .then(({data}) => {
             if (!data || !Number.isInteger(data.unread_count)) {
-                throw new Error('The conversation read status response was invalid.');
+                throw new Error('কথোপকথন পড়ার অবস্থার উত্তরটি সঠিক নয়।');
             }
             this.setState((state) => ({
                 conversations: state.conversations.map((conversation) => conversation.id === id
@@ -231,7 +231,7 @@ class SupportMessages extends Component {
                 if (requestId !== this.conversationLoadRequestId || this.state.selectedId !== id) return;
                 this.setState({activeConversation: data, loadingConversation: false}, () => {
                     this.markConversationRead(id).catch((error) => this.setState({
-                        error: getFormError(error, 'Unable to mark this conversation as read.'),
+                        error: getFormError(error, 'এই কথোপকথনটি পড়া হয়েছে হিসেবে চিহ্নিত করা যায়নি।'),
                     }));
                 });
             })
@@ -240,7 +240,7 @@ class SupportMessages extends Component {
                     this.setState({
                         activeConversation: null,
                         loadingConversation: false,
-                        error: getFormError(error, 'Unable to load this conversation.'),
+                        error: getFormError(error, 'এই কথোপকথনটি লোড করা যায়নি।'),
                     });
                 }
             });
@@ -299,8 +299,8 @@ class SupportMessages extends Component {
         event.preventDefault();
         const {subject, firstMessage} = this.state;
         const fieldErrors = {};
-        if (!subject.trim()) fieldErrors.subject = 'Enter a subject.';
-        if (!firstMessage.trim()) fieldErrors.firstMessage = 'Enter a message.';
+        if (!subject.trim()) fieldErrors.subject = 'বিষয় লিখুন।';
+        if (!firstMessage.trim()) fieldErrors.firstMessage = 'বার্তা লিখুন।';
         this.setState({fieldErrors, error: ''});
         if (Object.keys(fieldErrors).length) return;
 
@@ -319,7 +319,7 @@ class SupportMessages extends Component {
             })
             .catch((error) => this.setState({
                 saving: false,
-                error: getFormError(error, 'Unable to send your message.'),
+                error: getFormError(error, 'আপনার বার্তা পাঠানো যায়নি।'),
             }));
     };
 
@@ -327,7 +327,7 @@ class SupportMessages extends Component {
         event.preventDefault();
         const {activeConversation, reply} = this.state;
         if (!activeConversation) return;
-        const fieldErrors = reply.trim() ? {} : {reply: 'Enter a reply before sending.'};
+        const fieldErrors = reply.trim() ? {} : {reply: 'পাঠানোর আগে উত্তর লিখুন।'};
         this.setState({fieldErrors, error: ''});
         if (Object.keys(fieldErrors).length) return;
 
@@ -340,14 +340,14 @@ class SupportMessages extends Component {
             })
             .catch((error) => this.setState({
                 saving: false,
-                error: getFormError(error, 'Unable to send your reply.'),
+                error: getFormError(error, 'আপনার উত্তর পাঠানো যায়নি।'),
             }));
     };
 
     saveEditedMessage = (messageId) => {
         const {activeConversation, editingMessageBody} = this.state;
         if (!activeConversation || !editingMessageBody.trim()) {
-            this.setState({error: 'Write a message before saving.'});
+            this.setState({error: 'সংরক্ষণ করার আগে বার্তা লিখুন।'});
             return;
         }
 
@@ -361,7 +361,7 @@ class SupportMessages extends Component {
                 editingMessageBody: '',
             }, this.loadConversations))
             .catch((error) => this.setState({
-                error: getFormError(error, 'Unable to update this message.'),
+                error: getFormError(error, 'এই বার্তাটি হালনাগাদ করা যায়নি।'),
             }))
             .finally(() => this.setState({savingMessage: false}));
     };
@@ -370,11 +370,11 @@ class SupportMessages extends Component {
         const {activeConversation, selectedMessageIds} = this.state;
         if (!activeConversation || selectedMessageIds.length === 0) return;
         const confirmed = await confirmAction({
-            title: deleteFor === 'everyone' ? 'Delete for everyone?' : 'Delete for me?',
+            title: deleteFor === 'everyone' ? 'সবার জন্য মুছবেন?' : 'আমার জন্য মুছবেন?',
             text: deleteFor === 'everyone'
-                ? 'Selected messages will be removed for everyone in this conversation.'
-                : 'Selected messages will only be hidden from your conversation.',
-            confirmButtonText: deleteFor === 'everyone' ? 'Delete for everyone' : 'Delete for me',
+                ? 'নির্বাচিত বার্তাগুলো এই কথোপকথনের সবার জন্য মুছে যাবে।'
+                : 'নির্বাচিত বার্তাগুলো শুধু আপনার কথোপকথন থেকে লুকানো হবে।',
+            confirmButtonText: deleteFor === 'everyone' ? 'সবার জন্য মুছুন' : 'আমার জন্য মুছুন',
         });
         if (!confirmed) return;
 
@@ -388,7 +388,7 @@ class SupportMessages extends Component {
                 selectedMessageIds: [],
             }, this.loadConversations))
             .catch((error) => this.setState({
-                error: getFormError(error, 'Unable to delete these messages.'),
+                error: getFormError(error, 'এই বার্তাগুলো মুছে ফেলা যায়নি।'),
             }))
             .finally(() => this.setState({savingMessage: false}));
     };
@@ -396,7 +396,7 @@ class SupportMessages extends Component {
     saveEditedMessage = (messageId) => {
         const {activeConversation, editingMessageBody} = this.state;
         if (!activeConversation || !editingMessageBody.trim()) {
-            this.setState({error: 'Write a message before saving.'});
+            this.setState({error: 'সংরক্ষণ করার আগে বার্তা লিখুন।'});
             return;
         }
 
@@ -410,7 +410,7 @@ class SupportMessages extends Component {
                 editingMessageBody: '',
             }, this.loadConversations))
             .catch((error) => this.setState({
-                error: getFormError(error, 'Unable to update this message.'),
+                error: getFormError(error, 'এই বার্তাটি হালনাগাদ করা যায়নি।'),
             }))
             .finally(() => this.setState({savingMessage: false}));
     };
@@ -419,11 +419,11 @@ class SupportMessages extends Component {
         const {activeConversation, selectedMessageIds} = this.state;
         if (!activeConversation || selectedMessageIds.length === 0) return;
         const confirmed = await confirmAction({
-            title: deleteFor === 'everyone' ? 'Delete for everyone?' : 'Delete for me?',
+            title: deleteFor === 'everyone' ? 'সবার জন্য মুছবেন?' : 'আমার জন্য মুছবেন?',
             text: deleteFor === 'everyone'
-                ? 'Selected messages will be removed for everyone in this conversation.'
-                : 'Selected messages will only be hidden from your conversation.',
-            confirmButtonText: deleteFor === 'everyone' ? 'Delete for everyone' : 'Delete for me',
+                ? 'নির্বাচিত বার্তাগুলো এই কথোপকথনের সবার জন্য মুছে যাবে।'
+                : 'নির্বাচিত বার্তাগুলো শুধু আপনার কথোপকথন থেকে লুকানো হবে।',
+            confirmButtonText: deleteFor === 'everyone' ? 'সবার জন্য মুছুন' : 'আমার জন্য মুছুন',
         });
         if (!confirmed) return;
 
@@ -437,7 +437,7 @@ class SupportMessages extends Component {
                 selectedMessageIds: [],
             }, this.loadConversations))
             .catch((error) => this.setState({
-                error: getFormError(error, 'Unable to delete these messages.'),
+                error: getFormError(error, 'এই বার্তাগুলো মুছে ফেলা যায়নি।'),
             }))
             .finally(() => this.setState({savingMessage: false}));
     };
@@ -467,11 +467,11 @@ class SupportMessages extends Component {
             `${conversation.subject} ${conversation.latest_message?.body || ''}`.toLocaleLowerCase().includes(query)
         ));
         const statusLabel = {
-            disabled: 'Realtime is off — messages still save normally.',
-            connecting: 'Connecting…',
-            connected: 'Live',
-            disconnected: 'Reconnecting…',
-            error: 'Live connection failed. Messages still save normally.',
+            disabled: 'রিয়েলটাইম বন্ধ — বার্তা স্বাভাবিকভাবে সংরক্ষিত হবে।',
+            connecting: 'সংযোগ হচ্ছে…',
+            connected: 'লাইভ',
+            disconnected: 'পুনরায় সংযোগ হচ্ছে…',
+            error: 'লাইভ সংযোগ ব্যর্থ। বার্তা স্বাভাবিকভাবে সংরক্ষিত হবে।',
         }[realtimeStatus];
         const statusClass = realtimeStatus === 'connected'
             ? 'is-live'
@@ -481,7 +481,7 @@ class SupportMessages extends Component {
         const messages = activeConversation?.messages || [];
 
         return (
-            <SideBar title="Platform support">
+            <SideBar title="প্ল্যাটফর্ম সহায়তা">
                 <SupportRealtimeListener
                     channels={realtimeChannels}
                     onMessage={this.handleRealtimeMessage}
@@ -497,10 +497,10 @@ class SupportMessages extends Component {
                                 <FontAwesomeIcon icon={faComments} />
                             </span>
                             <div>
-                                <p className="support-chat-eyebrow">Platform support</p>
-                                <h1 className="support-chat-title">Contact platform support</h1>
+                                <p className="support-chat-eyebrow">প্ল্যাটফর্ম সহায়তা</p>
+                                <h1 className="support-chat-title">প্ল্যাটফর্ম সহায়তায় যোগাযোগ করুন</h1>
                                 <p className="support-chat-description">
-                                    Start a conversation with the platform team or continue a previous one.
+                                    প্ল্যাটফর্ম টিমের সাথে কথোপকথন শুরু করুন বা আগেরটি চালিয়ে যান।
                                 </p>
                             </div>
                         </div>
@@ -515,17 +515,17 @@ class SupportMessages extends Component {
                         <aside className={`support-messenger-sidebar ${selectedId !== null || composing ? 'is-mobile-hidden' : ''}`}>
                             <div className="support-messenger-sidebar-head">
                                 <div>
-                                    <h2 className="support-messenger-sidebar-title">Your conversations</h2>
+                                    <h2 className="support-messenger-sidebar-title">আপনার কথোপকথন</h2>
                                     <p className="support-messenger-sidebar-subtitle">
-                                        {loadingList ? 'Loading your inbox…' : `${conversations.length} conversation${conversations.length === 1 ? '' : 's'}`}
+                                        {loadingList ? 'আপনার ইনবক্স লোড হচ্ছে…' : `${conversations.length}টি কথোপকথন`}
                                     </p>
                                 </div>
                                 <button
                                     type="button"
                                     className="support-messenger-new"
                                     onClick={this.startConversation}
-                                    aria-label="Start a new support conversation"
-                                    title="Start a new support conversation"
+                                    aria-label="নতুন সহায়তা কথোপকথন শুরু করুন"
+                                    title="নতুন সহায়তা কথোপকথন শুরু করুন"
                                 >
                                     <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
                                 </button>
@@ -537,14 +537,14 @@ class SupportMessages extends Component {
                                         type="search"
                                         value={search}
                                         onChange={(event) => this.setState({search: event.target.value})}
-                                        placeholder="Search conversations"
-                                        aria-label="Search conversations"
+                                        placeholder="কথোপকথন খুঁজুন"
+                                        aria-label="কথোপকথন খুঁজুন"
                                     />
                                 </label>
                             </div>
                             <div className="support-messenger-list">
                                 {loadingList ? (
-                                    <p className="support-messenger-list-empty">Loading conversations…</p>
+                                    <p className="support-messenger-list-empty">কথোপকথন লোড হচ্ছে…</p>
                                 ) : filteredConversations.length > 0 ? (
                                     filteredConversations.map((conversation) => {
                                         const unreadCount = conversation.unread_count || 0;
@@ -556,7 +556,7 @@ class SupportMessages extends Component {
                                                 className={`support-messenger-item ${selectedId === conversation.id ? 'is-active' : ''} ${unreadCount > 0 ? 'is-unread' : ''}`}
                                             >
                                                 <span className="support-messenger-avatar is-platform">
-                                                    {getChatInitials('Platform support')}
+                                                    {getChatInitials('প্ল্যাটফর্ম সহায়তা')}
                                                 </span>
                                                 <span className="support-messenger-item-copy">
                                                     <span className="support-messenger-item-top">
@@ -569,18 +569,18 @@ class SupportMessages extends Component {
                                                         {getChatPreview(conversation.latest_message, 'admin')}
                                                     </span>
                                                     <span className="support-messenger-item-meta">
-                                                        Platform support
+                                                        প্ল্যাটফর্ম সহায়তা
                                                         <span aria-hidden="true">·</span>
-                                                        {conversation.messages_count || 0} messages
+                                                        {conversation.messages_count || 0}টি বার্তা
                                                         {unreadCount > 0 && (
-                                                            <span className="support-messenger-unread-badge" aria-label={`${unreadCount} unread messages`}>
+                                                            <span className="support-messenger-unread-badge" aria-label={`${unreadCount}টি অপঠিত বার্তা`}>
                                                                 {unreadCount > 99 ? '99+' : unreadCount}
                                                             </span>
                                                         )}
                                                     </span>
                                                     {typingByConversation[conversation.id] && (
                                                         <TypingIndicator
-                                                            label="Platform support is typing"
+                                                            label="প্ল্যাটফর্ম সহায়তা লিখছে"
                                                             className="mt-1 text-xs text-success"
                                                         />
                                                     )}
@@ -590,7 +590,7 @@ class SupportMessages extends Component {
                                     })
                                 ) : (
                                     <div className="support-messenger-list-empty">
-                                        {query ? 'No conversations match your search.' : 'No support conversations yet.'}
+                                        {query ? 'আপনার অনুসন্ধানের সাথে কোনো কথোপকথন মেলে না।' : 'এখনও কোনো সহায়তা কথোপকথন নেই।'}
                                     </div>
                                 )}
                             </div>
@@ -604,24 +604,24 @@ class SupportMessages extends Component {
                                             type="button"
                                             className="support-messenger-back"
                                             onClick={() => this.setState({composing: false})}
-                                            aria-label="Back to conversations"
+                                            aria-label="কথোপকথনে ফিরে যান"
                                         >
                                             <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
                                         </button>
                                         <span className="support-messenger-avatar is-platform">
-                                            {getChatInitials('Platform support')}
+                                            {getChatInitials('প্ল্যাটফর্ম সহায়তা')}
                                         </span>
                                         <div>
-                                            <h2 className="support-messenger-main-title">New message</h2>
-                                            <p className="support-messenger-main-subtitle">Platform support team</p>
+                                            <h2 className="support-messenger-main-title">নতুন বার্তা</h2>
+                                            <p className="support-messenger-main-subtitle">প্ল্যাটফর্ম সহায়তা টিম</p>
                                         </div>
                                     </header>
                                     <form noValidate onSubmit={this.createConversation} className="support-messenger-form">
                                         <div className="support-messenger-form-card">
-                                            <h3>Start a support conversation</h3>
-                                            <p>Describe what you need help with. The platform team will reply here.</p>
+                                            <h3>সহায়তা কথোপকথন শুরু করুন</h3>
+                                            <p>কিসে সহায়তা চান তা লিখুন। প্ল্যাটফর্ম টিম এখানে উত্তর দেবে।</p>
                                             <label className="support-messenger-field" htmlFor="support-subject">
-                                                Subject
+                                                বিষয়
                                                 <input
                                                     id="support-subject"
                                                     maxLength={255}
@@ -638,7 +638,7 @@ class SupportMessages extends Component {
                                                 {fieldErrors.subject && <span id="support-subject-error" className="field-error" role="alert">{fieldErrors.subject}</span>}
                                             </label>
                                             <div className="support-messenger-field">
-                                                <label htmlFor="support-first-message">Message</label>
+                                                <label htmlFor="support-first-message">বার্তা</label>
                                                 <div className="support-messenger-first-message-input">
                                                     <textarea
                                                         id="support-first-message"
@@ -665,7 +665,7 @@ class SupportMessages extends Component {
                                             <div className="support-messenger-form-actions">
                                                 <button type="submit" disabled={saving} className="support-messenger-send support-messenger-send-label">
                                                     <FontAwesomeIcon icon={faPaperPlane} aria-hidden="true" />
-                                                    {saving ? 'Sending…' : 'Send to support'}
+                                                    {saving ? 'পাঠানো হচ্ছে…' : 'সহায়তায় পাঠান'}
                                                 </button>
                                             </div>
                                         </div>
@@ -674,8 +674,8 @@ class SupportMessages extends Component {
                             ) : loadingConversation ? (
                                 <div className="support-messenger-empty">
                                     <span className="support-messenger-empty-mark"><FontAwesomeIcon icon={faComments} aria-hidden="true" /></span>
-                                    <h3>Loading conversation</h3>
-                                    <p>Your message history will appear here in a moment.</p>
+                                    <h3>কথোপকথন লোড হচ্ছে</h3>
+                                    <p>আপনার বার্তার ইতিহাস অল্প সময়ের মধ্যে এখানে দেখা যাবে।</p>
                                 </div>
                             ) : activeConversation ? (
                                 <>
@@ -684,21 +684,21 @@ class SupportMessages extends Component {
                                             type="button"
                                             className="support-messenger-back"
                                             onClick={this.closeConversation}
-                                            aria-label="Back to conversations"
+                                            aria-label="কথোপকথনে ফিরে যান"
                                         >
                                             <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
                                         </button>
                                         <span className="support-messenger-avatar is-platform">
-                                            {getChatInitials('Platform support')}
+                                            {getChatInitials('প্ল্যাটফর্ম সহায়তা')}
                                         </span>
                                         <div className="min-w-0">
                                             <h2 className="support-messenger-main-title">{activeConversation.subject}</h2>
                                             <p className="support-messenger-main-subtitle">
-                                                Platform support
+                                                প্ল্যাটফর্ম সহায়তা
                                             </p>
                                         </div>
                                         <span className={`support-messenger-status-pill ${activeConversation.status === 'open' ? 'is-open' : 'is-closed'}`}>
-                                            {activeConversation.status}
+                                            {activeConversation.status === 'open' ? 'খোলা' : activeConversation.status === 'closed' ? 'বন্ধ' : activeConversation.status}
                                         </span>
                                         <button
                                             type="button"
@@ -710,22 +710,22 @@ class SupportMessages extends Component {
                                             }))}
                                             aria-pressed={selectingMessages}
                                         >
-                                            {selectingMessages ? 'Cancel' : <><FontAwesomeIcon icon={faTrash} aria-hidden="true" /> Select</>}
+                                            {selectingMessages ? 'বাতিল' : <><FontAwesomeIcon icon={faTrash} aria-hidden="true" /> নির্বাচন</>}
                                         </button>
                                     </header>
                                     <div ref={this.threadRef} onScroll={this.handleThreadScroll} className="support-messenger-thread">
                                         {messages.length === 0 ? (
                                             <div className="support-messenger-empty">
                                                 <span className="support-messenger-empty-mark"><FontAwesomeIcon icon={faComments} aria-hidden="true" /></span>
-                                                <h3>No messages yet</h3>
-                                                <p>Send the first message and the platform team will reply in this thread.</p>
+                                                <h3>এখনও কোনো বার্তা নেই</h3>
+                                                <p>প্রথম বার্তাটি পাঠান, প্ল্যাটফর্ম টিম এই কথোপকথনে উত্তর দেবে।</p>
                                             </div>
                                         ) : messages.map((message, index) => {
                                             const mine = message.author_role === 'admin';
                                             const previousMessage = messages[index - 1];
                                             const showDay = !previousMessage
                                                 || new Date(previousMessage.created_at).toDateString() !== new Date(message.created_at).toDateString();
-                                            const author = mine ? 'You' : message.author?.name || 'Platform support';
+                                            const author = mine ? 'আপনি' : message.author?.name || 'প্ল্যাটফর্ম সহায়তা';
                                             const deletedForEveryone = Boolean(message.deleted_for_everyone_at);
                                             const ownsMessage = userId !== null && message.author_id === userId;
 
@@ -737,7 +737,7 @@ class SupportMessages extends Component {
                                                             <input
                                                                 type="checkbox"
                                                                 className="support-messenger-message-select"
-                                                                aria-label={`Select message from ${author}`}
+                                                                aria-label={`${author}-এর বার্তা নির্বাচন করুন`}
                                                                 checked={selectedMessageIds.includes(message.id)}
                                                                 onChange={(event) => this.setState((state) => ({
                                                                     selectedMessageIds: event.target.checked
@@ -755,10 +755,10 @@ class SupportMessages extends Component {
                                                                     onChange={(event) => this.setState({editingMessageBody: event.target.value})}
                                                                     maxLength={20000}
                                                                     rows={3}
-                                                                    aria-label="Edit message"
+                                                                    aria-label="বার্তা সম্পাদনা"
                                                                 />
                                                             ) : deletedForEveryone ? (
-                                                                <p className="support-messenger-bubble-text is-deleted">This message was deleted.</p>
+                                                                <p className="support-messenger-bubble-text is-deleted">এই বার্তাটি মুছে ফেলা হয়েছে।</p>
                                                             ) : (
                                                                 <p className="support-messenger-bubble-text">{message.body}</p>
                                                             )}
@@ -794,33 +794,33 @@ class SupportMessages extends Component {
                                             className="support-messenger-scroll-bottom"
                                             onPointerDown={(event) => event.preventDefault()}
                                             onClick={() => this.scrollToBottom()}
-                                            aria-label="Scroll to latest messages"
-                                            title="Scroll to latest messages"
+                                            aria-label="সর্বশেষ বার্তায় যান"
+                                            title="সর্বশেষ বার্তায় যান"
                                         >
                                             <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
                                         </button>
                                     )}
                                     {typingByConversation[activeConversation.id] && (
                                         <div className="support-chat-typing">
-                                            <TypingIndicator label="Platform support is typing" />
+                                            <TypingIndicator label="প্ল্যাটফর্ম সহায়তা লিখছে" />
                                         </div>
                                     )}
                                     {selectingMessages && (
                                         <div className="support-messenger-delete-toolbar">
-                                            <span>{selectedMessageIds.length} selected</span>
+                                            <span>{selectedMessageIds.length}টি নির্বাচিত</span>
                                             <button
                                                 type="button"
                                                 disabled={savingMessage || selectedMessageIds.length === 0}
                                                 onClick={() => void this.deleteSelectedMessages('me')}
                                             >
-                                                Delete for me
+                                                আমার জন্য মুছুন
                                             </button>
                                             <button
                                                 type="button"
                                                 disabled={savingMessage || selectedMessageIds.length === 0}
                                                 onClick={() => void this.deleteSelectedMessages('everyone')}
                                             >
-                                                Delete for everyone
+                                                সবার জন্য মুছুন
                                             </button>
                                         </div>
                                     )}
@@ -845,10 +845,10 @@ class SupportMessages extends Component {
                                                 }}
                                                 rows={1}
                                                 maxLength={20000}
-                                                aria-label="Write a message"
+                                                aria-label="বার্তা লিখুন"
                                                 aria-invalid={Boolean(fieldErrors.reply)}
                                                 aria-describedby={fieldErrors.reply ? 'support-reply-error' : undefined}
-                                                placeholder="Write a message…"
+                                                placeholder="বার্তা লিখুন…"
                                                 required
                                                 className="support-messenger-input"
                                             />
@@ -858,21 +858,21 @@ class SupportMessages extends Component {
                                                 stopSignal={this.state.voiceStopSignal}
                                             />
                                         </div>
-                                        <button type="submit" disabled={saving || !reply.trim()} className="support-messenger-send" aria-label="Send reply" title="Send reply">
+                                        <button type="submit" disabled={saving || !reply.trim()} className="support-messenger-send" aria-label="উত্তর পাঠান" title="উত্তর পাঠান">
                                             <FontAwesomeIcon icon={faPaperPlane} aria-hidden="true" />
                                         </button>
                                     </form>
-                                    <div className="support-messenger-hint">Enter to send · Shift + Enter for a new line</div>
+                                    <div className="support-messenger-hint">পাঠাতে Enter · নতুন লাইনে Shift + Enter</div>
                                 </>
                             ) : (
                                 <div className="support-messenger-empty">
                                     <span className="support-messenger-empty-mark"><FontAwesomeIcon icon={faComments} aria-hidden="true" /></span>
-                                    <h3>Your support conversations</h3>
-                                    <p>Select a conversation to see your full message history, or start a new message to contact the platform team.</p>
+                                    <h3>আপনার সহায়তা কথোপকথন</h3>
+                                    <p>পুরো বার্তার ইতিহাস দেখতে একটি কথোপকথন নির্বাচন করুন, অথবা প্ল্যাটফর্ম টিমের সাথে যোগাযোগ করতে নতুন বার্তা শুরু করুন।</p>
                                     {conversations.length === 0 && (
                                         <button type="button" className="support-messenger-empty-action" onClick={this.startConversation}>
                                             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
-                                            Start a conversation
+                                            কথোপকথন শুরু করুন
                                         </button>
                                     )}
                                 </div>

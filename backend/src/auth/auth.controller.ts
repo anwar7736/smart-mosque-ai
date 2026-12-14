@@ -22,6 +22,12 @@ export class AuthController {
     return this.auth.tenantOptions(input);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('platform-login-options')
+  platformLoginOptions(@Body() input: TenantOptionsDto) {
+    return this.auth.platformLoginOptions(input);
+  }
+
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('password-reset/send-otp')
   sendMemberPasswordResetCode(@Body() input: EmailOnlyDto) {

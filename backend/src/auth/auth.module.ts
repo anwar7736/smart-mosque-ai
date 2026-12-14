@@ -9,6 +9,7 @@ import { JwtStrategy } from './jwt.strategy';
 import { MosqueAccessGuard } from './mosque-access.guard';
 import { PermissionsGuard } from './permissions.guard';
 import { PlatformAdminGuard } from './platform-admin.guard';
+import { AccountController } from './account.controller';
 
 @Module({
   imports: [
@@ -26,7 +27,7 @@ import { PlatformAdminGuard } from './platform-admin.guard';
       },
     }),
   ],
-  controllers: [AuthController, PlatformPasswordResetController],
+  controllers: [AuthController, PlatformPasswordResetController, AccountController],
   providers: [
     AuthService,
     AuthEmailService,

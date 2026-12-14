@@ -39,8 +39,8 @@ Login=async (e)=>{
 	e.preventDefault();
 	const {username, password, isChecked} = this.state;
 	const errors = {};
-	if (!username.trim()) errors.username = 'Enter your username.';
-	if (!password) errors.password = 'Enter your password.';
+	if (!username.trim()) errors.username = 'আপনার ব্যবহারকারীর নাম লিখুন।';
+	if (!password) errors.password = 'আপনার পাসওয়ার্ড লিখুন।';
 	this.setState({errors});
 	if (Object.keys(errors).length) return;
 
@@ -48,7 +48,7 @@ Login=async (e)=>{
 	try {
 		const tenantSlug = window.location.pathname.match(/^\/t\/([^/]+)/)?.[1];
 		if (!tenantSlug) {
-			cogoToast.error('Open your canteen workspace URL to sign in.');
+			cogoToast.error('সাইন ইন করতে আপনার মসজিদ ওয়ার্কস্পেসের URL খুলুন।');
 			return;
 		}
 		if (!this.state.otpRequired) {
@@ -60,12 +60,12 @@ Login=async (e)=>{
 			});
 			const options = await response.json();
 			if (!response.ok) {
-				cogoToast.error(options?.message || 'Username or password is incorrect, or the account is inactive.');
+				cogoToast.error(options?.message || 'ব্যবহারকারীর নাম বা পাসওয়ার্ড ভুল, অথবা অ্যাকাউন্টটি নিষ্ক্রিয়।');
 				return;
 			}
 			const tenant = options?.tenants?.find((item) => item.slug === decodeURIComponent(tenantSlug));
 			if (!tenant) {
-				cogoToast.error('These credentials do not match this canteen.');
+				cogoToast.error('এই পরিচয়তথ্য এই মসজিদের সঙ্গে মেলে না।');
 				return;
 			}
 			if (tenant.two_factor_enabled) {
@@ -73,7 +73,7 @@ Login=async (e)=>{
 				return;
 			}
 		} else if (!/^\d{6}$/.test(this.state.otp)) {
-			this.setState({errors: {...this.state.errors, otp: 'Enter the 6-digit authenticator code.'}});
+			this.setState({errors: {...this.state.errors, otp: '৬ সংখ্যার অথেনটিকেটর কোড লিখুন।'}});
 			return;
 		}
 		const result = await signIn('credentials', {
@@ -87,16 +87,16 @@ Login=async (e)=>{
 		if (!result?.ok) {
 			cogoToast.error(result?.error === 'CredentialsSignin'
 				? this.state.otpRequired
-					? 'The authenticator code is incorrect or expired.'
-					: 'Username or password is incorrect, or the account is inactive.'
-				: 'Unable to sign in. Please try again.');
+					? 'অথেনটিকেটর কোডটি ভুল অথবা মেয়াদোত্তীর্ণ।'
+					: 'ব্যবহারকারীর নাম বা পাসওয়ার্ড ভুল, অথবা অ্যাকাউন্টটি নিষ্ক্রিয়।'
+				: 'সাইন ইন করা যায়নি। আবার চেষ্টা করুন।');
 			return;
 		}
 
 		const session = await getSession();
 		const user = session?.user;
 		if (!user || user.role !== 'user') {
-			cogoToast.error('Unable to load your account. Please sign in again.');
+			cogoToast.error('আপনার অ্যাকাউন্টের তথ্য লোড করা যায়নি। আবার সাইন ইন করুন।');
 			return;
 		}
 
@@ -112,7 +112,7 @@ Login=async (e)=>{
 		this.setState({redirectStatus: true});
 	} catch (error) {
 		console.error('User sign-in failed:', error);
-		cogoToast.error('Something went wrong. Please try again.');
+		cogoToast.error('কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।');
 	} finally {
 		this.setState({isDisabled: false});
 	}
@@ -133,17 +133,17 @@ RedirectToHomePage=()=>{
  		<Fragment>
             <Container className="login-page-card animated zoomIn">
  						<Form noValidate onSubmit={this.Login}>
- 							<p className="mb-2 text-center text-xs font-bold uppercase tracking-[.15em] text-emerald-700">Member portal</p>
+ 							<p className="mb-2 text-center text-xs font-bold uppercase tracking-[.15em] text-emerald-700">সদস্য পোর্টাল</p>
  							<h3 className="text-center text-success"><b>{localStorage.getItem('shop_name')}</b></h3>
- 							<h2 className="mb-4 text-center text-2xl font-bold text-[var(--text-primary)]"><b>Welcome back</b></h2>
+ 							<h2 className="mb-4 text-center text-2xl font-bold text-[var(--text-primary)]"><b>আবার স্বাগতম</b></h2>
 						  <Form.Group controlId="formBasicEmail">
-						    <Form.Label>Username</Form.Label>
-						    <Form.Control aria-invalid={Boolean(errors.username)} className={errors.username ? 'is-invalid' : ''} value={this.state.username} onChange={(e)=>{this.setState({username:e.target.value, errors: {...this.state.errors, username: ''}})}} type="text" autoComplete="username" placeholder="Enter username" />
+						    <Form.Label>ব্যবহারকারীর নাম</Form.Label>
+						    <Form.Control aria-invalid={Boolean(errors.username)} className={errors.username ? 'is-invalid' : ''} value={this.state.username} onChange={(e)=>{this.setState({username:e.target.value, errors: {...this.state.errors, username: ''}})}} type="text" autoComplete="username" placeholder="ব্যবহারকারীর নাম লিখুন" />
 						    {errors.username && <div className="field-error" role="alert">{errors.username}</div>}
 						  </Form.Group>
 						  {this.state.otpRequired && (
 							  <Form.Group className="mt-3" controlId="member-otp">
-								  <Form.Label>Authenticator code</Form.Label>
+								  <Form.Label>অথেনটিকেটর কোড</Form.Label>
 								  <Form.Control
 									  value={this.state.otp}
 									  onChange={(event)=>this.setState({otp:event.target.value.replace(/\D/g, '').slice(0, 6), errors: {...this.state.errors, otp: ''}})}
@@ -157,8 +157,8 @@ RedirectToHomePage=()=>{
 							  </Form.Group>
 						  )}
 						  <Form.Group className="mt-3" controlId="formBasicPassword">
-						    <Form.Label>Password</Form.Label>
-						    <PasswordField aria-invalid={Boolean(errors.password)} className={errors.password ? 'is-invalid' : ''} value={this.state.password} onChange={(e)=>{this.setState({password:e.target.value, errors: {...this.state.errors, password: ''}})}} autoComplete="current-password" placeholder="Enter password" id="password"/>
+						    <Form.Label>পাসওয়ার্ড</Form.Label>
+						    <PasswordField aria-invalid={Boolean(errors.password)} className={errors.password ? 'is-invalid' : ''} value={this.state.password} onChange={(e)=>{this.setState({password:e.target.value, errors: {...this.state.errors, password: ''}})}} autoComplete="current-password" placeholder="পাসওয়ার্ড লিখুন" id="password"/>
 						    {errors.password && <div className="field-error" role="alert">{errors.password}</div>}
 						  </Form.Group>
 						  <Form.Group className="my-3" controlId="formBasicCheckbox">
@@ -169,7 +169,7 @@ RedirectToHomePage=()=>{
 						  </Button>
 						  <Form.Group className="mt-3">
 						   	<Link to="/email_verification">
-						    		<p className="forget-pass">Forgot password?</p> 
+						    		<p className="forget-pass">পাসওয়ার্ড ভুলে গেছেন?</p> 
 						    </Link>
 						  </Form.Group><br/><br/>
 						   

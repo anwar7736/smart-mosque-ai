@@ -12,6 +12,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { decryptSecret, encryptSecret } from '../common/secret-cipher';
 import { writeAudit } from '../common/audit';
 import { DonationsService } from '../donations/donations.service';
+import { PlatformSettingsService } from '../platform-settings/platform-settings.service';
 import { CheckoutDonationDto, SslCommerzSettingsDto } from './dto/checkout-donation.dto';
 
 type GatewayInitResponse = {
@@ -36,11 +37,22 @@ export class PaymentsService {
     private readonly prisma: PrismaService,
     private readonly donations: DonationsService,
     private readonly config: ConfigService,
+    private readonly platformSettings: PlatformSettingsService,
   ) {}
 
   async checkout(slug: string, input: CheckoutDonationDto) {
+    const platformFeatures = await this.platformSettings.getFeatures();
+    if (!platformFeatures.onlinePaymentsEnabled) {
+      throw new ServiceUnavailableException('প্ল্যাটফর্মে আপাতত অনলাইন অনুদান বন্ধ রাখা হয়েছে।');
+    }
     const mosque = await this.prisma.mosque.findFirst({
-      where: { slug, isPublished: true, isSuspended: false, sslCommerzEnabled: true },
+      where: {
+        slug,
+        isPublished: true,
+        isSuspended: false,
+        sslCommerzEnabled: true,
+        onlinePaymentsEnabled: true,
+      },
       select: {
         id: true,
         name: true,

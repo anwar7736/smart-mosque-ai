@@ -30,7 +30,7 @@ class DailyMealItemPage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>Daily Meal Item</title>
+ 			<title>দৈনিক খাবারের তালিকা</title>
  			<NavBar/>
 			<div className="user-page-main">
  				<DailyMeal/>

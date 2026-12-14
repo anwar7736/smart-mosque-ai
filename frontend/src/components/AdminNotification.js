@@ -36,13 +36,13 @@ class AdminNotificationContent extends React.Component{
 	openNotification=async (event, id)=>{
 		event.preventDefault();
 		if (!Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
-			cogoToast.error('This notification is unavailable.');
+			cogoToast.error('এই বিজ্ঞপ্তিটি পাওয়া যায়নি।');
 			return;
 		}
 		try {
 			await this.changeStatus(id);
 		} catch (error) {
-			cogoToast.error('Could not mark the notification as read.');
+			cogoToast.error('বিজ্ঞপ্তিটি পড়া হয়েছে হিসেবে চিহ্নিত করা যায়নি।');
 		}
 		this.props.navigate(`/notification/${id}`, {state: {backTo: '/admin_notification'}});
 	}
@@ -100,7 +100,7 @@ class AdminNotificationContent extends React.Component{
 		];
 		return(
 				<>
-					<h2 className="text-center m-3 text-danger">All Notification From Admin</h2>
+					<h2 className="text-center m-3 text-danger">অ্যাডমিনের সব বিজ্ঞপ্তি</h2>
 					<div className="notification-table-wrap">
 						<ResponsiveDataTable
 							columns={columns}
@@ -108,7 +108,7 @@ class AdminNotificationContent extends React.Component{
 							keyField="id"
 							paginationPerPage={5}
 							paginationRowsPerPageOptions={[5, 10, 20, 50]}
-							noDataComponent="No notifications to display."
+							noDataComponent="দেখানোর মতো কোনো বিজ্ঞপ্তি নেই।"
 						/>
 					</div>
 				</>

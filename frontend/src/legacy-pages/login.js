@@ -44,7 +44,7 @@ class Login extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>User Login</title>
+ 			<title>সদস্য লগইন</title>
  			<NavBar/>
 			<div className="user-page-main auth-page-main">
  			<SiteLogin/>

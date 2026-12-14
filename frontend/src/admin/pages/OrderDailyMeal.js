@@ -43,8 +43,8 @@ class OrderDailyMeal extends React.Component{
             ...getCurrentMonthDateRange(),
             filterError: '',
             meal_given_date: getNextMealDate(),
-            modalTitle : 'Order Meal',
-            btnText : 'Save Order',
+            modalTitle : 'খাবার অর্ডার',
+            btnText : 'অর্ডার সংরক্ষণ',
             undoBtn : 'd-none',
             redirectStatus : false,
             yes : false,
@@ -81,19 +81,19 @@ class OrderDailyMeal extends React.Component{
         Axios.get(API.AllMembers)
             .then(response=>{
                 if (!Array.isArray(response.data)) {
-                    this.setState({members: [], memberLoadError: 'Unable to load canteen members.'});
+                    this.setState({members: [], memberLoadError: 'ক্যানটিনের সদস্য লোড করা যায়নি।'});
                     return;
                 }
                 const members = response.data.filter(member => member.role === 'user');
                 this.setState({
                     members,
-                    memberLoadError: members.length ? '' : 'No members are available in this canteen.',
+                    memberLoadError: members.length ? '' : 'এই ক্যানটিনে কোনো সদস্য পাওয়া যায়নি।',
                 });
             })
             .catch(error=>{
                 this.setState({
                     members: [],
-                    memberLoadError: getFormError(error, 'Unable to load canteen members.'),
+                    memberLoadError: getFormError(error, 'ক্যানটিনের সদস্য লোড করা যায়নি।'),
                 });
             });
     }
@@ -114,7 +114,7 @@ class OrderDailyMeal extends React.Component{
             .catch(error=>{
                 this.setState({
                     deliveryPartners: [],
-                    deliveryLoadError: getFormError(error, 'Unable to load delivery settings.'),
+                    deliveryLoadError: getFormError(error, 'ডেলিভারি সেটিংস লোড করা যায়নি।'),
                 });
             });
     }
@@ -122,11 +122,11 @@ class OrderDailyMeal extends React.Component{
     loadOrdersByDateRange=()=>{
          const {from_date, to_date} = this.state;
          if (!from_date || !to_date) {
-             this.setState({filterError: 'Choose both dates to filter meal orders.'});
+             this.setState({filterError: 'খাবারের অর্ডার ফিল্টার করতে দুটি তারিখ নির্বাচন করুন।'});
              return;
          }
          if (from_date > to_date) {
-             this.setState({filterError: 'The start date must be on or before the end date.'});
+             this.setState({filterError: 'শুরুর তারিখ শেষ তারিখের আগে বা সমান হতে হবে।'});
              return;
          }
 
@@ -139,7 +139,7 @@ class OrderDailyMeal extends React.Component{
          })
          .catch(error=>{
              if (this.state.from_date === from_date && this.state.to_date === to_date) {
-                 this.setState({filterError: getFormError(error, 'Unable to load meal orders.')});
+                 this.setState({filterError: getFormError(error, 'খাবারের অর্ডার লোড করা যায়নি।')});
              }
          });
     }
@@ -167,16 +167,16 @@ class OrderDailyMeal extends React.Component{
         const errors = {};
         const lunchQuantity = Number(lunch);
         const dinnerQuantity = Number(dinner);
-        if (!token_no.trim()) errors.token_no = 'Select a member.';
-        if (!meal_given_date) errors.meal_given_date = 'Choose a meal date.';
-        if (yes && this.state.deliveryLoadError) errors.delivery_partner_id = 'Delivery settings could not be loaded.';
-        if (yes && !this.state.delivery_partner_id) errors.delivery_partner_id = 'Select a delivery partner.';
+        if (!token_no.trim()) errors.token_no = 'সদস্য নির্বাচন করুন।';
+        if (!meal_given_date) errors.meal_given_date = 'খাবারের তারিখ নির্বাচন করুন।';
+        if (yes && this.state.deliveryLoadError) errors.delivery_partner_id = 'ডেলিভারি সেটিংস লোড করা যায়নি।';
+        if (yes && !this.state.delivery_partner_id) errors.delivery_partner_id = 'ডেলিভারি পার্টনার নির্বাচন করুন।';
         if (yes && (!Number.isInteger(Number(this.state.delivery_charge)) || Number(this.state.delivery_charge) < 0)) {
-            errors.delivery_charge = 'Enter a whole delivery charge of 0 or more.';
+            errors.delivery_charge = '০ বা তার বেশি একটি পূর্ণ ডেলিভারি চার্জ লিখুন।';
         }
-        if (lunchQuantity === 0 && dinnerQuantity === 0) errors.meal = 'Choose at least one meal quantity.';
-        if (!Number.isInteger(lunchQuantity) || lunchQuantity < 0 || lunchQuantity > 5) errors.lunch = 'Enter a whole number from 0 to 5.';
-        if (!Number.isInteger(dinnerQuantity) || dinnerQuantity < 0 || dinnerQuantity > 5) errors.dinner = 'Enter a whole number from 0 to 5.';
+        if (lunchQuantity === 0 && dinnerQuantity === 0) errors.meal = 'কমপক্ষে একটি খাবারের পরিমাণ নির্বাচন করুন।';
+        if (!Number.isInteger(lunchQuantity) || lunchQuantity < 0 || lunchQuantity > 5) errors.lunch = '০ থেকে ৫-এর মধ্যে একটি পূর্ণসংখ্যা লিখুন।';
+        if (!Number.isInteger(dinnerQuantity) || dinnerQuantity < 0 || dinnerQuantity > 5) errors.dinner = '০ থেকে ৫-এর মধ্যে একটি পূর্ণসংখ্যা লিখুন।';
         this.setState({errors, formError: ''});
         if (Object.keys(errors).length) return;
         this.setState({saving: true});
@@ -197,12 +197,12 @@ class OrderDailyMeal extends React.Component{
                     {
                          this.resetForm();
                          this.handleClose();
-                         cogoToast.success('Order placed successfully');
+                         cogoToast.success('অর্ডার সফলভাবে করা হয়েছে');
                          this.loadOrdersByDateRange();
 
                     }
                     else{
-                        this.setState({saving: false, formError: "Order has already been placed."});
+                        this.setState({saving: false, formError: 'এই খাবারের অর্ডারটি ইতিমধ্যে দেওয়া হয়েছে।'});
                     }
                  })
                  .catch(error=>{
@@ -235,7 +235,7 @@ class OrderDailyMeal extends React.Component{
                     {
                           this.resetForm();
                          this.handleClose();
-                         cogoToast.success('Order updated successfully');
+                         cogoToast.success('অর্ডার সফলভাবে হালনাগাদ হয়েছে');
                          this.loadOrdersByDateRange();
 
                     }
@@ -243,7 +243,7 @@ class OrderDailyMeal extends React.Component{
                         this.setState({saving: false});
                         this.resetForm();
                         this.handleClose();
-                         cogoToast.info('Nothing to Changes');
+                         cogoToast.info('পরিবর্তনের কিছু নেই');
                     }
                  })
                  .catch(error=>{
@@ -271,8 +271,8 @@ class OrderDailyMeal extends React.Component{
             notes: '',
             delivery_partner_id: '',
             delivery_charge: String(this.state.defaultDeliveryCharge),
-            btnText: 'Save Order',
-            modalTitle: 'Order Meal',
+            btnText: 'অর্ডার সংরক্ষণ',
+            modalTitle: 'খাবার অর্ডার',
             editID: '',
             deleteID: '',
             errors: {},
@@ -306,12 +306,12 @@ class OrderDailyMeal extends React.Component{
                          },4000);
                     }
                     else{
-                         cogoToast.error('Something went wrong!');
+                         cogoToast.error('কিছু একটা সমস্যা হয়েছে!');
                     }
                      
                  })
                  .catch(error=>{
-                     cogoToast.error('Something went wrong!');
+                     cogoToast.error('কিছু একটা সমস্যা হয়েছে।');
                  })
             }
 
@@ -326,12 +326,12 @@ class OrderDailyMeal extends React.Component{
         this.setState({updatingStatusId: order.id});
         Axios.post(API.ChangeMealStatus, {order_id: order.id, meal_status})
             .then(({data})=>{
-                if (data !== 1) throw new Error('The meal order status could not be updated.');
-                cogoToast.success(`Meal order marked ${meal_status.toLowerCase()}.`);
+                if (data !== 1) throw new Error('খাবারের অর্ডারের অবস্থা হালনাগাদ করা যায়নি।');
+                cogoToast.success(`অর্ডারের অবস্থা ${meal_status === 'Processing' ? 'প্রক্রিয়াধীন' : 'সম্পন্ন'} করা হয়েছে।`);
                 this.loadOrdersByDateRange();
             })
             .catch(error=>{
-                cogoToast.error(getFormError(error, 'Unable to update the meal order status.'));
+                cogoToast.error(getFormError(error, 'খাবারের অর্ডারের অবস্থা হালনাগাদ করা যায়নি।'));
             })
             .finally(()=>{
                 this.setState({updatingStatusId: null});
@@ -344,16 +344,16 @@ class OrderDailyMeal extends React.Component{
         Axios.get(API.RestoreTodayOrder + order_id)
                  .then(response=>{
                          this.loadOrdersByDateRange();
-                        cogoToast.success('Order restored successfully');
+                        cogoToast.success('অর্ডার সফলভাবে পুনরুদ্ধার করা হয়েছে');
                  })
                  .catch(error=>{
-                    cogoToast.error('Something went wrong!');
+                    cogoToast.error('কিছু একটা সমস্যা হয়েছে।');
                  })
     }
 
     editIconOnClick=(id)=>{
        this.handleOpen();
-       this.setState({editID:id, modalTitle : 'Update Order', btnText : 'Update Order'})
+       this.setState({editID:id, modalTitle : 'অর্ডার হালনাগাদ', btnText : 'অর্ডার হালনাগাদ'})
        Axios.get(API.GetTodayOrderInfoByOrderId + id)
                  .then(response=>{
                          if(response.data[0].is_parcel==="Yes")
@@ -374,7 +374,7 @@ class OrderDailyMeal extends React.Component{
                         })
                  })
                  .catch(error=>{
-                    cogoToast.error('Something went wrong!');
+                    cogoToast.error('কিছু একটা সমস্যা হয়েছে।');
                  })
 
     }
@@ -410,64 +410,64 @@ class OrderDailyMeal extends React.Component{
 
  	const columns = [
             {
-                name: 'Meal Take Date',
+                name: 'খাবার গ্রহণের তারিখ',
                 selector: 'meal_given_date',
                 sortable: true,
 
             },
             {
-                name: 'Token No',
+                name: 'টোকেন নম্বর',
                 selector: 'token_no',
                 sortable: true,
             },
             {
-                name: 'Lunch',
+                name: 'দুপুরের খাবার',
                 selector: 'lunch',
                 sortable: true,
             },
             {
-                name: 'Dinner',
+                name: 'রাতের খাবার',
                 selector: 'dinner',
                 sortable: true,
             }, 
             {
-                name: 'Total Meal',
+                name: 'মোট খাবার',
                 selector: 'total_meal',
                 sortable: true,
             }, 
             {
-                name: 'Total Amount',
+                name: 'মোট পরিমাণ',
                 selector: 'total_amount',
                 sortable: true,
             },
             {
-                name: 'Home Delivery',
+                name: 'হোম ডেলিভারি',
                 selector: 'is_parcel',
                 sortable: true,
             }, 
             {
-                name: 'Delivery Partner',
+                name: 'ডেলিভারি পার্টনার',
                 selector: row => row.delivery_partner?.name || 'Unassigned',
                 sortable: true,
             },
             {
-                name: 'Delivery Charge',
+                name: 'ডেলিভারি চার্জ',
                 selector: 'delivery_charge',
                 sortable: true,
             },
             {
-                name: 'Status',
+                name: 'অবস্থা',
                 selector: 'status',
                 sortable: true,
             }, 
             {
-                name: 'Action',
+                name: 'কার্যক্রম',
                 selector: 'id',
                 sortable: false,
                 width: '156px',
                 minWidth: '156px',
                 cell: row => row.status === 'Completed' ? (
-                    <span className="text-muted">Locked</span>
+                    <span className="text-muted">লক করা</span>
                 ) : (
                     <div className="table-action-group">
                         <button
@@ -475,19 +475,19 @@ class OrderDailyMeal extends React.Component{
                             onClick={()=>this.changeMealStatus(row)}
                             className="table-action-button table-action-success"
                             disabled={this.state.updatingStatusId === row.id}
-                            title={row.status === 'Pending' ? 'Start processing' : 'Complete order'}
-                            aria-label={row.status === 'Pending' ? 'Start processing' : 'Complete order'}
+                            title={row.status === 'Pending' ? 'প্রক্রিয়া শুরু করুন' : 'অর্ডার সম্পন্ন করুন'}
+                            aria-label={row.status === 'Pending' ? 'প্রক্রিয়া শুরু করুন' : 'অর্ডার সম্পন্ন করুন'}
                         >
                             <i className={`fa ${row.status === 'Pending' ? 'fa-play' : 'fa-check'}`}/>
                         </button>
-                        <button type="button" onClick={this.editIconOnClick.bind(this,row.id)} className="table-action-button table-action-success" title="Edit meal order" aria-label="Edit meal order">
+                        <button type="button" onClick={this.editIconOnClick.bind(this,row.id)} className="table-action-button table-action-success" title="খাবারের অর্ডার সম্পাদনা" aria-label="খাবারের অর্ডার সম্পাদনা">
                             <i className="fa fa-edit"/>
                         </button>
                         <button type="button" onClick={async()=>{
-                            if(await confirmAction({title: 'Delete this order?', text: 'This action cannot be undone.', confirmButtonText: 'Delete order'})) {
+                            if(await confirmAction({title: 'এই অর্ডার মুছবেন?', text: 'এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।', confirmButtonText: 'অর্ডার মুছুন'})) {
                                 this.deleteIconOnClick(row.id);
                             }
-                        }} className="table-action-button table-action-danger" title="Delete meal order" aria-label="Delete meal order">
+                        }} className="table-action-button table-action-danger" title="খাবারের অর্ডার মুছুন" aria-label="খাবারের অর্ডার মুছুন">
                             <i className="fa fa-trash-alt"/>
                         </button>
                     </div>
@@ -496,16 +496,16 @@ class OrderDailyMeal extends React.Component{
         ];
  	return(
  		<Fragment>
-               <SideBar title="Order Daily Meal">
+               <SideBar title="দৈনিক খাবারের অর্ডার">
  			 <div className="container-fluid mt-3 animated zoomIn">
-                                            <h3 className="text-danger text-center">Place Meal Order</h3><br/>
-                                           <p className= {undoBtn + " text-center text-success"} > <strong>Order meal has been deleted!</strong> <span className="text-danger" onClick={this.restoreOrder} style={{cursor:'pointer'}}>Undo</span></p>
-                                            <center><button onClick={this.handleOpen} className="btn btn-info">Order Meal</button></center>
+                                            <h3 className="text-danger text-center">খাবারের অর্ডার করুন</h3><br/>
+                                           <p className= {undoBtn + " text-center text-success"} > <strong>খাবারের অর্ডার মুছে ফেলা হয়েছে!</strong> <span className="text-danger" onClick={this.restoreOrder} style={{cursor:'pointer'}}>পূর্বাবস্থায় ফিরুন</span></p>
+                                            <center><button onClick={this.handleOpen} className="btn btn-info">খাবার অর্ডার করুন</button></center>
                                             <hr className="bg-secondary"/>
                                             <div className="report-date-filters">
-                                                <label>From <input value={from_date} onChange={(event)=>this.handleOrderDateFilterChange('from_date', event.target.value)} className="form-control form-control-sm" type="date"/></label>
-                                                <label>To <input value={to_date} onChange={(event)=>this.handleOrderDateFilterChange('to_date', event.target.value)} className="form-control form-control-sm" type="date"/></label>
-                                                <button type="button" onClick={this.resetOrderDateFilter} className="btn btn-sm btn-outline-secondary">Reset dates</button>
+                                                <label>শুরু <input value={from_date} onChange={(event)=>this.handleOrderDateFilterChange('from_date', event.target.value)} className="form-control form-control-sm" type="date"/></label>
+                                                <label>শেষ <input value={to_date} onChange={(event)=>this.handleOrderDateFilterChange('to_date', event.target.value)} className="form-control form-control-sm" type="date"/></label>
+                                                <button type="button" onClick={this.resetOrderDateFilter} className="btn btn-sm btn-outline-secondary">তারিখ রিসেট করুন</button>
                                                 {filterError && <p className="field-error w-100" role="alert">{filterError}</p>}
                                             </div>
                                                 <ResponsiveDataTable
@@ -522,7 +522,7 @@ class OrderDailyMeal extends React.Component{
                         <strong><p className="text-danger">{this.state.modalTitle}</p></strong>
                     </Modal.Header>
                     <Modal.Body className="meal-order-modal">
-                        <label className="form-label" htmlFor="admin-order-member"><b>Member</b></label>
+                        <label className="form-label" htmlFor="admin-order-member"><b>সদস্য</b></label>
                         <MemberTokenSelect
                             id="admin-order-member"
                             value={String(token_no || '')}
@@ -534,17 +534,17 @@ class OrderDailyMeal extends React.Component{
                             })}
                             disabled={Boolean(editID) || members.length === 0}
                             dropdownParent="#admin-meal-order-modal .modal-content"
-                            ariaLabel="Search member by name or token"
+                            ariaLabel="নাম বা টোকেন দিয়ে সদস্য খুঁজুন"
                         />
                         {this.state.errors.token_no && <p className="field-error" role="alert">{this.state.errors.token_no}</p>}
                         {memberLoadError && <p className="field-error" role="alert">{memberLoadError}</p>}
-                        <label className="form-label"><b>Meal Order Date</b></label>
+                        <label className="form-label"><b>খাবার অর্ডারের তারিখ</b></label>
                         <input value={meal_given_date} onChange={this.onMealDateChange} disabled={Boolean(editID)} className={`form-control form-control-sm ${this.state.errors.meal_given_date ? 'is-invalid' : ''}`} type="date" required/>
                         {this.state.errors.meal_given_date && <p className="field-error" role="alert">{this.state.errors.meal_given_date}</p>}
-                        <label className="form-label"><b>Meal quantities</b></label>
+                        <label className="form-label"><b>খাবারের পরিমাণ</b></label>
                         <div className="meal-quantity-grid">
                             <div className="meal-quantity-field">
-                                <label className="form-label" htmlFor="admin-order-lunch">Lunch</label>
+                                <label className="form-label" htmlFor="admin-order-lunch">দুপুরের খাবার</label>
                                 <MealQuantityStepper
                                     id="admin-order-lunch"
                                     label="lunch"
@@ -559,7 +559,7 @@ class OrderDailyMeal extends React.Component{
                                 {this.state.errors.lunch && <p id="admin-order-lunch-error" className="field-error" role="alert">{this.state.errors.lunch}</p>}
                             </div>
                             <div className="meal-quantity-field">
-                                <label className="form-label" htmlFor="admin-order-dinner">Dinner</label>
+                                <label className="form-label" htmlFor="admin-order-dinner">রাতের খাবার</label>
                                 <MealQuantityStepper
                                     id="admin-order-dinner"
                                     label="dinner"
@@ -576,12 +576,12 @@ class OrderDailyMeal extends React.Component{
                         </div>
                         {this.state.errors.meal && <p className="field-error" role="alert">{this.state.errors.meal}</p>}
                         <br/>
-                        <label className="form-label"><b>Do you want to take home delivery?</b></label><br/>
-                        <label><input type="radio" name="parcel" onClick={(e)=>this.parcelStatus('Yes')} checked={yes}/> Yes</label><br/>
-                        <label><input type="radio" name="parcel" onClick={(e)=>this.parcelStatus('No')} checked={no}/> No</label><br/>
+                        <label className="form-label"><b>হোম ডেলিভারি চান কি?</b></label><br/>
+                        <label><input type="radio" name="parcel" onClick={(e)=>this.parcelStatus('Yes')} checked={yes}/> হ্যাঁ</label><br/>
+                        <label><input type="radio" name="parcel" onClick={(e)=>this.parcelStatus('No')} checked={no}/> না</label><br/>
                         {yes && (
                             <Fragment>
-                                <label className="form-label mt-2" htmlFor="admin-order-delivery-partner"><b>Delivery partner</b></label>
+                                <label className="form-label mt-2" htmlFor="admin-order-delivery-partner"><b>ডেলিভারি পার্টনার</b></label>
                                 <Select2Field
                                     key={`delivery-partners-${deliveryPartners.length}`}
                                     id="admin-order-delivery-partner"
@@ -592,9 +592,9 @@ class OrderDailyMeal extends React.Component{
                                         formError: '',
                                     })}
                                     dropdownParent="#admin-meal-order-modal .modal-content"
-                                    ariaLabel="Select a delivery partner"
+                                    ariaLabel="ডেলিভারি পার্টনার নির্বাচন করুন"
                                 >
-                                    <option value="" disabled>Select a partner</option>
+                                    <option value="" disabled>পার্টনার নির্বাচন করুন</option>
                                     {deliveryPartners.map(partner => (
                                         <option
                                             key={partner.id}
@@ -606,11 +606,11 @@ class OrderDailyMeal extends React.Component{
                                     ))}
                                 </Select2Field>
                                 {!deliveryPartners.some(partner => partner.status === 'active') && (
-                                    <p className="field-error" role="alert">Add an active partner before placing a home-delivery order.</p>
+                                    <p className="field-error" role="alert">হোম-ডেলিভারি অর্ডার দেওয়ার আগে একজন সক্রিয় পার্টনার যোগ করুন।</p>
                                 )}
                                 {this.state.errors.delivery_partner_id && <p className="field-error" role="alert">{this.state.errors.delivery_partner_id}</p>}
                                 {deliveryLoadError && <p className="field-error" role="alert">{deliveryLoadError}</p>}
-                                <label className="form-label mt-2" htmlFor="admin-order-delivery-charge"><b>Delivery charge (TK)</b></label>
+                                <label className="form-label mt-2" htmlFor="admin-order-delivery-charge"><b>ডেলিভারি চার্জ (টাকা)</b></label>
                                 <input
                                     id="admin-order-delivery-charge"
                                     type="number"
@@ -626,11 +626,11 @@ class OrderDailyMeal extends React.Component{
                                     })}
                                 />
                                 {this.state.errors.delivery_charge && <p className="field-error" role="alert">{this.state.errors.delivery_charge}</p>}
-                                <small className="text-muted">Canteen default: {defaultDeliveryCharge} TK. This order can use a different charge.</small>
+                                <small className="text-muted">ক্যানটিনের ডিফল্ট: {defaultDeliveryCharge} টাকা। এই অর্ডারে আলাদা চার্জ ব্যবহার করা যেতে পারে।</small>
                             </Fragment>
                         )}
-                        <label className="form-label mt-2"><b>Add Notes (If Any)</b></label><br/>
-                        <textarea onChange={(e)=> {this.setState({notes:e.target.value, errors: {...this.state.errors, notes: ''}, formError: ''})}} className={`form-control ${this.state.errors.notes ? 'is-invalid' : ''}`} aria-invalid={Boolean(this.state.errors.notes)} value={notes} placeholder="Enter your notes.."/>
+                        <label className="form-label mt-2"><b>নোট যোগ করুন (যদি থাকে)</b></label><br/>
+                        <textarea onChange={(e)=> {this.setState({notes:e.target.value, errors: {...this.state.errors, notes: ''}, formError: ''})}} className={`form-control ${this.state.errors.notes ? 'is-invalid' : ''}`} aria-invalid={Boolean(this.state.errors.notes)} value={notes} placeholder="আপনার নোট লিখুন.."/>
                         {this.state.errors.notes && <p className="field-error" role="alert">{this.state.errors.notes}</p>}
                         {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
                     </Modal.Body>

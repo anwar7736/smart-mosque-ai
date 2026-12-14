@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { PlatformSettingsModule } from '../platform-settings/platform-settings.module';
 import { DonationsModule } from '../donations/donations.module';
 import {
   PublicDonationController,
@@ -10,7 +11,7 @@ import {
 import { PaymentsService } from './payments.service';
 
 @Module({
-  imports: [AuthModule, DonationsModule],
+  imports: [AuthModule, DonationsModule, PlatformSettingsModule],
   controllers: [
     PublicDonationController,
     PublicPaymentStatusController,

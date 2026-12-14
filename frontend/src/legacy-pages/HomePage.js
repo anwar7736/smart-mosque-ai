@@ -27,7 +27,7 @@ class DashboardPage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>Home</title>
+ 			<title>হোম</title>
  			<NavBar/>
 			<div className="user-page-main">
  				<Dashboard/>

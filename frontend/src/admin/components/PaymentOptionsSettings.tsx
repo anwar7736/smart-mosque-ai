@@ -26,25 +26,25 @@ export default function PaymentOptionsSettings() {
     event.preventDefault();
     const nextErrors: typeof errors = {};
     if (settings.qrEnabled && !settings.qrPayload.trim()) {
-      nextErrors.qrPayload = 'Enter a QR payment link or payload.';
+      nextErrors.qrPayload = 'QR পেমেন্ট লিংক বা পে‌লোড লিখুন।';
     }
     if (settings.manualEnabled && !settings.manualAccount.trim()) {
-      nextErrors.manualAccount = 'Enter the payment account or mobile number.';
+      nextErrors.manualAccount = 'পেমেন্ট অ্যাকাউন্ট বা মোবাইল নম্বর লিখুন।';
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     savePaymentOptions(settings);
-    cogoToast.success('Payment options saved on this device.');
+    cogoToast.success('এই ডিভাইসে পেমেন্ট বিকল্প সংরক্ষণ করা হয়েছে।');
   };
 
   return (
     <section className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-7">
       <div className="mb-6">
-        <p className="mb-1 text-xs font-bold uppercase tracking-[.15em] text-emerald-700">Demo payment setup</p>
-        <h2 className="m-0 text-xl font-bold text-[var(--text-primary)]">QR & manual payment</h2>
+        <p className="mb-1 text-xs font-bold uppercase tracking-[.15em] text-emerald-700">ডেমো পেমেন্ট সেটআপ</p>
+        <h2 className="m-0 text-xl font-bold text-[var(--text-primary)]">QR ও ম্যানুয়াল পেমেন্ট</h2>
         <p className="mt-2 text-sm text-[var(--text-secondary)]">
-          These demo settings are stored only in this browser; the current API has no payment-settings endpoint.
+          এই ডেমো সেটিংস শুধু এই ব্রাউজারে সংরক্ষিত থাকে; বর্তমান API-তে পেমেন্ট-সেটিংসের endpoint নেই।
         </p>
       </div>
       <form onSubmit={save} noValidate className="grid gap-5">
@@ -56,12 +56,12 @@ export default function PaymentOptionsSettings() {
             className="mt-1 h-4 w-4 accent-emerald-600"
           />
           <span>
-            <span className="block font-semibold text-[var(--text-primary)]">Enable QR payment</span>
-            <span className="text-sm text-[var(--text-secondary)]">Show a scannable payment code to members.</span>
+            <span className="block font-semibold text-[var(--text-primary)]">QR পেমেন্ট চালু করুন</span>
+            <span className="text-sm text-[var(--text-secondary)]">সদস্যদের জন্য স্ক্যানযোগ্য পেমেন্ট কোড দেখান।</span>
           </span>
         </label>
         <div>
-          <label htmlFor="payment-qr-payload" className="mb-2 block text-sm font-semibold">QR payment link or payload</label>
+          <label htmlFor="payment-qr-payload" className="mb-2 block text-sm font-semibold">QR পেমেন্ট লিংক বা পে‌লোড</label>
           <input
             id="payment-qr-payload"
             name="qrPayload"
@@ -75,7 +75,7 @@ export default function PaymentOptionsSettings() {
             placeholder="https://..."
           />
           {errors.qrPayload && <p id="payment-qr-payload-error" className="field-error" role="alert">{errors.qrPayload}</p>}
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">The QR encodes this text. Do not enter secret credentials.</p>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">QR এই লেখাটি এনকোড করবে। গোপন তথ্য লিখবেন না।</p>
         </div>
         <label className="flex items-start gap-3 rounded-xl border border-[var(--border)] p-4">
           <input
@@ -85,12 +85,12 @@ export default function PaymentOptionsSettings() {
             className="mt-1 h-4 w-4 accent-emerald-600"
           />
           <span>
-            <span className="block font-semibold text-[var(--text-primary)]">Enable manual payment</span>
-            <span className="text-sm text-[var(--text-secondary)]">Show the payment account and copy-to-clipboard action.</span>
+            <span className="block font-semibold text-[var(--text-primary)]">ম্যানুয়াল পেমেন্ট চালু করুন</span>
+            <span className="text-sm text-[var(--text-secondary)]">পেমেন্ট অ্যাকাউন্ট এবং ক্লিপবোর্ডে কপি করার সুবিধা দেখান।</span>
           </span>
         </label>
         <div>
-          <label htmlFor="manual-payment-account" className="mb-2 block text-sm font-semibold">Account or mobile payment number</label>
+          <label htmlFor="manual-payment-account" className="mb-2 block text-sm font-semibold">অ্যাকাউন্ট বা মোবাইল পেমেন্ট নম্বর</label>
           <input
             id="manual-payment-account"
             name="manualAccount"
@@ -101,12 +101,12 @@ export default function PaymentOptionsSettings() {
             aria-invalid={Boolean(errors.manualAccount)}
             aria-describedby={errors.manualAccount ? 'manual-payment-account-error' : undefined}
             maxLength={100}
-            placeholder="Enter the demo payment account"
+            placeholder="ডেমো পেমেন্ট অ্যাকাউন্ট লিখুন"
           />
           {errors.manualAccount && <p id="manual-payment-account-error" className="field-error" role="alert">{errors.manualAccount}</p>}
         </div>
         <div>
-          <label htmlFor="manual-payment-instructions" className="mb-2 block text-sm font-semibold">Payment instructions</label>
+          <label htmlFor="manual-payment-instructions" className="mb-2 block text-sm font-semibold">পেমেন্ট নির্দেশনা</label>
           <textarea
             id="manual-payment-instructions"
             value={settings.manualInstructions}
@@ -114,11 +114,11 @@ export default function PaymentOptionsSettings() {
             className="form-control"
             rows={3}
             maxLength={500}
-            placeholder="Optional instructions for members"
+            placeholder="সদস্যদের জন্য ঐচ্ছিক নির্দেশনা"
           />
         </div>
         <div>
-          <button type="submit" className="btn btn-success px-5">Save payment options</button>
+          <button type="submit" className="btn btn-success px-5">পেমেন্ট বিকল্প সংরক্ষণ করুন</button>
         </div>
       </form>
     </section>

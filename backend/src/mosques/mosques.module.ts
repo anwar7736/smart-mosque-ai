@@ -6,9 +6,10 @@ import {
   TenantMosquesController,
 } from './mosques.controller';
 import { AuthModule } from '../auth/auth.module';
+import { PlatformSettingsModule } from '../platform-settings/platform-settings.module';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, PlatformSettingsModule],
   controllers: [
     PublicMosquesController,
     PlatformMosquesController,

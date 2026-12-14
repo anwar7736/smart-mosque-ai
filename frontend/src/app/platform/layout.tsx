@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   manifest: '/platform/manifest.webmanifest',
-  applicationName: 'Smart MosqueAI Platform Admin',
+  applicationName: 'স্মার্ট মসজিদএআই প্ল্যাটফর্ম অ্যাডমিন',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Smart MosqueAI Platform Admin',
+    title: 'স্মার্ট মসজিদএআই প্ল্যাটফর্ম অ্যাডমিন',
   },
 };
 

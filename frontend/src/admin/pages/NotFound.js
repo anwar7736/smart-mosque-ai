@@ -5,8 +5,8 @@ class NotFoundPage extends Component {
     render() {
         return (
             <Fragment>
-            	<SideBar title="404 page not found">
-               		<h1 className="text-danger text-center">404 page not found</h1>
+            	<SideBar title="৪০৪ পৃষ্ঠা খুঁজে পাওয়া যায়নি">
+               		<h1 className="text-danger text-center">৪০৪ পৃষ্ঠা খুঁজে পাওয়া যায়নি</h1>
                 </SideBar>
             </Fragment>
         );

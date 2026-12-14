@@ -1,0 +1,11 @@
+ALTER TABLE "Mosque"
+  ADD COLUMN "onlinePaymentsEnabled" BOOLEAN NOT NULL DEFAULT true,
+  ADD COLUMN "aiAssistantEnabled" BOOLEAN NOT NULL DEFAULT true,
+  ADD COLUMN "supportImageUrl" TEXT;
+
+CREATE TABLE "PlatformSetting" (
+  "key" TEXT NOT NULL PRIMARY KEY,
+  "value" TEXT NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL
+);

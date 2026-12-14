@@ -339,6 +339,8 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
   const isPlatformAdmin = panel === 'platform-admin';
   const canReport = !isPlatformAdmin;
   const [open, setOpen] = useState(false);
+  const [aiAssistantEnabled, setAiAssistantEnabled] = useState(true);
+  const [supportImageUrl, setSupportImageUrl] = useState('/support.jpg');
   const [showScrollToLatest, setShowScrollToLatest] = useState(false);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -404,6 +406,34 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
   useEffect(() => {
     updateScrollToLatestVisibility();
   }, [messages, busy]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/mosque/public/settings', {cache: 'no-store'})
+      .then(async (response) => {
+        const result: unknown = await response.json().catch(() => null);
+        if (!response.ok || !result || typeof result !== 'object') {
+          throw new Error('সাপোর্ট উইজেটের সেটিংস পাওয়া যায়নি।');
+        }
+        const settings = result as {aiAssistantEnabled?: unknown; supportImageUrl?: unknown};
+        const enabled = settings.aiAssistantEnabled;
+        const imageUrl = settings.supportImageUrl;
+        if (typeof enabled !== 'boolean' || typeof imageUrl !== 'string') {
+          throw new Error('সাপোর্ট উইজেটের সেটিংস সঠিক নয়।');
+        }
+        return {aiAssistantEnabled: enabled, supportImageUrl: imageUrl};
+      })
+      .then((settings) => {
+        if (!active) return;
+        setAiAssistantEnabled(settings.aiAssistantEnabled);
+        setSupportImageUrl(settings.supportImageUrl || '/support.jpg');
+        if (!settings.aiAssistantEnabled) setOpen(false);
+      })
+      .catch((cause: unknown) => {
+        console.error('Assistant widget settings could not be loaded:', cause);
+      });
+    return () => { active = false; };
+  }, []);
 
   const [tenantStatusPage, setTenantStatusPage] = useState(1);
   const [tenantStatusLastPage, setTenantStatusLastPage] = useState(1);
@@ -1112,6 +1142,8 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
     }
   }
 
+  if (!aiAssistantEnabled) return null;
+
   return (
     <div className={`assistant-widget${open ? ' assistant-widget--open' : ''}`}>
       {open && (
@@ -1130,7 +1162,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
             </button>
             <div className="assistant-widget-profile">
               <span className="assistant-widget-avatar">
-                <Image src="/support.jpg" alt="" width={44} height={44} />
+                <Image src={supportImageUrl} alt="" width={44} height={44} unoptimized />
                 <i aria-hidden="true" />
               </span>
               <div>
@@ -2188,10 +2220,11 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
         >
           <span className="assistant-widget-launcher-image">
             <Image
-              src="/support.jpg"
+              src={supportImageUrl}
               alt=""
               width={56}
               height={56}
+              unoptimized
               className="h-full w-full object-contain"
             />
           </span>

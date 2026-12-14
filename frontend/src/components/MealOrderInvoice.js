@@ -22,7 +22,7 @@ const MealOrderInvoice = ({invoice, member, business, preview = false}) => {
     const customerName = invoice.name || (member && member.name) || 'Member';
     const customerPhone = invoice.phone || (member && member.phone);
     const customerAddress = invoice.address || (member && member.address);
-    const businessName = business?.shop_name || 'Canteen';
+    const businessName = business?.shop_name || 'মসজিদ';
     const orderId = invoice.order_id || invoice.id;
     const lunchQuantity = Number(invoice.lunch || 0);
     const dinnerQuantity = Number(invoice.dinner || 0);
@@ -30,7 +30,7 @@ const MealOrderInvoice = ({invoice, member, business, preview = false}) => {
     const mealSubtotal = Math.max(0, Number(invoice.total_amount || 0) - deliveryCharge);
 
     return (
-        <section className={`day-meal-invoice${preview ? ' invoice-preview-visible' : ''}`} aria-label="Meal order invoice">
+        <section className={`day-meal-invoice${preview ? ' invoice-preview-visible' : ''}`} aria-label="খাবারের অর্ডারের চালান">
             <header className="invoice-header">
                 <div className="invoice-brand">
                     {business?.shop_logo
@@ -43,54 +43,54 @@ const MealOrderInvoice = ({invoice, member, business, preview = false}) => {
                     </div>
                 </div>
                 <div className="invoice-title">
-                    <span>MEAL ORDER</span>
-                    <h1>INVOICE</h1>
-                    <span>Invoice no. <strong>INV-{String(orderId || '—').padStart(6, '0')}</strong></span>
-                    <span>Issue date: {formatInvoiceDate(invoice.created_at || invoice.meal_given_date)}</span>
+                    <span>খাবারের অর্ডার</span>
+                    <h1>চালান</h1>
+                    <span>চালান নম্বর <strong>INV-{String(orderId || '—').padStart(6, '0')}</strong></span>
+                    <span>ইস্যুর তারিখ: {formatInvoiceDate(invoice.created_at || invoice.meal_given_date)}</span>
                 </div>
             </header>
 
             <div className="invoice-highlight">
                 <div>
-                    <span>MEMBER TOKEN</span>
+                    <span>সদস্যের টোকেন</span>
                     <strong>#{invoice.token_no || '—'}</strong>
                 </div>
                 <div className="invoice-highlight-meta">
-                    <span>MEAL DATE</span>
+                    <span>খাবারের তারিখ</span>
                     <strong>{formatInvoiceDate(invoice.meal_given_date)}</strong>
                 </div>
-                <span className="invoice-status">Meal status: {invoice.status || 'Pending'}</span>
+                <span className="invoice-status">খাবারের অবস্থা: {invoice.status || 'Pending'}</span>
             </div>
 
             <div className="invoice-details-grid">
                 <section className="invoice-detail-block">
-                    <span className="invoice-section-label">BILLED TO</span>
+                    <span className="invoice-section-label">বিল করা হয়েছে</span>
                     <strong className="invoice-customer-name">{customerName}</strong>
                     {customerPhone && <span>{customerPhone}</span>}
                     {customerAddress && <span>{customerAddress}</span>}
                 </section>
                 <section className="invoice-detail-block invoice-order-meta">
-                    <span className="invoice-section-label">ORDER DETAILS</span>
-                    <div><span>Order reference</span><strong>#{orderId || '—'}</strong></div>
-                    <div><span>Order placed</span><strong>{formatInvoiceDate(invoice.created_at)}</strong></div>
-                    <div><span>Collection</span><strong>{invoice.is_parcel === 'Yes' ? 'Home delivery' : 'Canteen pickup'}</strong></div>
-                    <div><span>Total meals</span><strong>{invoice.total_meal || 0}</strong></div>
+                    <span className="invoice-section-label">অর্ডারের বিবরণ</span>
+                    <div><span>অর্ডার রেফারেন্স</span><strong>#{orderId || '—'}</strong></div>
+                    <div><span>অর্ডার করা হয়েছে</span><strong>{formatInvoiceDate(invoice.created_at)}</strong></div>
+                    <div><span>সংগ্রহ</span><strong>{invoice.is_parcel === 'Yes' ? 'হோம் ডেলিভারি' : '????? ???? ??????'}</strong></div>
+                    <div><span>মোট খাবার</span><strong>{invoice.total_meal || 0}</strong></div>
                 </section>
             </div>
 
             <table className="invoice-items">
                 <thead>
                     <tr>
-                        <th>MEAL</th>
-                        <th className="invoice-number">QTY</th>
-                        <th className="invoice-number">RATE</th>
-                        <th className="invoice-number">AMOUNT</th>
+                        <th>খাবার</th>
+                        <th className="invoice-number">পরিমাণ</th>
+                        <th className="invoice-number">দর</th>
+                        <th className="invoice-number">টাকা</th>
                     </tr>
                 </thead>
                 <tbody>
                     {lunchQuantity > 0 && (
                         <tr>
-                            <td>Lunch</td>
+                            <td>দুপুরের খাবার</td>
                             <td className="invoice-number">{lunchQuantity}</td>
                             <td className="invoice-number">{formatInvoiceAmount(Number(invoice.lunch_amount || 0) / lunchQuantity)}</td>
                             <td className="invoice-number">{formatInvoiceAmount(invoice.lunch_amount)}</td>
@@ -98,7 +98,7 @@ const MealOrderInvoice = ({invoice, member, business, preview = false}) => {
                     )}
                     {dinnerQuantity > 0 && (
                         <tr>
-                            <td>Dinner</td>
+                            <td>রাতের খাবার</td>
                             <td className="invoice-number">{dinnerQuantity}</td>
                             <td className="invoice-number">{formatInvoiceAmount(Number(invoice.dinner_amount || 0) / dinnerQuantity)}</td>
                             <td className="invoice-number">{formatInvoiceAmount(invoice.dinner_amount)}</td>
@@ -106,7 +106,7 @@ const MealOrderInvoice = ({invoice, member, business, preview = false}) => {
                     )}
                     {deliveryCharge > 0 && (
                         <tr>
-                            <td>Home delivery</td>
+                            <td>হோம் ডেলিভারি</td>
                             <td className="invoice-number">—</td>
                             <td className="invoice-number">—</td>
                             <td className="invoice-number">{formatInvoiceAmount(deliveryCharge)}</td>
@@ -117,21 +117,21 @@ const MealOrderInvoice = ({invoice, member, business, preview = false}) => {
 
             <div className="invoice-bottom">
                 <div className="invoice-note">
-                    <span className="invoice-section-label">NOTE</span>
-                    <p>{invoice.notes || 'Thank you for your order.'}</p>
+                    <span className="invoice-section-label">নোট</span>
+                    <p>{invoice.notes || 'আপনার অনুদান ও সহযোগিতার জন্য ধন্যবাদ।'}</p>
                 </div>
                 <div className="invoice-totals">
-                    <div><span>Meal subtotal</span><strong>{formatInvoiceAmount(mealSubtotal)}</strong></div>
-                    <div><span>Delivery fee</span><strong>{formatInvoiceAmount(deliveryCharge)}</strong></div>
+                    <div><span>খাবারের উপমোট</span><strong>{formatInvoiceAmount(mealSubtotal)}</strong></div>
+                    <div><span>ডেলিভারি ফি</span><strong>{formatInvoiceAmount(deliveryCharge)}</strong></div>
                     <div className="invoice-grand-total">
-                        <span>Order total</span>
+                        <span>অর্ডারের মোট</span>
                         <strong>{formatInvoiceAmount(mealSubtotal + deliveryCharge)}</strong>
                     </div>
                 </div>
             </div>
 
             <footer className="invoice-footer">
-                <span>Order charges only; account payments are recorded separately.</span>
+                <span>শুধু অর্ডারের চার্জ; অ্যাকাউন্টের পেমেন্ট আলাদাভাবে নথিভুক্ত হয়।</span>
                 <span>{businessName}</span>
             </footer>
         </section>

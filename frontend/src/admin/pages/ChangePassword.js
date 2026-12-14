@@ -42,11 +42,11 @@ class ChangePassword extends Component {
         const {oldPass, newPass, confirmPass} = this.state;
 
         const errors = {};
-        if (!oldPass) errors.oldPass = 'Enter your current password.';
-        if (!newPass) errors.newPass = 'Enter a new password.';
-        else if (newPass.length < 8) errors.newPass = 'Password must be at least 8 characters.';
-        if (!confirmPass) errors.confirmPass = 'Confirm your new password.';
-        else if (newPass !== confirmPass) errors.confirmPass = 'Passwords do not match.';
+        if (!oldPass) errors.oldPass = 'আপনার বর্তমান পাসওয়ার্ড লিখুন।';
+        if (!newPass) errors.newPass = 'নতুন পাসওয়ার্ড লিখুন।';
+        else if (newPass.length < 8) errors.newPass = 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।';
+        if (!confirmPass) errors.confirmPass = 'নতুন পাসওয়ার্ড নিশ্চিত করুন।';
+        else if (newPass !== confirmPass) errors.confirmPass = 'পাসওয়ার্ড মেলে না।';
         this.setState({errors, formError: ''});
         if (Object.keys(errors).length) return;
 
@@ -58,7 +58,7 @@ class ChangePassword extends Component {
             .then(response=>{
                 if(response.status==200 && response.data==1)
                 {
-                    cogoToast.success('Password Updated Successfully');
+                    cogoToast.success('পাসওয়ার্ড সফলভাবে হালনাগাদ হয়েছে');
                     setTimeout(async ()=>{
                         await signOut({redirect: false});
                         localStorage.clear();
@@ -67,11 +67,11 @@ class ChangePassword extends Component {
                 }
                 else if(response.status==200 && response.data==0)
                 {
-                    this.setState({errors: {oldPass: 'Current password does not match.'}});
+                    this.setState({errors: {oldPass: 'বর্তমান পাসওয়ার্ড মেলে না।'}});
                 }
                 else
                 {
-                    this.setState({formError: 'The password could not be updated. Please try again.'});
+                    this.setState({formError: 'পাসওয়ার্ড হালনাগাদ করা যায়নি। আবার চেষ্টা করুন।'});
                 }
             })
             .catch(error=>{
@@ -94,29 +94,29 @@ class ChangePassword extends Component {
     render(){
         return (
             <Fragment>
-                <SideBar title="Change Password">
+                <SideBar title="পাসওয়ার্ড পরিবর্তন">
                     <Container className="animated zoomIn admin-form-page">
-                                <h4 className="text-danger mb-5">Change Password</h4>
+                                <h4 className="text-danger mb-5">পাসওয়ার্ড পরিবর্তন</h4>
                                 <Form onSubmit={this.ChangePassword}>
                                     <Form.Group className="mb-3" controlId="formBasicPassword">
-                                    <Form.Label>Old Password</Form.Label>
-                                        <PasswordField onChange={(e)=>{this.setState({oldPass : e.target.value, errors: {...this.state.errors, oldPass: ''}, formError: ''})}} isInvalid={Boolean(this.state.errors.oldPass)} aria-invalid={Boolean(this.state.errors.oldPass)} placeholder="Enter Old Password" />
+                                    <Form.Label>পুরনো পাসওয়ার্ড</Form.Label>
+                                        <PasswordField onChange={(e)=>{this.setState({oldPass : e.target.value, errors: {...this.state.errors, oldPass: ''}, formError: ''})}} isInvalid={Boolean(this.state.errors.oldPass)} aria-invalid={Boolean(this.state.errors.oldPass)} placeholder="পুরনো পাসওয়ার্ড লিখুন" />
                                         {this.state.errors.oldPass && <Form.Control.Feedback type="invalid">{this.state.errors.oldPass}</Form.Control.Feedback>}
                                     </Form.Group> 
                                     <Form.Group className="mb-3" controlId="formBasicPassword">
-                                    <Form.Label>New Password</Form.Label>
-                                        <PasswordField onChange={(e)=>{this.setState({newPass : e.target.value, errors: {...this.state.errors, newPass: '', confirmPass: ''}, formError: ''})}} isInvalid={Boolean(this.state.errors.newPass)} aria-invalid={Boolean(this.state.errors.newPass)} placeholder="Enter New Password" />
+                                    <Form.Label>নতুন পাসওয়ার্ড</Form.Label>
+                                        <PasswordField onChange={(e)=>{this.setState({newPass : e.target.value, errors: {...this.state.errors, newPass: '', confirmPass: ''}, formError: ''})}} isInvalid={Boolean(this.state.errors.newPass)} aria-invalid={Boolean(this.state.errors.newPass)} placeholder="নতুন পাসওয়ার্ড লিখুন" />
                                         {this.state.errors.newPass && <Form.Control.Feedback type="invalid">{this.state.errors.newPass}</Form.Control.Feedback>}
                                     </Form.Group> 
 
                                     <Form.Group className="mb-3" controlId="formBasicPassword">
-                                    <Form.Label>Confirm Password</Form.Label>
-                                        <PasswordField onChange={(e)=>{this.setState({confirmPass : e.target.value, errors: {...this.state.errors, confirmPass: ''}, formError: ''})}} isInvalid={Boolean(this.state.errors.confirmPass)} aria-invalid={Boolean(this.state.errors.confirmPass)} placeholder="Re-type New Password" />
+                                    <Form.Label>পাসওয়ার্ড নিশ্চিত করুন</Form.Label>
+                                        <PasswordField onChange={(e)=>{this.setState({confirmPass : e.target.value, errors: {...this.state.errors, confirmPass: ''}, formError: ''})}} isInvalid={Boolean(this.state.errors.confirmPass)} aria-invalid={Boolean(this.state.errors.confirmPass)} placeholder="নতুন পাসওয়ার্ড আবার লিখুন" />
                                         {this.state.errors.confirmPass && <Form.Control.Feedback type="invalid">{this.state.errors.confirmPass}</Form.Control.Feedback>}
                                     </Form.Group>
                                     {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
                                     <Button className="btn form-control" variant="success" type="submit">
-                                        Update Now
+                                        এখনই হালনাগাদ করুন
                                     </Button>
                                 </Form>
                     </Container>

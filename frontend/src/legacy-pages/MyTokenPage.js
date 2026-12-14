@@ -30,7 +30,7 @@ class MyTokenPage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>My Token</title>
+ 			<title>আমার টোকেন</title>
  			<NavBar/>
 			<div className="user-page-main">
  			<MyToken/>

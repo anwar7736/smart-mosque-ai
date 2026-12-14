@@ -27,7 +27,7 @@ class DayWiseMealPage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>Day Wise Meal Report</title>
+ 			<title>দিনভিত্তিক খাবারের রিপোর্ট</title>
  			<NavBar/>
 			<div className="user-page-main">
  				<DayWiseMeal/>

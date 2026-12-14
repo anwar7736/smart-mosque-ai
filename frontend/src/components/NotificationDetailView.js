@@ -19,7 +19,7 @@ export default function NotificationDetailView({backTo}) {
         let active = true;
         if (!/^[1-9]\d*$/.test(String(notificationId || ''))) {
             setNotification(null);
-            setError('Notification not found.');
+            setError('বিজ্ঞপ্তিটি পাওয়া যায়নি।');
             setLoading(false);
             return () => {
                 active = false;
@@ -46,14 +46,14 @@ export default function NotificationDetailView({backTo}) {
     }, [notificationId]);
 
     if (loading) {
-        return <p className="notification-detail-status" role="status">Loading notification…</p>;
+        return <p className="notification-detail-status" role="status">বিজ্ঞপ্তি লোড হচ্ছে…</p>;
     }
 
     if (error || !notification) {
         return (
             <section className="notification-detail-shell">
-                <p className="field-error" role="alert">{error || 'Notification not found.'}</p>
-                <Link to={backTo} className="btn btn-outline-secondary">Back to notifications</Link>
+                <p className="field-error" role="alert">{error || 'বিজ্ঞপ্তিটি পাওয়া যায়নি।'}</p>
+                <Link to={backTo} className="btn btn-outline-secondary">বিজ্ঞপ্তির তালিকায় ফিরুন</Link>
             </section>
         );
     }
@@ -61,18 +61,18 @@ export default function NotificationDetailView({backTo}) {
     return (
         <section className="notification-detail-shell">
             <Link to={backTo} className="btn btn-sm btn-outline-secondary mb-3">
-                Back to notifications
+                বিজ্ঞপ্তির তালিকায় ফিরুন
             </Link>
             <article className="notification-detail-card">
                 <header className="notification-detail-header">
-                    <p className="notification-detail-eyebrow">Notification details</p>
+                    <p className="notification-detail-eyebrow">বিজ্ঞপ্তির বিবরণ</p>
                     <h1>{notification.msg_title}</h1>
                     <div className="notification-detail-meta">
-                        <span>From {notification.author_name}</span>
+                        <span>প্রেরক: {notification.author_name}</span>
                         <time>
                             {notification.create_date} · {notification.create_time}
                         </time>
-                        {notification.status && <span>Status: {notification.status}</span>}
+                        {notification.status && <span>অবস্থা: {notification.status}</span>}
                     </div>
                 </header>
                 <div

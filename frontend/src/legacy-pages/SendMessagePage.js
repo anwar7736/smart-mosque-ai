@@ -31,7 +31,7 @@ class SendMessagePage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 				<title>Send Message</title>
+ 				<title>বার্তা পাঠান</title>
  			<NavBar/>
 			<div className="user-page-main">
  				<SendMessage/>

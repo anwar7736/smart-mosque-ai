@@ -27,6 +27,6 @@ export async function downloadExcelFile({headers, rows, fileName = 'table-export
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
         console.error('Failed to export table as Excel:', error);
-        window.alert('Unable to download the Excel file. Please try again.');
+        window.alert('Excel ফাইল ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।');
     }
 }

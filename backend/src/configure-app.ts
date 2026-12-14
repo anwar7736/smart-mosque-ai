@@ -1,4 +1,5 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { BadRequestException, INestApplication, ValidationPipe } from '@nestjs/common';
+import { bengaliValidationMessages } from './common/bengali-validation';
 import helmet from 'helmet';
 
 export function configureApp(app: INestApplication) {
@@ -15,5 +16,10 @@ export function configureApp(app: INestApplication) {
     whitelist: true,
     forbidNonWhitelisted: true,
     transform: true,
+    exceptionFactory: (errors) => new BadRequestException({
+      statusCode: 400,
+      message: bengaliValidationMessages(errors),
+      error: 'Bad Request',
+    }),
   }));
 }

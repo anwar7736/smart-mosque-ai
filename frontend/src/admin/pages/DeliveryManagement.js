@@ -38,7 +38,7 @@ class DeliveryManagement extends Component {
             })
             .catch((error) => {
                 this.setState({loading: false});
-                cogoToast.error(getFormError(error, 'Unable to load delivery settings.'));
+                cogoToast.error(getFormError(error, 'ডেলিভারি সেটিংস লোড করা যায়নি।'));
             });
     }
 
@@ -47,7 +47,7 @@ class DeliveryManagement extends Component {
         const charge = Number(this.state.defaultCharge);
         const errors = {};
         if (!Number.isInteger(charge) || charge < 0 || charge > 1000000) {
-            errors.default_charge = 'Enter a whole amount between 0 and 1,000,000.';
+            errors.default_charge = '০ থেকে ১,০০০,০০০-এর মধ্যে একটি পূর্ণসংখ্যা লিখুন।';
         }
         this.setState({errors, formError: ''});
         if (Object.keys(errors).length) return;
@@ -59,7 +59,7 @@ class DeliveryManagement extends Component {
                     defaultCharge: String(data.default_charge),
                     savingCharge: false,
                 });
-                cogoToast.success('Default delivery charge updated.');
+                cogoToast.success('ডিফল্ট ডেলিভারি চার্জ হালনাগাদ হয়েছে।');
             })
             .catch((error) => {
                 const fieldErrors = getFieldErrors(error);
@@ -92,8 +92,8 @@ class DeliveryManagement extends Component {
         event.preventDefault();
         const {editingPartnerId, partnerName, partnerPhone, partnerStatus} = this.state;
         const errors = {};
-        if (!partnerName.trim()) errors.name = 'Enter the delivery partner name.';
-        if (!partnerPhone.trim()) errors.phone = 'Enter a contact number.';
+        if (!partnerName.trim()) errors.name = 'ডেলিভারি পার্টনারের নাম লিখুন।';
+        if (!partnerPhone.trim()) errors.phone = 'যোগাযোগ নম্বর লিখুন।';
         this.setState({errors, formError: ''});
         if (Object.keys(errors).length) return;
 
@@ -126,9 +126,9 @@ class DeliveryManagement extends Component {
         const columns = [
             {name: 'Partner', selector: 'name', sortable: true},
             {name: 'Mobile', selector: 'phone', sortable: true},
-            {name: 'Status', selector: 'status', sortable: true},
+            {name: 'অবস্থা', selector: 'status', sortable: true},
             {
-                name: 'Action',
+                name: 'কার্যক্রম',
                 selector: 'id',
                 sortable: false,
                 width: '72px',
@@ -149,17 +149,17 @@ class DeliveryManagement extends Component {
 
         return (
             <Fragment>
-                <SideBar title="Delivery management">
+                <SideBar title="ডেলিভারি ব্যবস্থাপনা">
                     <div className="container-fluid mt-4">
-                        <h3 className="heading-title text-center">Home delivery</h3>
+                        <h3 className="heading-title text-center">হোম ডেলিভারি</h3>
                         <p className="text-center text-muted">
-                            Manage the delivery fee and the partners available for this canteen.
+                            মসজিদের ডেলিভারি চার্জ ও উপলব্ধ ডেলিভারি সহযোগীরা পরিচালনা করুন।
                         </p>
                         <Card className="mb-4">
                             <Card.Body>
                                 <Form noValidate onSubmit={this.saveDefaultCharge}>
                                     <Form.Group className="mb-3" controlId="default-delivery-charge">
-                                        <Form.Label><b>Default delivery charge (TK)</b></Form.Label>
+                                        <Form.Label><b>ডিফল্ট ডেলিভারি চার্জ (টাকা)</b></Form.Label>
                                         <Form.Control
                                             type="number"
                                             min="0"
@@ -178,7 +178,7 @@ class DeliveryManagement extends Component {
                                         </Form.Control.Feedback>
                                     </Form.Group>
                                     <Button type="submit" variant="success" disabled={this.state.savingCharge}>
-                                        {this.state.savingCharge ? 'Saving...' : 'Save charge'}
+                                        {this.state.savingCharge ? 'সংরক্ষণ হচ্ছে...' : 'চার্জ সংরক্ষণ করুন'}
                                     </Button>
                                     {this.state.formError && !this.state.showPartnerModal && (
                                         <p className="field-error" role="alert">{this.state.formError}</p>
@@ -191,15 +191,15 @@ class DeliveryManagement extends Component {
                             <Card.Body>
                                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
                                     <div>
-                                        <h5 className="mb-1">Delivery partners</h5>
-                                        <p className="mb-0 text-muted">Inactive partners remain on older orders but cannot be assigned to new ones.</p>
+                                        <h5 className="mb-1">ডেলিভারি পার্টনার</h5>
+                                        <p className="mb-0 text-muted">নিষ্ক্রিয় পার্টনার পুরনো অর্ডারে থাকে, নতুন অর্ডারে তাকে নির্বাচন করা যাবে না।</p>
                                     </div>
                                     <Button variant="primary" onClick={() => this.openPartnerModal()}>
-                                        Add partner
+                                        পার্টনার যোগ করুন
                                     </Button>
                                 </div>
                                 {this.state.loading ? (
-                                    <p role="status">Loading delivery settings...</p>
+                                    <p role="status">ডেলিভারি সেটিংস লোড হচ্ছে...</p>
                                 ) : (
                                     <ResponsiveDataTable
                                         noHeader={true}
@@ -216,11 +216,11 @@ class DeliveryManagement extends Component {
                     <Modal centered show={this.state.showPartnerModal} onHide={this.closePartnerModal}>
                         <Form noValidate onSubmit={this.savePartner}>
                             <Modal.Header closeButton>
-                                <Modal.Title>{this.state.editingPartnerId ? 'Edit delivery partner' : 'Add delivery partner'}</Modal.Title>
+                                <Modal.Title>{this.state.editingPartnerId ? 'ডেলিভারি পার্টনার সম্পাদনা' : 'ডেলিভারি পার্টনার যোগ করুন'}</Modal.Title>
                             </Modal.Header>
                             <Modal.Body>
                                 <Form.Group className="mb-3" controlId="delivery-partner-name">
-                                    <Form.Label>Partner name</Form.Label>
+                                    <Form.Label>পার্টনারের নাম</Form.Label>
                                     <Form.Control
                                         value={this.state.partnerName}
                                         isInvalid={Boolean(this.state.errors.name)}
@@ -233,7 +233,7 @@ class DeliveryManagement extends Component {
                                     <Form.Control.Feedback type="invalid">{this.state.errors.name}</Form.Control.Feedback>
                                 </Form.Group>
                                 <Form.Group className="mb-3" controlId="delivery-partner-phone">
-                                    <Form.Label>Mobile number</Form.Label>
+                                    <Form.Label>মোবাইল নম্বর</Form.Label>
                                     <Form.Control
                                         value={this.state.partnerPhone}
                                         isInvalid={Boolean(this.state.errors.phone)}
@@ -247,13 +247,13 @@ class DeliveryManagement extends Component {
                                 </Form.Group>
                                 {this.state.editingPartnerId && (
                                     <Form.Group className="mb-3" controlId="delivery-partner-status">
-                                        <Form.Label>Status</Form.Label>
+                                        <Form.Label>অবস্থা</Form.Label>
                                         <Form.Select
                                             value={this.state.partnerStatus}
                                             onChange={(event) => this.setState({partnerStatus: event.target.value})}
                                         >
-                                            <option value="active">Active</option>
-                                            <option value="inactive">Inactive</option>
+                                            <option value="active">সক্রিয়</option>
+                                            <option value="inactive">নিষ্ক্রিয়</option>
                                         </Form.Select>
                                     </Form.Group>
                                 )}
@@ -261,10 +261,10 @@ class DeliveryManagement extends Component {
                             </Modal.Body>
                             <Modal.Footer>
                                 <Button variant="danger" onClick={this.closePartnerModal} disabled={this.state.savingPartner}>
-                                    Cancel
+                                    বাতিল
                                 </Button>
                                 <Button type="submit" variant="success" disabled={this.state.savingPartner}>
-                                    {this.state.savingPartner ? 'Saving...' : 'Save partner'}
+                                    {this.state.savingPartner ? 'সংরক্ষণ হচ্ছে...' : 'পার্টনার সংরক্ষণ করুন'}
                                 </Button>
                             </Modal.Footer>
                         </Form>

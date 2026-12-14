@@ -35,8 +35,8 @@ ChangePassword=async (e)=>{
 
 	const errors = {};
 	if (!old_pass) errors.old_pass = 'Enter your current password.';
-	if (!new_pass) errors.new_pass = 'Enter a new password.';
-	else if (new_pass.length < 8) errors.new_pass = 'Password must be at least 8 characters.';
+	if (!new_pass) errors.new_pass = 'নতুন পাসওয়ার্ড লিখুন।';
+	else if (new_pass.length < 8) errors.new_pass = 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।';
 	if (!confirm_pass) errors.confirm_pass = 'Confirm your new password.';
 	else if (new_pass !== confirm_pass) errors.confirm_pass = 'Passwords do not match.';
 	this.setState({errors, formError: ''});
@@ -51,7 +51,7 @@ ChangePassword=async (e)=>{
                  .then(async response=>{
                    if(response.status===200 && response.data===1)
                    {
-                   		cogoToast.success('Password Changed Successfully');
+                   		cogoToast.success('পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে');
 						await signOut({redirect: false});
 						localStorage.clear();
 						this.setState({redirectStatus: true});
@@ -69,7 +69,7 @@ ChangePassword=async (e)=>{
 						this.setState({
 							updateBtn: 'Update Password',
 							isDisabled: false,
-							formError: 'The password could not be updated. Please try again.',
+							formError: 'পাসওয়ার্ড হালনাগাদ করা যায়নি। আবার চেষ্টা করুন।',
 						});
                    }
                  })
@@ -89,20 +89,20 @@ ChangePassword=async (e)=>{
  			{this.state.redirectStatus && <Navigate to="/login" replace />}
  			<div className="container mt-4 col-lg-5 col-md-5 col-sm-8 col-xs-12 animated zoomIn">
  						<Form onSubmit={this.ChangePassword}>
- 								<h2 className="text-center text-danger">Change Password</h2>
+ 								<h2 className="text-center text-danger">পাসওয়ার্ড পরিবর্তন</h2>
 						  <Form.Group controlId="formBasicPassword">
-						    <Form.Label>Enter Old Password</Form.Label>
-						    <PasswordField value={this.state.old_pass} isInvalid={Boolean(this.state.errors.old_pass)} aria-invalid={Boolean(this.state.errors.old_pass)} onChange={(e)=>{this.setState({old_pass:e.target.value, errors: {...this.state.errors, old_pass: ''}, formError: ''})}} placeholder="Enter old password" />
+						    <Form.Label>পুরোনো পাসওয়ার্ড লিখুন</Form.Label>
+						    <PasswordField value={this.state.old_pass} isInvalid={Boolean(this.state.errors.old_pass)} aria-invalid={Boolean(this.state.errors.old_pass)} onChange={(e)=>{this.setState({old_pass:e.target.value, errors: {...this.state.errors, old_pass: ''}, formError: ''})}} placeholder="পুরোনো পাসওয়ার্ড লিখুন" />
 							{this.state.errors.old_pass && <Form.Control.Feedback type="invalid">{this.state.errors.old_pass}</Form.Control.Feedback>}
 						  </Form.Group>
 						  <Form.Group controlId="formBasicPassword">
-						    <Form.Label>Enter New Password</Form.Label>
-						    <PasswordField value={this.state.new_pass} isInvalid={Boolean(this.state.errors.new_pass)} aria-invalid={Boolean(this.state.errors.new_pass)} onChange={(e)=>{this.setState({new_pass:e.target.value, errors: {...this.state.errors, new_pass: '', confirm_pass: ''}, formError: ''})}} placeholder="Enter new password" />
+						    <Form.Label>নতুন পাসওয়ার্ড লিখুন</Form.Label>
+						    <PasswordField value={this.state.new_pass} isInvalid={Boolean(this.state.errors.new_pass)} aria-invalid={Boolean(this.state.errors.new_pass)} onChange={(e)=>{this.setState({new_pass:e.target.value, errors: {...this.state.errors, new_pass: '', confirm_pass: ''}, formError: ''})}} placeholder="নতুন পাসওয়ার্ড লিখুন" />
 							{this.state.errors.new_pass && <Form.Control.Feedback type="invalid">{this.state.errors.new_pass}</Form.Control.Feedback>}
 						  </Form.Group>
 						  <Form.Group controlId="formPassword">
-						  <Form.Label>Enter Confirm New Password</Form.Label>
-						    <PasswordField value={this.state.confirm_pass} isInvalid={Boolean(this.state.errors.confirm_pass)} aria-invalid={Boolean(this.state.errors.confirm_pass)} onChange={(e)=>{this.setState({confirm_pass:e.target.value, errors: {...this.state.errors, confirm_pass: ''}, formError: ''})}} placeholder="Re-type new password" />
+						  <Form.Label>নতুন পাসওয়ার্ড আবার লিখুন</Form.Label>
+						    <PasswordField value={this.state.confirm_pass} isInvalid={Boolean(this.state.errors.confirm_pass)} aria-invalid={Boolean(this.state.errors.confirm_pass)} onChange={(e)=>{this.setState({confirm_pass:e.target.value, errors: {...this.state.errors, confirm_pass: ''}, formError: ''})}} placeholder="নতুন পাসওয়ার্ড আবার লিখুন" />
 							{this.state.errors.confirm_pass && <Form.Control.Feedback type="invalid">{this.state.errors.confirm_pass}</Form.Control.Feedback>}
 						  </Form.Group>
 						  {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
@@ -110,7 +110,7 @@ ChangePassword=async (e)=>{
 						  {this.state.updateBtn}
 						  </Button><br/>
 						    <Link to="/">
-						    <p className="forget-pass">Back to Home</p>
+						    <p className="forget-pass">হোমে ফিরে যান</p>
 						    </Link>
 						</Form><br/><br/>
  			</div>

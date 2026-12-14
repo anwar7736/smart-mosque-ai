@@ -35,7 +35,7 @@ export default function MosquePlatformBackups() {
     } catch (cause) {
       console.error('Unable to sign out:', cause);
       setSigningOut(false);
-      cogoToast.error('Unable to sign out. Please try again.');
+      cogoToast.error('সাইন আউট করা যায়নি। আবার চেষ্টা করুন।');
     }
   }
 
@@ -46,11 +46,11 @@ export default function MosquePlatformBackups() {
       const response = await fetch('/api/mosque/platform/backups', { cache: 'no-store' });
       const data: unknown = await response.json();
       if (!response.ok || !Array.isArray(data)) {
-        throw new Error(readMessage(data, 'Could not load backups.'));
+        throw new Error(readMessage(data, 'ব্যাকআপের তালিকা লোড করা যায়নি।'));
       }
       setBackups(data.filter(isBackup));
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Could not load backups.';
+      const message = cause instanceof Error ? cause.message : 'ব্যাকআপের তালিকা লোড করা যায়নি।';
       setError(message);
       cogoToast.error(message);
     } finally {
@@ -67,11 +67,11 @@ export default function MosquePlatformBackups() {
     try {
       const response = await fetch('/api/mosque/platform/backups', { method: 'POST' });
       const result: unknown = await response.json();
-      if (!response.ok) throw new Error(readMessage(result, 'Backup could not be created.'));
-      cogoToast.success('Database and uploaded files backup created successfully.');
+      if (!response.ok) throw new Error(readMessage(result, 'ব্যাকআপ তৈরি করা যায়নি।'));
+      cogoToast.success('ডেটাবেস ও আপলোড করা ফাইলের ব্যাকআপ তৈরি হয়েছে।');
       await loadBackups();
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Backup could not be created.';
+      const message = cause instanceof Error ? cause.message : 'ব্যাকআপ তৈরি করা যায়নি।';
       setError(message);
       cogoToast.error(message);
     } finally {
@@ -82,9 +82,9 @@ export default function MosquePlatformBackups() {
   async function deleteBackup(backup: Backup) {
     if (deletingId) return;
     const confirmed = await confirmAction({
-      title: `Delete ${backup.name}?`,
-      text: 'This backup archive will be permanently deleted and cannot be restored.',
-      confirmButtonText: 'Delete backup',
+      title: `${backup.name} মুছুন?`,
+      text: 'এই ব্যাকআপ স্থায়ীভাবে মুছে যাবে এবং পরে আর ফিরিয়ে আনা যাবে না।',
+      confirmButtonText: 'ব্যাকআপ মুছুন',
     });
     if (!confirmed) return;
 
@@ -96,12 +96,12 @@ export default function MosquePlatformBackups() {
       });
       if (!response.ok) {
         const result: unknown = await response.json();
-        throw new Error(readMessage(result, 'Backup could not be deleted.'));
+        throw new Error(readMessage(result, 'ব্যাকআপ মুছে ফেলা যায়নি।'));
       }
       setBackups((current) => current.filter((item) => item.id !== backup.id));
-      cogoToast.success('Backup deleted successfully.');
+      cogoToast.success('ব্যাকআপ মুছে ফেলা হয়েছে।');
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Backup could not be deleted.';
+      const message = cause instanceof Error ? cause.message : 'ব্যাকআপ মুছে ফেলা যায়নি।';
       setError(message);
       cogoToast.error(message);
     } finally {
@@ -116,11 +116,11 @@ export default function MosquePlatformBackups() {
       sortable: false,
       width: '64px',
     },
-    { name: 'Backup Name', selector: (backup: Backup) => backup.name, sortable: true },
-    { name: 'Date', selector: (backup: Backup) => backup.createdAt, sortable: true, format: (backup: Backup) => formatDate(backup.createdAt) },
-    { name: 'Size', selector: (backup: Backup) => backup.sizeBytes, sortable: true, format: (backup: Backup) => formatBytes(backup.sizeBytes) },
+    { name: 'ব্যাকআপের নাম', selector: (backup: Backup) => backup.name, sortable: true },
+    { name: 'তারিখ', selector: (backup: Backup) => backup.createdAt, sortable: true, format: (backup: Backup) => formatDate(backup.createdAt) },
+    { name: 'আকার', selector: (backup: Backup) => backup.sizeBytes, sortable: true, format: (backup: Backup) => formatBytes(backup.sizeBytes) },
     {
-      name: 'Actions',
+      name: 'করণীয়',
       selector: (backup: Backup) => backup.id,
       sortable: false,
       exportable: false,
@@ -130,8 +130,8 @@ export default function MosquePlatformBackups() {
           <a
             className="table-action-button table-action-success"
             href={`/api/mosque/platform/backups/${encodeURIComponent(backup.id)}/download`}
-            title={`Download ${backup.name}`}
-            aria-label={`Download ${backup.name}`}
+            title={`${backup.name} ডাউনলোড করুন`}
+            aria-label={`${backup.name} ডাউনলোড করুন`}
           >
             <FontAwesomeIcon icon={faDownload} aria-hidden="true" />
           </a>
@@ -140,8 +140,8 @@ export default function MosquePlatformBackups() {
             className="table-action-button table-action-danger"
             onClick={() => void deleteBackup(backup)}
             disabled={Boolean(deletingId)}
-            title={deletingId === backup.id ? 'Deleting backup' : `Delete ${backup.name}`}
-            aria-label={deletingId === backup.id ? 'Deleting backup' : `Delete ${backup.name}`}
+            title={deletingId === backup.id ? 'ব্যাকআপ মুছে ফেলা হচ্ছে' : `${backup.name} মুছুন`}
+            aria-label={deletingId === backup.id ? 'ব্যাকআপ মুছে ফেলা হচ্ছে' : `${backup.name} মুছুন`}
           >
             <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
           </button>
@@ -155,24 +155,24 @@ export default function MosquePlatformBackups() {
       <header className="mosque-workspace-topbar">
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>
         <nav>
-          <Link href="/platform">Mosque workspaces</Link>
-          <Link href="/platform/backups" aria-current="page">Backup</Link>
-          <button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
+          <Link href="/platform">মসজিদ ওয়ার্কস্পেস</Link>
+          <Link href="/platform/backups" aria-current="page">ব্যাকআপ</Link>
+          <button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>{signingOut ? 'সাইন আউট হচ্ছে…' : 'সাইন আউট'}</button>
         </nav>
       </header>
       <div className="mosque-platform-content">
         <div className="mosque-workspace-title">
-          <div><p className="mosque-eyebrow">Platform administration</p><h1>Database backups</h1></div>
+          <div><p className="mosque-eyebrow">প্ল্যাটফর্ম প্রশাসন</p><h1>ডেটাবেস ব্যাকআপ</h1></div>
         </div>
         <p className="mosque-backup-warning">
-          Backups are stored on this server. Download them and keep an off-server copy to protect against server or disk failure.
+          ব্যাকআপ এই সার্ভারে রাখা হয়। সার্ভার বা ডিস্ক নষ্ট হলে তথ্য রক্ষার জন্য ব্যাকআপ ডাউনলোড করে অন্য জায়গায়ও সংরক্ষণ করুন।
         </p>
         {error && <p className="mosque-inline-error" role="alert">{error}</p>}
 
         <section className="mosque-panel-card mosque-backup-panel">
           <div className="mosque-backup-heading">
-            <h2>Backup archive list</h2>
-            <span>{backups.length} backup{backups.length === 1 ? '' : 's'}</span>
+            <h2>ব্যাকআপের তালিকা</h2>
+            <span>{backups.length}টি ব্যাকআপ</span>
           </div>
           <ResponsiveDataTable
             columns={columns}
@@ -180,9 +180,9 @@ export default function MosquePlatformBackups() {
             keyField="id"
             paginationPerPage={10}
             hideExports
-            searchLabel="Search backups"
-            searchPlaceholder="Search backup name"
-            noDataComponent={loading ? 'Loading backups…' : 'No backups found.'}
+            searchLabel="ব্যাকআপ খুঁজুন"
+            searchPlaceholder="ব্যাকআপের নাম লিখে খুঁজুন"
+            noDataComponent={loading ? 'ব্যাকআপ লোড হচ্ছে…' : 'কোনো ব্যাকআপ পাওয়া যায়নি।'}
             toolbarAction={(
               <button
                 type="button"
@@ -191,7 +191,7 @@ export default function MosquePlatformBackups() {
                 className="platform-backup-create-button"
               >
                 <FontAwesomeIcon icon={faDatabase} aria-hidden="true" />
-                {creating ? 'Creating…' : 'Backup Now'}
+                {creating ? 'তৈরি হচ্ছে…' : 'এখনই ব্যাকআপ নিন'}
               </button>
             )}
           />

@@ -27,7 +27,7 @@ state = {
  render(){
  	return(
  		<Fragment>
- 			<title>Notification</title>
+ 			<title>বিজ্ঞপ্তি</title>
  			<NavBar/>
 			<div className="user-page-main">
  				<AdminNotification/>

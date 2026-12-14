@@ -29,6 +29,7 @@ const publicPostRoutes = new Set([
   'member/register',
   'login/tenant-options',
   'auth/tenant-options',
+  'auth/platform-login-options',
   'auth/initial-admin-invite/verify',
   'auth/initial-admin-invite/accept',
   'auth/password-reset/send-otp',
@@ -53,11 +54,11 @@ async function proxyRequest(
   const isBroadcastAuth = routeKey === 'broadcasting/auth' && method === 'POST';
 
   if (!path.length || !path.every((segment) => /^[A-Za-z0-9_-]+$/.test(segment))) {
-    return NextResponse.json({ message: 'Not found.' }, { status: 404 });
+    return NextResponse.json({ message: 'তথ্য পাওয়া যায়নি।' }, { status: 404 });
   }
 
   if (!allowedMethods.has(method)) {
-    return NextResponse.json({ message: 'Method not allowed.' }, { status: 405 });
+    return NextResponse.json({ message: 'এই পদ্ধতিতে অনুরোধ করা যাবে না।' }, { status: 405 });
   }
 
   const isPublic =
@@ -110,7 +111,7 @@ async function proxyRequest(
     routeKey === 'broadcasting/config' || routeKey === 'push/vapid-public-key'
   );
   if (!isPublic && !isPlatformRoute && sessionToken?.role === 'platform_admin') {
-    return NextResponse.json({ message: 'A tenant account is required.' }, { status: 403 });
+    return NextResponse.json({ message: 'মসজিদ অ্যাকাউন্ট প্রয়োজন।' }, { status: 403 });
   }
   const requestedTenantSlug = request.headers.get('x-tenant-slug');
   const sessionTenantSlug = typeof sessionToken?.tenantSlug === 'string'
@@ -126,7 +127,7 @@ async function proxyRequest(
     requestedTenantSlug &&
     requestedTenantSlug !== sessionTenantSlug
   ) {
-    return NextResponse.json({ message: 'The session is limited to its tenant.' }, { status: 403 });
+    return NextResponse.json({ message: 'এই সেশনটি নির্ধারিত মসজিদের জন্য সীমাবদ্ধ।' }, { status: 403 });
   }
   if (
     !isPublic &&
@@ -135,7 +136,7 @@ async function proxyRequest(
     request.headers.get('x-tenant-slug') &&
     request.headers.get('x-tenant-slug') !== tenantSlug
   ) {
-    return NextResponse.json({ message: 'The impersonation session is limited to its tenant.' }, { status: 403 });
+    return NextResponse.json({ message: 'এই সেশনটি নির্ধারিত মসজিদের জন্য সীমাবদ্ধ।' }, { status: 403 });
   }
   if (!tenantSlug && !isPlatformRoute && !isTenantRegistration) {
     const queryTenant = request.nextUrl.searchParams.get('tenant');
@@ -148,13 +149,13 @@ async function proxyRequest(
 
   if (!isPublic && !apiToken) {
     return NextResponse.json(
-      { message: 'Unauthenticated.' },
+      { message: 'সাইন ইন করা হয়নি।' },
       { status: 401, headers: { 'Cache-Control': 'no-store' } }
     );
   }
   if (!isPlatformRoute && !isTenantRegistration && !isTenantSignupVerification && !isMemberSignup && !isPublicTenantDirectory && !isPublicLoginTenantOptions && !isTenantlessPublicSetting && !tenantSlug) {
     return NextResponse.json(
-      { message: 'A tenant slug is required.' },
+      { message: 'মসজিদের ঠিকানা প্রয়োজন।' },
       { status: 400, headers: { 'Cache-Control': 'no-store' } }
     );
   }
@@ -209,7 +210,7 @@ async function proxyRequest(
         );
       }
       if (!endResponse.ok) {
-        return NextResponse.json({ message: 'Could not end impersonation.' }, { status: endResponse.status });
+        return NextResponse.json({ message: 'অন্য অ্যাকাউন্টের সেশন শেষ করা যায়নি।' }, { status: endResponse.status });
       }
       const response = NextResponse.json(1, { headers: { 'Cache-Control': 'no-store, private' } });
       response.cookies.delete(IMPERSONATION_COOKIE);
@@ -219,7 +220,7 @@ async function proxyRequest(
         'API backend impersonation logout failed:',
         error instanceof Error ? error.message : 'Unknown error'
       );
-      return NextResponse.json({ message: 'The API service is unavailable.' }, { status: 502 });
+      return NextResponse.json({ message: 'এপিআই সেবা সাময়িকভাবে পাওয়া যাচ্ছে না।' }, { status: 502 });
     }
   }
 
@@ -249,7 +250,7 @@ async function proxyRequest(
     );
 
     return NextResponse.json(
-      { message: 'The API service is unavailable.' },
+      { message: 'এপিআই সেবা সাময়িকভাবে পাওয়া যাচ্ছে না।' },
       { status: 502, headers: { 'Cache-Control': 'no-store' } }
     );
   }

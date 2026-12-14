@@ -34,19 +34,19 @@ export default function PlatformTenants() {
     setTenantsLoading(true);
     fetch(`/api/backend/platform/tenants?page=${tenantPage}`, { cache: 'no-store' })
       .then(async (response) => {
-        if (!response.ok) throw new Error('Could not load canteens.');
+        if (!response.ok) throw new Error('মসজিদসমূহ লোড করা যায়নি।');
         return response.json();
       })
       .then((result) => {
         if (!active) return;
-        if (!Array.isArray(result.data)) throw new Error('The canteens response was invalid.');
+        if (!Array.isArray(result.data)) throw new Error('মসজিদসমূহের উত্তর সঠিক নয়।');
         setTenants(result.data);
         setTenantLastPage(typeof result.last_page === 'number' ? result.last_page : 1);
         setTenantTotal(typeof result.total === 'number' ? result.total : result.data.length);
         setError('');
       })
       .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : 'Could not load canteens.');
+        if (active) setError(reason instanceof Error ? reason.message : 'মসজিদসমূহ লোড করা যায়নি।');
       })
       .finally(() => {
         if (active) setTenantsLoading(false);
@@ -59,11 +59,11 @@ export default function PlatformTenants() {
   async function updateTenantStatus(tenant: Tenant) {
     const status = tenant.status === 'active' ? 'suspended' : 'active';
     const confirmed = await confirmAction({
-      title: `${status === 'suspended' ? 'Suspend' : 'Reactivate'} ${tenant.name}?`,
+      title: `${status === 'suspended' ? 'স্থগিত করুন' : 'পুনরায় সক্রিয় করুন'} ${tenant.name}?`,
       text: status === 'suspended'
-        ? 'Members of this canteen will no longer be able to use their workspace.'
-        : 'Members of this canteen will be able to use their workspace again.',
-      confirmButtonText: status === 'suspended' ? 'Suspend canteen' : 'Reactivate canteen',
+        ? 'এই মসজিদের সদস্যরা আর ওয়ার্কস্পেস ব্যবহার করতে পারবে না।'
+        : 'এই মসজিদের সদস্যরা আবার ওয়ার্কস্পেস ব্যবহার করতে পারবে।',
+      confirmButtonText: status === 'suspended' ? 'মসজিদ স্থগিত করুন' : 'মসজিদ পুনরায় সক্রিয় করুন',
     });
     if (!confirmed) return;
 
@@ -75,24 +75,24 @@ export default function PlatformTenants() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
       });
-      if (!response.ok) throw new Error('Could not update tenant status.');
+      if (!response.ok) throw new Error('মসজিদের অবস্থা আপডেট করা যায়নি।');
       setTenants((current) => current.map((item) => (
         item.id === tenant.id ? { ...item, status } : item
       )));
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : 'Could not update tenant status.');
+      setError(reason instanceof Error ? reason.message : 'মসজিদের অবস্থা আপডেট করা যায়নি।');
     } finally {
       setPendingTenantId(null);
     }
   }
 
   const tenantColumns = [
-    { name: 'Canteen', selector: (tenant: Tenant) => tenant.name, sortable: true },
-    { name: 'Slug', selector: (tenant: Tenant) => `/t/${tenant.slug}`, sortable: true },
-    { name: 'Users', selector: (tenant: Tenant) => tenant.users_count, sortable: true },
-    { name: 'Status', selector: (tenant: Tenant) => tenant.status, sortable: true },
+    { name: 'মসজিদ', selector: (tenant: Tenant) => tenant.name, sortable: true },
+    { name: 'স্লাগ', selector: (tenant: Tenant) => `/t/${tenant.slug}`, sortable: true },
+    { name: 'ব্যবহারকারী', selector: (tenant: Tenant) => tenant.users_count, sortable: true },
+    { name: 'অবস্থা', selector: (tenant: Tenant) => tenant.status, sortable: true },
     {
-      name: 'Actions',
+      name: 'পদক্ষেপ',
       selector: (tenant: Tenant) => tenant.id,
       sortable: false,
       exportable: false,
@@ -103,8 +103,8 @@ export default function PlatformTenants() {
           <Link
             className="table-action-button table-action-success"
             href={`/platform/tenants/${tenant.id}`}
-            title={`Manage ${tenant.name}`}
-            aria-label={`Manage ${tenant.name}`}
+            title={`${tenant.name} পরিচালনা করুন`}
+            aria-label={`${tenant.name} পরিচালনা করুন`}
           >
             <FontAwesomeIcon icon={faArrowUpRightFromSquare} aria-hidden="true" />
           </Link>
@@ -114,11 +114,11 @@ export default function PlatformTenants() {
             onClick={() => void updateTenantStatus(tenant)}
             disabled={pendingTenantId === tenant.id}
             title={pendingTenantId === tenant.id
-              ? 'Updating tenant status'
-              : tenant.status === 'active' ? 'Suspend canteen' : 'Reactivate canteen'}
+              ? 'মসজিদের অবস্থা আপডেট হচ্ছে'
+              : tenant.status === 'active' ? 'মসজিদ স্থগিত করুন' : 'মসজিদ পুনরায় সক্রিয় করুন'}
             aria-label={pendingTenantId === tenant.id
-              ? 'Updating tenant status'
-              : tenant.status === 'active' ? 'Suspend canteen' : 'Reactivate canteen'}
+              ? 'মসজিদের অবস্থা আপডেট হচ্ছে'
+              : tenant.status === 'active' ? 'মসজিদ স্থগিত করুন' : 'মসজিদ পুনরায় সক্রিয় করুন'}
           >
             <FontAwesomeIcon icon={tenant.status === 'active' ? faPause : faPlay} aria-hidden="true" />
           </button>
@@ -132,32 +132,32 @@ export default function PlatformTenants() {
       <div className="platform-panel">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">Workspace directory</p>
-            <h1 className="m-0 text-2xl font-extrabold">Tenant workspaces</h1>
+            <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">ওয়ার্কস্পেস ডিরেক্টরি</p>
+            <h1 className="m-0 text-2xl font-extrabold">মসজিদ ওয়ার্কস্পেস</h1>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <select
               className="platform-filter"
               value={tenantStatus}
               onChange={(event) => setTenantStatus(event.target.value)}
-              aria-label="Filter by canteen status"
+              aria-label="মসজিদের অবস্থা অনুযায়ী ফিল্টার করুন"
             >
-              <option value="all">All statuses</option>
-              <option value="active">Active</option>
-              <option value="suspended">Suspended</option>
+              <option value="all">সকল অবস্থা</option>
+              <option value="active">সক্রিয়</option>
+              <option value="suspended">স্থগিত</option>
             </select>
             <Link
               className="platform-hero-action inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-bold"
               href="/platform/tenants/new"
             >
               <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
-              Create canteen
+              মসজিদ তৈরি করুন
             </Link>
           </div>
         </div>
         {error && <p className="mb-5 rounded-xl bg-red-950 px-4 py-3 text-red-200" role="alert">{error}</p>}
         {tenantsLoading ? (
-          <p className="py-6 text-slate-500" role="status">Loading canteens…</p>
+          <p className="py-6 text-slate-500" role="status">মসজিদ লোড হচ্ছে…</p>
         ) : (
           <ResponsiveDataTable
             columns={tenantColumns}
@@ -168,7 +168,7 @@ export default function PlatformTenants() {
           />
         )}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
-          <span>Showing {visibleTenants.length} of {tenants.length} on this page · {tenantTotal} total</span>
+          <span>এই পৃষ্ঠায় {tenants.length}-এর মধ্যে {visibleTenants.length}টি দেখানো হচ্ছে · সর্বমোট {tenantTotal}টি</span>
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -176,16 +176,16 @@ export default function PlatformTenants() {
               onClick={() => setTenantPage((current) => Math.max(1, current - 1))}
               disabled={tenantsLoading || tenantPage <= 1}
             >
-              Previous
+              পূর্ববর্তী
             </button>
-            <span>Page {tenantPage} of {tenantLastPage}</span>
+            <span>পৃষ্ঠা {tenantPage} / {tenantLastPage}</span>
             <button
               type="button"
               className="rounded-xl border border-slate-700 px-3 py-2 font-bold disabled:opacity-50"
               onClick={() => setTenantPage((current) => Math.min(tenantLastPage, current + 1))}
               disabled={tenantsLoading || tenantPage >= tenantLastPage}
             >
-              Next
+              পরবর্তী
             </button>
           </div>
         </div>

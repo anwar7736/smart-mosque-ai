@@ -22,13 +22,13 @@ import AssistantWidget from '../AssistantWidget';
 import { subscribeToAppRealtime } from '../../lib/app-realtime';
 
 const navigation = [
-  { href: '/platform', label: 'Overview', icon: faHouse },
-  { href: '/platform/tenants', label: 'Tenants', icon: faBuilding },
-  { href: '/platform/plans', label: 'Plans', icon: faLayerGroup },
-  { href: '/platform/payments', label: 'Payments', icon: faCreditCard },
-  { href: '/platform/notifications', label: 'Notifications', icon: faBell },
-  { href: '/platform/support', label: 'Support inbox', icon: faLifeRing },
-  { href: '/platform/settings', label: 'Settings', icon: faSliders },
+  { href: '/platform', label: 'এক নজরে', icon: faHouse },
+  { href: '/platform/tenants', label: 'মসজিদসমূহ', icon: faBuilding },
+  { href: '/platform/plans', label: 'প্যাকেজসমূহ', icon: faLayerGroup },
+  { href: '/platform/payments', label: 'পেমেন্ট', icon: faCreditCard },
+  { href: '/platform/notifications', label: 'নোটিফিকেশন', icon: faBell },
+  { href: '/platform/support', label: 'সহায়তা ইনবক্স', icon: faLifeRing },
+  { href: '/platform/settings', label: 'সেটিংস', icon: faSliders },
 ];
 
 export default function PlatformShell({ children }: { children: ReactNode }) {
@@ -45,7 +45,7 @@ export default function PlatformShell({ children }: { children: ReactNode }) {
       if (!response.ok) {
         const message = result && typeof result === 'object' && 'message' in result
           ? String(result.message)
-          : 'Unable to load support unread count.';
+          : 'অপঠিত সহায়তা বার্তার সংখ্যা লোড করা যায়নি।';
         throw new Error(message);
       }
       if (
@@ -56,11 +56,11 @@ export default function PlatformShell({ children }: { children: ReactNode }) {
         || !Number.isSafeInteger(result.unread_count)
         || result.unread_count < 0
       ) {
-        throw new Error('The support unread count response was invalid.');
+        throw new Error('সহায়তা বার্তার সংখ্যা সম্পর্কিত উত্তরটি সঠিক নয়।');
       }
       setSupportUnreadCount(result.unread_count);
     } catch (error) {
-      console.error('Unable to load platform support unread count:', error);
+      console.error('প্ল্যাটফর্ম সহায়তা বার্তার সংখ্যা লোড করা যায়নি:', error);
     }
   }, []);
 
@@ -113,22 +113,22 @@ export default function PlatformShell({ children }: { children: ReactNode }) {
       await signOut({ redirect: false });
       router.replace('/platform/login');
     } catch (error) {
-      console.error('Unable to sign out:', error);
+      console.error('সাইন আউট করা যায়নি:', error);
       setSigningOut(false);
     }
   }
 
   return (
     <>
-      <aside className={`admin-sidebar ${sidebarOpen ? 'is-open' : ''}`} aria-label="Platform navigation">
+      <aside className={`admin-sidebar ${sidebarOpen ? 'is-open' : ''}`} aria-label="প্ল্যাটফর্ম নেভিগেশন">
         <div className="brand-lockup">
           <div className="brand-mark" aria-hidden="true">C</div>
           <div className="min-w-0">
             <div className="brand-title">Smart MosqueAI</div>
-            <div className="brand-subtitle">Platform administration</div>
+            <div className="brand-subtitle">প্ল্যাটফর্ম প্রশাসন</div>
           </div>
         </div>
-        <div className="sidebar-section-label">Platform</div>
+        <div className="sidebar-section-label">প্ল্যাটফর্ম</div>
         <nav className="sidebar-nav">
           {navigation.map(({ href, label, icon }) => (
             <Link
@@ -145,7 +145,7 @@ export default function PlatformShell({ children }: { children: ReactNode }) {
               <FontAwesomeIcon icon={icon} aria-hidden="true" />
               <span>{label}</span>
               {href === '/platform/support' && supportUnreadCount > 0 && (
-                <span className="support-unread-nav-badge" aria-label={`${supportUnreadCount} unread messages`}>
+                <span className="support-unread-nav-badge" aria-label={`${supportUnreadCount}টি অপঠিত বার্তা`}>
                   {supportUnreadCount > 99 ? '99+' : supportUnreadCount}
                 </span>
               )}
@@ -153,8 +153,8 @@ export default function PlatformShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-footer">
-          <div className="font-semibold text-slate-200">Platform admin</div>
-          <div className="mt-1">All tenant workspaces</div>
+          <div className="font-semibold text-slate-200">প্ল্যাটফর্ম অ্যাডমিন</div>
+          <div className="mt-1">সকল মসজিদ ওয়ার্কস্পেস</div>
         </div>
       </aside>
 
@@ -162,7 +162,7 @@ export default function PlatformShell({ children }: { children: ReactNode }) {
         type="button"
         className={`admin-sidebar-backdrop ${sidebarOpen ? 'is-open' : ''}`}
         onClick={() => setSidebarOpen(false)}
-        aria-label="Close platform navigation"
+        aria-label="প্ল্যাটফর্ম নেভিগেশন বন্ধ করুন"
       />
 
       <header className="admin-topbar">
@@ -170,13 +170,13 @@ export default function PlatformShell({ children }: { children: ReactNode }) {
           type="button"
           className="admin-sidebar-toggle"
           onClick={() => setSidebarOpen((current) => !current)}
-          aria-label="Open platform navigation"
+          aria-label="প্ল্যাটফর্ম নেভিগেশন খুলুন"
         >
           <FontAwesomeIcon icon={faBars} aria-hidden="true" />
         </button>
         <div className="min-w-0">
-          <div className="topbar-shop">Platform administration</div>
-          <div className="topbar-caption truncate">Smart MosqueAI platform</div>
+          <div className="topbar-shop">প্ল্যাটফর্ম প্রশাসন</div>
+          <div className="topbar-caption truncate">স্মার্ট মসজিদএআই প্ল্যাটফর্ম</div>
         </div>
         <BrowserPushToggle panel="platform" />
         <button
@@ -184,10 +184,10 @@ export default function PlatformShell({ children }: { children: ReactNode }) {
           className="platform-signout ml-auto disabled:opacity-60"
           onClick={handleSignOut}
           disabled={signingOut}
-          aria-label={signingOut ? 'Signing out' : 'Sign out'}
+          aria-label={signingOut ? 'সাইন আউট হচ্ছে' : 'সাইন আউট'}
         >
           <FontAwesomeIcon icon={faPowerOff} aria-hidden="true" />
-          <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
+          <span>{signingOut ? 'সাইন আউট হচ্ছে…' : 'সাইন আউট'}</span>
         </button>
       </header>
 

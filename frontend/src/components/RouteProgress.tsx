@@ -113,7 +113,7 @@ export function RouteProgressBar({ routeKey, enabled = true }: RouteProgressBarP
     <div
       className={`route-progress${visible ? ' route-progress--visible' : ''}`}
       role="progressbar"
-      aria-label="Page navigation"
+      aria-label="পাতা নেভিগেশন"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={progress}

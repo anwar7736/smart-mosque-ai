@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import cogoToast from '../../utils/cogoToast';
 
 type MosqueSummary = {
@@ -49,6 +49,27 @@ export default function MosquePublicHome() {
   const [assistantQuestionError, setAssistantQuestionError] = useState('');
   const [assistantBusy, setAssistantBusy] = useState(false);
   const [listening, setListening] = useState(false);
+  const [aiAssistantEnabled, setAiAssistantEnabled] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/mosque/public/settings', { cache: 'no-store' })
+      .then(async (response) => {
+        const result: unknown = await response.json().catch(() => null);
+        if (!response.ok || !result || typeof result !== 'object' || !('aiAssistantEnabled' in result)
+          || typeof result.aiAssistantEnabled !== 'boolean') {
+          throw new Error(readMessage(result, 'সহকারীর সেটিংস লোড করা যায়নি।'));
+        }
+        return result.aiAssistantEnabled;
+      })
+      .then((enabled) => { if (active) setAiAssistantEnabled(enabled); })
+      .catch((cause: unknown) => {
+        if (active) {
+          setAssistantError(cause instanceof Error ? cause.message : 'সহকারীর সেটিংস লোড করা যায়নি।');
+        }
+      });
+    return () => { active = false; };
+  }, []);
 
   async function searchMosques(
     searchQuery = query,
@@ -189,7 +210,7 @@ export default function MosquePublicHome() {
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>
         <nav aria-label="প্রধান নেভিগেশন">
           <a href="#find-mosque">মসজিদ খুঁজুন</a>
-          <a href="#assistant">এআই সহকারী</a>
+          {aiAssistantEnabled && <a href="#assistant">এআই সহকারী</a>}
           <Link className="mosque-nav-cta" href="/login">মসজিদ ওয়ার্কস্পেস</Link>
         </nav>
       </header>
@@ -242,7 +263,7 @@ export default function MosquePublicHome() {
         ) : null}
       </section>
 
-      <section className="mosque-section mosque-assistant-section" id="assistant">
+      {aiAssistantEnabled && <section className="mosque-section mosque-assistant-section" id="assistant">
         <div className="mosque-assistant-intro">
           <p className="mosque-eyebrow">Smart MosqueAI-কে জিজ্ঞাসা করুন</p>
           <h2>নিজের ভাষায় প্রশ্ন করুন।</h2>
@@ -285,7 +306,7 @@ export default function MosquePublicHome() {
             </div>
           )}
         </div>
-      </section>
+      </section>}
 
       <footer className="mosque-footer">
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>

@@ -148,10 +148,10 @@ export class DonationsService {
         where: { transactionId },
         select: { id: true, mosqueId: true, status: true, amount: true },
       });
-      if (!donation) throw new NotFoundException('Donation transaction not found.');
+      if (!donation) throw new NotFoundException('অনুদানের লেনদেনটি পাওয়া যায়নি।');
       if (donation.status === DonationStatus.PAID || donation.status === DonationStatus.REFUNDED) {
         if (donation.status !== status) {
-          throw new BadRequestException('A completed donation cannot be changed by a late callback.');
+          throw new BadRequestException('সম্পন্ন অনুদানকে বিলম্বিত কলব্যাক দিয়ে পরিবর্তন করা যাবে না।');
         }
         return donation;
       }
@@ -178,7 +178,7 @@ export class DonationsService {
       where: { id: fundId, mosqueId, isActive: true },
       select: { id: true },
     });
-    if (!fund) throw new BadRequestException('Donation fund is not available for this mosque.');
+    if (!fund) throw new BadRequestException('এই মসজিদের জন্য অনুদান তহবিলটি উপলব্ধ নয়।');
     return fund.id;
   }
 
@@ -188,7 +188,7 @@ export class DonationsService {
       where: { id: membershipId, mosqueId, status: 'ACTIVE' },
       select: { id: true },
     });
-    if (!membership) throw new BadRequestException('Donor membership is not active in this mosque.');
+    if (!membership) throw new BadRequestException('এই মসজিদে অনুদানকারীর সদস্যপদ সক্রিয় নয়।');
     return membership.id;
   }
 }

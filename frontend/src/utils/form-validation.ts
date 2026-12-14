@@ -10,35 +10,35 @@ function isValidatableField(element: Element): element is ValidatableField {
 
 function getFieldMessage(field: ValidatableField): string {
   const { validity } = field;
-  if (validity.valueMissing) return 'This field is required.';
+  if (validity.valueMissing) return 'এই ঘরটি পূরণ করুন।';
   if (validity.typeMismatch) {
-    if (field instanceof HTMLInputElement && field.type === 'email') return 'Enter a valid email address.';
-    if (field instanceof HTMLInputElement && field.type === 'url') return 'Enter a valid URL.';
-    return 'Enter a valid value.';
+    if (field instanceof HTMLInputElement && field.type === 'email') return 'সঠিক ইমেইল ঠিকানা লিখুন।';
+    if (field instanceof HTMLInputElement && field.type === 'url') return 'সঠিক ওয়েব ঠিকানা লিখুন।';
+    return 'সঠিক মান লিখুন।';
   }
   if (validity.tooShort) {
     const minLength = field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement
       ? field.minLength
       : 0;
-    return `Enter at least ${minLength} characters.`;
+    return `কমপক্ষে ${minLength} অক্ষর লিখুন।`;
   }
   if (validity.tooLong) {
     const maxLength = field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement
       ? field.maxLength
       : 0;
-    return `Enter no more than ${maxLength} characters.`;
+    return `সর্বোচ্চ ${maxLength} অক্ষর লিখুন।`;
   }
   if (validity.rangeUnderflow) {
     const min = field instanceof HTMLInputElement ? field.min : '';
-    return `Enter a value of at least ${min}.`;
+    return `কমপক্ষে ${min} মান লিখুন।`;
   }
   if (validity.rangeOverflow) {
     const max = field instanceof HTMLInputElement ? field.max : '';
-    return `Enter a value no greater than ${max}.`;
+    return `${max} বা তার কম মান লিখুন।`;
   }
-  if (validity.stepMismatch) return 'Enter a valid value.';
-  if (validity.patternMismatch) return 'Enter a value in the required format.';
-  return 'Check this value.';
+  if (validity.stepMismatch) return 'সঠিক মান লিখুন।';
+  if (validity.patternMismatch) return 'নির্ধারিত বিন্যাসে লিখুন।';
+  return 'এই তথ্যটি যাচাই করুন।';
 }
 
 export function validateFormFields(form: HTMLFormElement): FormFieldErrors {

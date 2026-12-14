@@ -56,13 +56,13 @@ export class BackupsService {
     } catch (error) {
       if (isNodeError(error) && error.code === 'EEXIST') {
         if (!(await this.removeStaleLock(lockPath))) {
-          throw new ConflictException('A database backup is already running.');
+          throw new ConflictException('একটি ডাটাবেস ব্যাকআপ ইতোমধ্যে চলছে।');
         }
         try {
           lock = await open(lockPath, 'wx', 0o600);
         } catch (retryError) {
           if (isNodeError(retryError) && retryError.code === 'EEXIST') {
-            throw new ConflictException('A database backup is already running.');
+            throw new ConflictException('একটি ডাটাবেস ব্যাকআপ ইতোমধ্যে চলছে।');
           }
           throw retryError;
         }
@@ -104,7 +104,7 @@ export class BackupsService {
       return path;
     } catch (error) {
       if (isNodeError(error) && error.code === 'ENOENT') {
-        throw new NotFoundException('Backup not found.');
+        throw new NotFoundException('ব্যাকআপ পাওয়া যায়নি।');
       }
       throw error;
     }
@@ -118,22 +118,22 @@ export class BackupsService {
   private async createDatabaseDump(destination: string): Promise<void> {
     const connectionString = this.config.get<string>('DATABASE_URL');
     if (!connectionString) {
-      throw new ServiceUnavailableException('DATABASE_URL is not configured.');
+      throw new ServiceUnavailableException('DATABASE_URL কনফিগার করা নেই।');
     }
 
     let database: URL;
     try {
       database = new URL(connectionString);
     } catch {
-      throw new ServiceUnavailableException('DATABASE_URL is invalid.');
+      throw new ServiceUnavailableException('DATABASE_URL সঠিক নয়।');
     }
     if (!['postgres:', 'postgresql:'].includes(database.protocol)) {
-      throw new ServiceUnavailableException('Only PostgreSQL databases can be backed up.');
+      throw new ServiceUnavailableException('শুধু PostgreSQL ডাটাবেস ব্যাকআপ করা যাবে।');
     }
 
     const databaseName = decodeURIComponent(database.pathname.replace(/^\/+/, ''));
     if (!database.hostname || !database.username || !databaseName) {
-      throw new ServiceUnavailableException('DATABASE_URL must include a host, user, and database name.');
+      throw new ServiceUnavailableException('DATABASE_URL-এ host, user এবং database name থাকতে হবে।');
     }
 
     const argumentsList = [
@@ -172,8 +172,8 @@ export class BackupsService {
         output.destroy(error);
         rejectProcess(new ServiceUnavailableException(
           error.message.includes('ENOENT')
-            ? 'The PostgreSQL pg_dump utility must be installed on the API server.'
-            : 'Could not start the PostgreSQL backup process.',
+            ? 'API সার্ভারে PostgreSQL pg_dump ইউটিলিটি ইনস্টল থাকতে হবে।'
+            : 'PostgreSQL ব্যাকআপ প্রক্রিয়া শুরু করা যায়নি।',
         ));
       });
       dump.on('close', (code) => {
@@ -181,7 +181,7 @@ export class BackupsService {
           resolveProcess();
         } else {
           rejectProcess(new ServiceUnavailableException(
-            `PostgreSQL backup failed${stderr.trim() ? `: ${stderr.trim().slice(0, 500)}` : '.'}`,
+            `PostgreSQL ব্যাকআপ ব্যর্থ হয়েছে${stderr.trim() ? `: ${stderr.trim().slice(0, 500)}` : '।'}`,
           ));
         }
       });
@@ -197,7 +197,7 @@ export class BackupsService {
     const backupDirectory = this.backupDirectory();
     const nestedBackupPath = relative(uploadsDirectory, backupDirectory);
     if (nestedBackupPath === '' || (!nestedBackupPath.startsWith(`..${sep}`) && nestedBackupPath !== '..')) {
-      throw new ServiceUnavailableException('BACKUP_DIRECTORY must not be inside UPLOADS_DIRECTORY.');
+      throw new ServiceUnavailableException('BACKUP_DIRECTORY, UPLOADS_DIRECTORY-এর মধ্যে থাকতে পারবে না।');
     }
 
     let uploadsExist = true;
@@ -223,11 +223,11 @@ export class BackupsService {
       archive.append('', { name: 'files/' });
     }
     archive.append([
-      'Smart MosqueAI recovery archive',
+      'Smart MosqueAI পুনরুদ্ধার archive',
       '',
-      'databases/database.sql: PostgreSQL plain SQL dump. Restore with psql to a newly provisioned database.',
-      'files/: Uploaded files from UPLOADS_DIRECTORY; restore these into the configured uploads directory.',
-      'The application source code and environment secrets are not included. Restore code from the GitHub repository and configure a fresh .env.',
+      'databases/database.sql: PostgreSQL plain SQL dump। নতুন provision করা ডাটাবেসে psql দিয়ে পুনরুদ্ধার করুন।',
+      'files/: UPLOADS_DIRECTORY থেকে আপলোডকৃত ফাইল; কনফিগার করা uploads ডিরেক্টরিতে এগুলো পুনরুদ্ধার করুন।',
+      'অ্যাপ্লিকেশনের source code এবং environment secrets অন্তর্ভুক্ত নয়। GitHub repository থেকে code পুনরুদ্ধার করে নতুন .env কনফিগার করুন।',
       '',
     ].join('\n'), { name: 'README.txt' });
     archive.append(JSON.stringify({
@@ -254,7 +254,7 @@ export class BackupsService {
 
   private resolveBackupPath(id: string): string {
     if (!/^mosque-backup-[\w-]+$/.test(id)) {
-      throw new NotFoundException('Backup not found.');
+      throw new NotFoundException('ব্যাকআপ পাওয়া যায়নি।');
     }
     return join(this.backupDirectory(), `${id}.zip`);
   }

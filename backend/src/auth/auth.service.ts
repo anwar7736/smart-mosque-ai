@@ -7,6 +7,7 @@ import {
 import { compare, hash } from 'bcryptjs';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
+import { decryptSecret, encryptSecret } from '../common/secret-cipher';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccessTokenClaims } from './auth.types';
 import { AuthEmailService } from './email.service';
@@ -14,6 +15,8 @@ import { AdminInviteAcceptDto, AdminInviteDto } from './dto/admin-invite.dto';
 import { EmailOnlyDto, EmailVerificationDto, PasswordResetDto } from './dto/email-verification.dto';
 import { LoginDto } from './dto/login.dto';
 import { TenantOptionsDto } from './dto/tenant-options.dto';
+import { UpdateAccountProfileDto } from './dto/update-account-profile.dto';
+import { generateTotpSecret, verifyTotp } from './totp';
 
 type VerificationPurpose = 'MEMBER_PASSWORD_RESET' | 'PLATFORM_PASSWORD_RESET';
 
@@ -40,7 +43,11 @@ export class AuthService {
       },
     });
     if (!user || user.disabledAt || user.isPlatformAdmin || !(await compare(input.password, user.passwordHash))) {
-      throw new UnauthorizedException('Email or password is incorrect.');
+      throw new UnauthorizedException('ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।');
+    }
+    if (user.twoFactorEnabledAt && !verifyStoredTotp(user.twoFactorSecretCipher, input.otp)) {
+      if (!input.otp) return { twoFactorRequired: true, mosques: [] };
+      throw new UnauthorizedException('অথেনটিকেটর কোড সঠিক নয় অথবা এর মেয়াদ শেষ হয়েছে।');
     }
 
     return {
@@ -50,6 +57,32 @@ export class AuthService {
         role: role.key,
       })),
     };
+  }
+
+  async platformLoginOptions(input: TenantOptionsDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: normalizeEmail(input.email) },
+      select: {
+        disabledAt: true,
+        isPlatformAdmin: true,
+        passwordHash: true,
+        twoFactorEnabledAt: true,
+        twoFactorSecretCipher: true,
+      },
+    });
+    if (
+      !user ||
+      user.disabledAt ||
+      !user.isPlatformAdmin ||
+      !(await compare(input.password, user.passwordHash))
+    ) {
+      throw new UnauthorizedException('ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।');
+    }
+    if (user.twoFactorEnabledAt && !verifyStoredTotp(user.twoFactorSecretCipher, input.otp)) {
+      if (!input.otp) return { twoFactorRequired: true };
+      throw new UnauthorizedException('অথেনটিকেটর কোড সঠিক নয় অথবা এর মেয়াদ শেষ হয়েছে।');
+    }
+    return { ready: true };
   }
 
   async sendPasswordResetCode(input: EmailOnlyDto, platformOnly: boolean) {
@@ -70,7 +103,7 @@ export class AuthService {
     if (user) {
       await this.createVerification(this.passwordResetPurpose(platformOnly), email, user.name);
     }
-    return { message: 'If the account is eligible, a verification code has been sent.' };
+    return { message: 'অ্যাকাউন্টটি যোগ্য হলে একটি যাচাইকরণ কোড পাঠানো হয়েছে।' };
   }
 
   async passwordResetExpiration(input: EmailOnlyDto, platformOnly: boolean) {
@@ -94,9 +127,9 @@ export class AuthService {
     const email = normalizeEmail(input.email);
     const verification = await this.latestVerification(this.passwordResetPurpose(platformOnly), email);
     if (!isValidToken(verification, input.reset_token)) {
-      throw new ConflictException('The password reset request is invalid or expired.');
+      throw new ConflictException('পাসওয়ার্ড পুনঃনির্ধারণের অনুরোধটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
     }
-    if (!verification) throw new ConflictException('The password reset request is invalid or expired.');
+    if (!verification) throw new ConflictException('পাসওয়ার্ড পুনঃনির্ধারণের অনুরোধটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
 
     const user = await this.prisma.user.findFirst({
       where: {
@@ -111,7 +144,7 @@ export class AuthService {
       },
       select: { id: true },
     });
-    if (!user) throw new ConflictException('The password reset request is invalid or expired.');
+    if (!user) throw new ConflictException('পাসওয়ার্ড পুনঃনির্ধারণের অনুরোধটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
 
     await this.prisma.$transaction(async (tx) => {
       const current = await tx.authVerification.updateMany({
@@ -124,14 +157,14 @@ export class AuthService {
         data: { consumedAt: new Date() },
       });
       if (current.count !== 1) {
-        throw new ConflictException('The password reset request is invalid or expired.');
+        throw new ConflictException('পাসওয়ার্ড পুনঃনির্ধারণের অনুরোধটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
       }
       await tx.user.update({
         where: { id: user.id },
         data: { passwordHash: await hash(input.password, 12) },
       });
     });
-    return { message: 'Your password has been updated.' };
+    return { message: 'আপনার পাসওয়ার্ড হালনাগাদ করা হয়েছে।' };
   }
 
   async issueInitialAdminInvite(mosqueId: string) {
@@ -143,7 +176,7 @@ export class AuthService {
       },
     });
     if (!adminMembership || !adminMembership.user.disabledAt) {
-      throw new ConflictException('This mosque does not have a pending initial administrator.');
+      throw new ConflictException('এই মসজিদে কোনো অপেক্ষমাণ প্রাথমিক প্রশাসক নেই।');
     }
 
     const token = randomBytes(32).toString('hex');
@@ -201,19 +234,19 @@ export class AuthService {
         },
         data: { consumedAt: new Date() },
       });
-      if (current.count !== 1) throw new ConflictException('This invitation is invalid or expired.');
+      if (current.count !== 1) throw new ConflictException('এই আমন্ত্রণটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
 
       const user = await tx.user.findUnique({
         where: { email: verification.email },
         select: { id: true, disabledAt: true },
       });
-      if (!user?.disabledAt) throw new ConflictException('This invitation is no longer available.');
+      if (!user?.disabledAt) throw new ConflictException('এই আমন্ত্রণটি আর উপলব্ধ নয়।');
       const membership = await tx.membership.findUnique({
         where: { userId_mosqueId: { userId: user.id, mosqueId: verification.mosqueId! } },
         select: { id: true, status: true, role: { select: { key: true } } },
       });
       if (!membership || membership.status !== 'INVITED' || membership.role.key !== 'MOSQUE_ADMIN') {
-        throw new ConflictException('This invitation is no longer available.');
+        throw new ConflictException('এই আমন্ত্রণটি আর উপলব্ধ নয়।');
       }
       await tx.user.update({
         where: { id: user.id },
@@ -224,7 +257,7 @@ export class AuthService {
         data: { status: 'ACTIVE' },
       });
     });
-    return { message: 'Your mosque administrator account is ready. Sign in to continue.' };
+    return { message: 'আপনার মসজিদ প্রশাসক অ্যাকাউন্ট প্রস্তুত। এগিয়ে যেতে সাইন ইন করুন।' };
   }
 
   async login(input: LoginDto) {
@@ -240,7 +273,10 @@ export class AuthService {
       },
     });
     if (!user || user.disabledAt || !(await compare(input.password, user.passwordHash))) {
-      throw new UnauthorizedException('Email or password is incorrect.');
+      throw new UnauthorizedException('ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।');
+    }
+    if (user.twoFactorEnabledAt && !verifyStoredTotp(user.twoFactorSecretCipher, input.otp)) {
+      throw new UnauthorizedException('অথেনটিকেটর কোড সঠিক নয় অথবা এর মেয়াদ শেষ হয়েছে।');
     }
 
     if (user.isPlatformAdmin) {
@@ -256,11 +292,11 @@ export class AuthService {
     if (!matchingMembership && user.memberships.length > 1 && !input.mosqueSlug) {
       throw new ConflictException({
         code: 'MOSQUE_SELECTION_REQUIRED',
-        message: 'Choose a mosque workspace to continue.',
+        message: 'চালিয়ে যেতে একটি মসজিদ নির্বাচন করুন।',
       });
     }
     if (!matchingMembership) {
-      throw new UnauthorizedException('No active membership was found for this mosque.');
+      throw new UnauthorizedException('এই মসজিদের জন্য সক্রিয় সদস্যপদ পাওয়া যায়নি।');
     }
 
     const claims: AccessTokenClaims = {
@@ -272,6 +308,114 @@ export class AuthService {
       roleKey: matchingMembership.role.key,
     };
     return this.createSession(user, claims, matchingMembership);
+  }
+
+  async accountProfile(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, name: true, email: true, phone: true, address: true, photoUrl: true },
+    });
+    if (!user) throw new NotFoundException('অ্যাকাউন্ট পাওয়া যায়নি।');
+    return user;
+  }
+
+  async updateAccountProfile(userId: string, input: UpdateAccountProfileDto) {
+    if (!Object.keys(input).length) throw new ConflictException('হালনাগাদ করার জন্য অন্তত একটি তথ্য দিন।');
+    const email = input.email ? normalizeEmail(input.email) : undefined;
+    if (email) {
+      const existing = await this.prisma.user.findUnique({
+        where: { email },
+        select: { id: true },
+      });
+      if (existing && existing.id !== userId) throw new ConflictException('এই ইমেইলটি ইতোমধ্যে ব্যবহার করা হয়েছে।');
+    }
+    try {
+      return await this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+          ...(email ? { email } : {}),
+          ...(input.phone !== undefined ? { phone: input.phone.trim() || null } : {}),
+          ...(input.address !== undefined ? { address: input.address.trim() || null } : {}),
+          ...(input.photoUrl !== undefined ? { photoUrl: input.photoUrl.trim() || null } : {}),
+        },
+        select: { id: true, name: true, email: true, phone: true, address: true, photoUrl: true },
+      });
+    } catch (error) {
+      if (isUniqueConstraintError(error)) throw new ConflictException('এই ইমেইলটি ইতোমধ্যে ব্যবহার করা হয়েছে।');
+      throw error;
+    }
+  }
+
+  async twoFactorStatus(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { twoFactorEnabledAt: true },
+    });
+    if (!user) throw new NotFoundException('অ্যাকাউন্ট পাওয়া যায়নি।');
+    return { enabled: user.twoFactorEnabledAt !== null };
+  }
+
+  async setupTwoFactor(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, twoFactorEnabledAt: true, twoFactorSecretCipher: true },
+    });
+    if (!user) throw new NotFoundException('অ্যাকাউন্ট পাওয়া যায়নি।');
+    if (user.twoFactorEnabledAt) throw new ConflictException('টু-ফ্যাক্টর অথেনটিকেশন ইতোমধ্যে চালু আছে।');
+
+    const secret = user.twoFactorSecretCipher
+      ? decryptSecret(user.twoFactorSecretCipher)
+      : generateTotpSecret();
+    if (!user.twoFactorSecretCipher) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { twoFactorSecretCipher: encryptSecret(secret) },
+      });
+    }
+    const issuer = 'স্মার্ট মসজিদ এআই';
+    const label = encodeURIComponent(`${issuer}:${user.email}`);
+    const query = new URLSearchParams({
+      secret,
+      issuer,
+      algorithm: 'SHA1',
+      digits: '6',
+      period: '30',
+    });
+    return { secret, otpauthUrl: `otpauth://totp/${label}?${query.toString()}` };
+  }
+
+  async confirmTwoFactor(userId: string, code: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { twoFactorEnabledAt: true, twoFactorSecretCipher: true },
+    });
+    if (!user) throw new NotFoundException('অ্যাকাউন্ট পাওয়া যায়নি।');
+    if (user.twoFactorEnabledAt) throw new ConflictException('টু-ফ্যাক্টর অথেনটিকেশন ইতোমধ্যে চালু আছে।');
+    if (!verifyStoredTotp(user.twoFactorSecretCipher, code)) {
+      throw new ConflictException('অথেনটিকেটর কোড সঠিক নয় অথবা এর মেয়াদ শেষ হয়েছে।');
+    }
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { twoFactorEnabledAt: new Date() },
+    });
+    return { enabled: true };
+  }
+
+  async disableTwoFactor(userId: string, code: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { twoFactorEnabledAt: true, twoFactorSecretCipher: true },
+    });
+    if (!user) throw new NotFoundException('অ্যাকাউন্ট পাওয়া যায়নি।');
+    if (!user.twoFactorEnabledAt || !verifyStoredTotp(user.twoFactorSecretCipher, code)) {
+      throw new ConflictException('অথেনটিকেটর কোড সঠিক নয় অথবা এর মেয়াদ শেষ হয়েছে।');
+    }
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { twoFactorSecretCipher: null, twoFactorEnabledAt: null },
+    });
+    return { enabled: false };
   }
 
   private passwordResetPurpose(platformOnly: boolean) {
@@ -288,7 +432,7 @@ export class AuthService {
       },
       select: { id: true },
     });
-    if (recent) throw new ConflictException('Wait one minute before requesting another verification code.');
+    if (recent) throw new ConflictException('আরেকটি যাচাইকরণ কোড অনুরোধ করার আগে এক মিনিট অপেক্ষা করুন।');
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
     await this.email.sendVerificationCode(email, name, code);
@@ -312,14 +456,14 @@ export class AuthService {
       verification.codeExpiresAt <= new Date() ||
       verification.attempts >= 5
     ) {
-      throw new ConflictException('The verification code is invalid or expired.');
+      throw new ConflictException('যাচাইকরণ কোডটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
     }
     await this.prisma.authVerification.update({
       where: { id: verification.id },
       data: { attempts: { increment: 1 } },
     });
     if (!(await compare(code, verification.codeHash))) {
-      throw new ConflictException('The verification code is invalid or expired.');
+      throw new ConflictException('যাচাইকরণ কোডটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
     }
 
     const token = randomBytes(32).toString('hex');
@@ -350,7 +494,7 @@ export class AuthService {
     });
     const mosque = verification?.mosque;
     if (!verification || !verification.mosqueId || !mosque || !verification.name) {
-      throw new NotFoundException('This invitation is invalid or expired.');
+      throw new NotFoundException('এই আমন্ত্রণটি সঠিক নয় অথবা মেয়াদ শেষ হয়েছে।');
     }
     return { ...verification, mosque };
   }
@@ -394,6 +538,14 @@ function normalizeEmail(email: string) {
 
 function tokenHash(token: string) {
   return createHash('sha256').update(token).digest('hex');
+}
+
+function verifyStoredTotp(secretCipher: string | null, code?: string) {
+  return Boolean(secretCipher && code && verifyTotp(decryptSecret(secretCipher), code));
+}
+
+function isUniqueConstraintError(error: unknown): error is { code: string } {
+  return Boolean(error && typeof error === 'object' && 'code' in error && error.code === 'P2002');
 }
 
 function isValidToken(

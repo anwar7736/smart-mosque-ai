@@ -87,7 +87,7 @@ export function useVoiceToText(
     recognition.onerror = (event) => {
       setError(event.error === 'not-allowed'
         ? 'Microphone access was denied. Allow microphone access or type instead.'
-        : 'Voice input could not be completed. Please try again or type instead.');
+        : 'ভয়েস ইনপুট সম্পন্ন করা যায়নি। আবার চেষ্টা করুন অথবা লিখে দিন।');
       setListening(false);
       setInterimText('');
       recognitionRef.current = null;

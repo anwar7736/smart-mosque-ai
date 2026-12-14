@@ -84,15 +84,15 @@ export default function MosqueRegistrationForm() {
         cache: 'no-store',
       });
       const result: unknown = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(responseMessage(result, 'Could not send the verification code.'));
+      if (!response.ok) throw new Error(responseMessage(result, 'যাচাইকরণ কোড পাঠানো যায়নি।'));
 
       setOtp('');
       setRegistrationToken('');
       setResendCooldown(65);
       setStep('verification');
-      cogoToast.success(action === 'resend' ? 'A new verification code has been sent.' : 'Verification code sent to your email.');
+      cogoToast.success(action === 'resend' ? 'নতুন যাচাইকরণ কোড পাঠানো হয়েছে।' : 'আপনার ইমেইলে যাচাইকরণ কোড পাঠানো হয়েছে।');
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not send the verification code.';
+      const message = error instanceof Error ? error.message : 'যাচাইকরণ কোড পাঠানো যায়নি।';
       setFormError(message);
       cogoToast.error(message);
     } finally {
@@ -104,7 +104,7 @@ export default function MosqueRegistrationForm() {
     event.preventDefault();
     const errors = validateFormFields(event.currentTarget);
     if (values.password !== values.passwordConfirmation) {
-      errors.passwordConfirmation = 'The password confirmation does not match.';
+      errors.passwordConfirmation = 'পাসওয়ার্ড দুটি মিলছে না।';
     }
     setFieldErrors(errors);
     setFormError('');
@@ -136,11 +136,11 @@ export default function MosqueRegistrationForm() {
         });
         const verification: unknown = await verifyResponse.json().catch(() => null);
         if (!verifyResponse.ok) {
-          throw new Error(responseMessage(verification, 'The verification code is invalid or expired.'));
+          throw new Error(responseMessage(verification, 'যাচাইকরণ কোডটি সঠিক নয় অথবা এর মেয়াদ শেষ হয়েছে।'));
         }
         if (!verification || typeof verification !== 'object' || !('registration_token' in verification)
           || typeof verification.registration_token !== 'string') {
-          throw new Error('The verification response was invalid. Please try again.');
+          throw new Error('যাচাইকরণের উত্তরটি সঠিক নয়। আবার চেষ্টা করুন।');
         }
         token = verification.registration_token;
         setRegistrationToken(token);
@@ -163,16 +163,16 @@ export default function MosqueRegistrationForm() {
       });
       const registration: unknown = await registrationResponse.json().catch(() => null);
       if (!registrationResponse.ok) {
-        throw new Error(responseMessage(registration, 'Could not create the mosque workspace.'));
+        throw new Error(responseMessage(registration, 'মসজিদের ওয়ার্কস্পেস তৈরি করা যায়নি।'));
       }
       if (!registration || typeof registration !== 'object' || !('mosque' in registration)
         || !registration.mosque || typeof registration.mosque !== 'object'
         || !('slug' in registration.mosque) || typeof registration.mosque.slug !== 'string') {
-        throw new Error('The registration response was invalid. Please contact support.');
+        throw new Error('নিবন্ধনের উত্তরটি সঠিক নয়। সহায়তার সঙ্গে যোগাযোগ করুন।');
       }
 
       const slug = registration.mosque.slug;
-      cogoToast.success('Mosque workspace created. Welcome!');
+      cogoToast.success('মসজিদ ওয়ার্কস্পেস তৈরি হয়েছে। স্বাগতম!');
       try {
         const login = await signIn('credentials', {
           redirect: false,
@@ -186,7 +186,7 @@ export default function MosqueRegistrationForm() {
         router.replace('/login');
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not complete mosque registration.';
+      const message = error instanceof Error ? error.message : 'মসজিদ নিবন্ধন সম্পন্ন করা যায়নি।';
       setFormError(message);
       cogoToast.error(message);
     } finally {
@@ -213,20 +213,20 @@ export default function MosqueRegistrationForm() {
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="mosque-registration-title">
         <div className="auth-brand" aria-hidden="true">☾</div>
-        <p className="auth-eyebrow">Smart MosqueAI workspace</p>
+        <p className="auth-eyebrow">Smart MosqueAI ওয়ার্কস্পেস</p>
         <h1 id="mosque-registration-title">
-          {step === 'details' ? 'Register your mosque' : 'Verify your email'}
+          {step === 'details' ? 'আপনার মসজিদ নিবন্ধন করুন' : 'ইমেইল যাচাই করুন'}
         </h1>
         <p className="auth-description">
           {step === 'details'
-            ? 'Create a mosque workspace and its first administrator account.'
-            : `Enter the six-digit code sent to ${values.email}.`}
+            ? 'মসজিদের ওয়ার্কস্পেস ও প্রথম প্রশাসক অ্যাকাউন্ট তৈরি করুন।'
+            : `${values.email} ঠিকানায় পাঠানো ছয় সংখ্যার কোডটি লিখুন।`}
         </p>
         {step === 'details' ? (
           <form noValidate onSubmit={submitDetails}>
             {formError && <p className="auth-error" role="alert">{formError}</p>}
             <div className="auth-field">
-              <label htmlFor="mosque-registration-mosqueName">Mosque name</label>
+              <label htmlFor="mosque-registration-mosqueName">মসজিদের নাম</label>
               <input id="mosque-registration-mosqueName" name="mosqueName" className={fieldClass('mosqueName')}
                 autoComplete="organization" maxLength={120} required value={values.mosqueName}
                 onChange={(event) => updateValue('mosqueName', event.target.value)}
@@ -234,7 +234,7 @@ export default function MosqueRegistrationForm() {
               {renderError('mosqueName')}
             </div>
             <div className="auth-field">
-              <label htmlFor="mosque-registration-name">Your name</label>
+              <label htmlFor="mosque-registration-name">আপনার নাম</label>
               <input id="mosque-registration-name" name="name" className={fieldClass('name')}
                 autoComplete="name" minLength={2} maxLength={120} required value={values.name}
                 onChange={(event) => updateValue('name', event.target.value)}
@@ -242,7 +242,7 @@ export default function MosqueRegistrationForm() {
               {renderError('name')}
             </div>
             <div className="auth-field">
-              <label htmlFor="mosque-registration-email">Administrator email</label>
+              <label htmlFor="mosque-registration-email">অ্যাডমিনের ইমেইল</label>
               <input id="mosque-registration-email" name="email" className={fieldClass('email')}
                 type="email" autoComplete="email" maxLength={255} required value={values.email}
                 onChange={(event) => updateValue('email', event.target.value)}
@@ -250,7 +250,7 @@ export default function MosqueRegistrationForm() {
               {renderError('email')}
             </div>
             <div className="auth-field">
-              <label htmlFor="mosque-registration-address">Address</label>
+              <label htmlFor="mosque-registration-address">ঠিকানা</label>
               <input id="mosque-registration-address" name="address" className={fieldClass('address')}
                 autoComplete="street-address" minLength={5} maxLength={255} required value={values.address}
                 onChange={(event) => updateValue('address', event.target.value)}
@@ -258,7 +258,7 @@ export default function MosqueRegistrationForm() {
               {renderError('address')}
             </div>
             <div className="auth-field">
-              <label htmlFor="mosque-registration-city">City</label>
+              <label htmlFor="mosque-registration-city">শহর</label>
               <input id="mosque-registration-city" name="city" className={fieldClass('city')}
                 autoComplete="address-level2" minLength={2} maxLength={120} required value={values.city}
                 onChange={(event) => updateValue('city', event.target.value)}
@@ -266,7 +266,7 @@ export default function MosqueRegistrationForm() {
               {renderError('city')}
             </div>
             <div className="auth-field">
-              <label htmlFor="mosque-registration-phone">Phone <span>(optional)</span></label>
+              <label htmlFor="mosque-registration-phone">ফোন <span>(ঐচ্ছিক)</span></label>
               <input id="mosque-registration-phone" name="phone" className={fieldClass('phone')}
                 type="tel" autoComplete="tel" maxLength={40} value={values.phone}
                 onChange={(event) => updateValue('phone', event.target.value)}
@@ -274,7 +274,7 @@ export default function MosqueRegistrationForm() {
               {renderError('phone')}
             </div>
             <div className="auth-field">
-              <label htmlFor="mosque-registration-password">Password</label>
+              <label htmlFor="mosque-registration-password">পাসওয়ার্ড</label>
               <PasswordField id="mosque-registration-password" name="password" className={fieldClass('password')}
                 autoComplete="new-password" minLength={12} maxLength={255} required value={values.password}
                 onChange={(event) => updateValue('password', event.target.value)}
@@ -282,7 +282,7 @@ export default function MosqueRegistrationForm() {
               {renderError('password')}
             </div>
             <div className="auth-field">
-              <label htmlFor="mosque-registration-passwordConfirmation">Confirm password</label>
+              <label htmlFor="mosque-registration-passwordConfirmation">পাসওয়ার্ড নিশ্চিত করুন</label>
               <PasswordField id="mosque-registration-passwordConfirmation" name="passwordConfirmation"
                 className={fieldClass('passwordConfirmation')} autoComplete="new-password" required
                 value={values.passwordConfirmation}
@@ -292,17 +292,17 @@ export default function MosqueRegistrationForm() {
               {renderError('passwordConfirmation')}
             </div>
             <p className="auth-registration-note">
-              Your workspace is available immediately. Its public profile remains private until platform approval.
+              আপনার ওয়ার্কস্পেস সঙ্গে সঙ্গেই ব্যবহার করা যাবে। প্ল্যাটফর্ম অনুমোদন না দেওয়া পর্যন্ত এর পাবলিক প্রোফাইল ব্যক্তিগত থাকবে।
             </p>
             <button className="btn auth-submit" type="submit" disabled={pending !== null}>
-              {pending === 'send' ? 'Sending verification code…' : 'Continue with email verification'}
+              {pending === 'send' ? 'যাচাইকরণ কোড পাঠানো হচ্ছে…' : 'ইমেইল যাচাই করে এগিয়ে যান'}
             </button>
           </form>
         ) : (
           <form noValidate onSubmit={completeRegistration}>
             {formError && <p className="auth-error" role="alert">{formError}</p>}
             <div className="auth-field">
-              <label htmlFor="mosque-registration-otp">Verification code</label>
+              <label htmlFor="mosque-registration-otp">যাচাইকরণ কোড</label>
               <input id="mosque-registration-otp" name="otp" className={`form-control${fieldErrors.otp ? ' is-invalid' : ''}`}
                 inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6}
                 required value={otp} onChange={(event) => {
@@ -318,22 +318,26 @@ export default function MosqueRegistrationForm() {
               {renderError('otp')}
             </div>
             <button className="btn auth-submit" type="submit" disabled={pending !== null}>
-              {pending === 'complete' ? 'Creating workspace…' : 'Verify and create workspace'}
+              {pending === 'complete' ? 'ওয়ার্কস্পেস তৈরি হচ্ছে…' : 'যাচাই করে ওয়ার্কস্পেস তৈরি করুন'}
             </button>
             <button className="btn btn-outline-secondary mt-2 w-full" type="button" disabled={pending !== null}
               onClick={() => { setStep('details'); setFormError(''); }}>
-              Back to details
+              বিস্তারিত তথ্যে ফিরে যান
             </button>
             <button className="auth-forgot auth-resend" type="button" onClick={() => void sendCode('resend')}
               disabled={pending !== null || resendCooldown > 0}>
-              {pending === 'resend' ? 'Sending…' : resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : 'Resend code'}
+              {pending === 'resend'
+                ? 'পাঠানো হচ্ছে…'
+                : resendCooldown > 0
+                  ? `আবার কোড পাঠাতে ${resendCooldown} সেকেন্ড অপেক্ষা করুন`
+                  : 'আবার কোড পাঠান'}
             </button>
           </form>
         )}
         <p className="mt-4 text-center text-sm text-[var(--text-secondary)]">
-          Already registered? <Link href="/login">Sign in</Link>
+          আগেই নিবন্ধিত? <Link href="/login">সাইন ইন</Link>
         </p>
-        <Link className="auth-forgot" href="/">Return to public mosque search</Link>
+        <Link className="auth-forgot" href="/">মসজিদ খোঁজার পাবলিক পাতায় ফিরুন</Link>
       </section>
     </main>
   );

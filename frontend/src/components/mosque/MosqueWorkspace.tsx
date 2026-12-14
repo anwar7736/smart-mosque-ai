@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDownload, faPrint, faShareNodes } from '@fortawesome/free-solid-svg-icons';
@@ -16,6 +17,7 @@ import DonationReceipt, {
   downloadDonationReceiptAsJpg,
   shareDonationReceipt as shareDonationReceiptFile,
 } from './DonationReceipt';
+import MosqueOnlinePaymentSetting from './MosqueOnlinePaymentSetting';
 
 type WorkspaceSection = 'overview' | 'donations' | 'expenses' | 'assets' | 'events' | 'volunteers' | 'prayer-schedule' | 'members' | 'assistant' | 'profile' | 'security';
 type ApiRecord = Record<string, unknown>;
@@ -617,7 +619,12 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
           {!loading && section === 'security' && <MosqueAccountSettings mode="security" slug={slug} />}
           {!loading && section === 'overview' && (
             <>
-              <OverviewPanel userName={user.name || 'সদস্য'} />
+              <OverviewPanel
+                userName={user.name || 'সদস্য'}
+                mosqueName={mosqueName}
+                membershipRole={user.membershipRole || 'সদস্য'}
+                publicUrl={`/mosques/${encodeURIComponent(slug)}`}
+              />
               <section className="mosque-panel-card mosque-profile-qr-panel">
                 <p className="mosque-eyebrow">কমিউনিটির সঙ্গে শেয়ার করুন</p>
                 <h3>মসজিদের তথ্য QR কোড</h3>
@@ -668,6 +675,8 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
           {!loading && isDataSection(section) && (
             <div className="mosque-workspace-grid">
               {section === 'donations' && can('payments:configure') && (
+                <>
+                <MosqueOnlinePaymentSetting slug={slug} />
                 <section className="mosque-panel-card mosque-workspace-form-card">
                   <h3>অনলাইন অনুদান কনফিগার করুন</h3>
                   <p>আপনার মসজিদের SSLCommerz মার্চেন্ট পরিচয়তথ্য সংরক্ষণের সময় এনক্রিপ্ট করা হয়। বর্তমান পাসওয়ার্ড রাখতে ঘরটি ফাঁকা রাখুন।</p>
@@ -682,6 +691,7 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
                     <button className="mosque-primary-button" disabled={saving}>{saving ? 'সংরক্ষণ হচ্ছে…' : 'পেমেন্ট সেটিংস সংরক্ষণ করুন'}</button>
                   </form>
                 </section>
+                </>
               )}
               {section === 'donations' && can('donations:read') && (
                 <section className="mosque-panel-card mosque-donation-qr-panel">
@@ -778,7 +788,7 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
               </button>
             )}
           </div>
-          {resourceModal && (
+          {resourceModal && typeof document !== 'undefined' && createPortal(
             <div className={`mosque-modal-overlay${resourceModalClosing ? ' is-closing' : ''}`} onMouseDown={(event) => {
               if (event.target === event.currentTarget) closeResourceModal();
             }}>
@@ -849,7 +859,8 @@ export default function MosqueWorkspace({ slug }: { slug: string }) {
                   </form>
                 )}
               </section>
-            </div>
+            </div>,
+            document.body,
           )}
         </section>
       </div>
@@ -861,13 +872,23 @@ function isDataSection(section: WorkspaceSection) {
   return ['donations', 'expenses', 'assets', 'events', 'volunteers', 'prayer-schedule', 'members'].includes(section);
 }
 
-function OverviewPanel({ userName }: { userName: string }) {
+function OverviewPanel({
+  userName,
+  mosqueName,
+  membershipRole,
+  publicUrl,
+}: {
+  userName: string;
+  mosqueName: string;
+  membershipRole: string;
+  publicUrl: string;
+}) {
   return (
     <div className="mosque-overview-grid">
-      <article className="mosque-overview-card"><span>অ্যাকাউন্ট</span><strong>{userName}</strong><small>সক্রিয় মসজিদ সদস্যতা</small></article>
-      <article className="mosque-overview-card"><span>অ্যাকাউন্ট</span><strong>{userName}</strong><small>সক্রিয় মসজিদ সদস্যতা</small></article>
-      <article className="mosque-overview-card"><span>অ্যাকাউন্ট</span><strong>{userName}</strong><small>সক্রিয় মসজিদ সদস্যতা</small></article>
-      <article className="mosque-overview-card"><span>অ্যাকাউন্ট</span><strong>{userName}</strong><small>সক্রিয় মসজিদ সদস্যতা</small></article>
+      <article className="mosque-overview-card"><span>অ্যাকাউন্ট</span><strong>{userName}</strong><small>{membershipRole === 'MOSQUE_ADMIN' ? 'মসজিদ প্রশাসক' : membershipRole}</small></article>
+      <article className="mosque-overview-card"><span>মসজিদ</span><strong>{mosqueName}</strong><small>বর্তমান কর্মক্ষেত্র</small></article>
+      <article className="mosque-overview-card"><span>নিরাপত্তা</span><strong>অ্যাকাউন্ট সুরক্ষা</strong><small>প্রোফাইল ও দুই-ধাপ যাচাইকরণ</small></article>
+      <article className="mosque-overview-card"><span>পাবলিক পেজ</span><strong><a href={publicUrl}>মসজিদ পেজ খুলুন</a></strong><small>সবার জন্য প্রকাশিত তথ্য</small></article>
     </div>
   );
 }

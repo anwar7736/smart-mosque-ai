@@ -98,7 +98,7 @@ onChangeHandler=(e)=>
 OTPVerify=(e)=>{        
 	e.preventDefault();
 	if (!/^\d{6}$/.test(this.state.otp)) {
-		this.setState({errors: {...this.state.errors, otp: 'Enter the 6-digit OTP.'}});
+		this.setState({errors: {...this.state.errors, otp: '৬ সংখ্যার OTP লিখুন।'}});
 		return;
 	}
 	this.setState({verifyBtn : 'Verifying...'});
@@ -113,7 +113,7 @@ OTPVerify=(e)=>{
 		this.setState({verifyBtn : 'Verify OTP', isDisabled : true});
 		if(response.status==200 && response.data.reset_token)
 		{
-			cogoToast.success('OTP Verification Successfully');
+			cogoToast.success('OTP সফলভাবে যাচাই করা হয়েছে');
 			setTimeout(()=>{
 				localStorage.setItem('otp_verified', email);
 				sessionStorage.setItem('password_reset_token', response.data.reset_token);
@@ -162,13 +162,13 @@ onRedirectToEmailVerify=()=>{
  		<Fragment>	
             <Container className="login-page-card animated zoomIn">
  						<Form id="OTPForm" onSubmit={this.OTPVerify}>
- 							<h2 className="text-center text-danger">Step 02 : OTP Verification</h2>
+ 							<h2 className="text-center text-danger">ধাপ ০২: OTP যাচাই</h2>
 							 <p>We've already sent 6 digits OTP number in this email : {this.state.email}</p><hr/>
-                             <p>This OTP will be expired within <span id="count_down" className="text-danger">{this.state.count_down}</span></p>
+                             <p>এই OTP-এর মেয়াদ শেষ হবে <span id="count_down" className="text-danger">{this.state.count_down}</span></p>
                              <hr/>
 						  <Form.Group className="mb-3" controlId="formBasicEmail">
-						    <Form.Label>Enter Valid OTP</Form.Label>
-						    <Form.Control value={this.state.otp} maxLength="6" isInvalid={Boolean(this.state.errors.otp)} aria-invalid={Boolean(this.state.errors.otp)} onChange={this.onChangeHandler} type="text" inputMode="numeric" placeholder="Enter your valid OTP number..." />
+						    <Form.Label>সঠিক OTP লিখুন</Form.Label>
+						    <Form.Control value={this.state.otp} maxLength="6" isInvalid={Boolean(this.state.errors.otp)} aria-invalid={Boolean(this.state.errors.otp)} onChange={this.onChangeHandler} type="text" inputMode="numeric" placeholder="আপনার সঠিক OTP নম্বর লিখুন..." />
 							{this.state.errors.otp && <Form.Control.Feedback type="invalid">{this.state.errors.otp}</Form.Control.Feedback>}
 						    <Form.Text className="text-muted">
 						    </Form.Text>
@@ -179,7 +179,7 @@ onRedirectToEmailVerify=()=>{
 						    {this.state.verifyBtn}	
 						  </Button>
 						  	<Link to="/email_verification">
-						    		<p className="forget-pass">Back to Email Verify</p> 
+						    		<p className="forget-pass">ইমেইল যাচাইয়ে ফিরে যান</p> 
 						    </Link>
 						   
 					</Form>

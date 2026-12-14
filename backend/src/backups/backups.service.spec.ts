@@ -54,7 +54,7 @@ describe('BackupsService', () => {
     const staleTime = new Date(Date.now() - 10 * 60 * 1000);
     await utimes(lockPath, staleTime, staleTime);
 
-    await expect(service.create()).rejects.toThrow('DATABASE_URL is not configured.');
+    await expect(service.create()).rejects.toThrow('DATABASE_URL কনফিগার করা নেই।');
     await expect(readdir(configuredValues.BACKUP_DIRECTORY)).resolves.toEqual([]);
   });
 });

@@ -23,8 +23,8 @@ class DailyBazar extends React.Component{
             name : '',
             amount : '',
             redirectStatus : false,
-            modalTitle : 'Add Bazar Cost',
-            btnText : 'Save',
+            modalTitle : 'বাজার খরচ যোগ করুন',
+            btnText : 'সংরক্ষণ',
             redirectStatus : false,
             errors : {},
             formError : '',
@@ -45,18 +45,18 @@ class DailyBazar extends React.Component{
         }
 
         clearForm=()=>{
-            this.setState({modalTitle : 'Add Bazar Cost', btnText : 'Save', editID : '', date: getDhakaCurrentDate(), name : '', amount : '', errors: {}, formError: ''});
+            this.setState({modalTitle : 'বাজার খরচ যোগ করুন', btnText : 'সংরক্ষণ', editID : '', date: getDhakaCurrentDate(), name : '', amount : '', errors: {}, formError: ''});
             this.componentDidMount();
         }
 
       filterByDate=()=>{
        const {from_date, to_date} = this.state;
        if (!from_date || !to_date) {
-           this.setState({filterError: 'Choose both dates to filter market costs.'});
+           this.setState({filterError: 'বাজার খরচ ফিল্টার করতে দুটি তারিখ নির্বাচন করুন।'});
            return;
        }
        if (from_date > to_date) {
-           this.setState({filterError: 'The start date must be on or before the end date.'});
+           this.setState({filterError: 'শুরুর তারিখ শেষ তারিখের আগে বা সমান হতে হবে।'});
            return;
        }
        this.setState({filterError: ''});
@@ -93,21 +93,21 @@ class DailyBazar extends React.Component{
                     if(response.status == 200 && response.data == 1)
                     {
                              this.componentDidMount();
-                             cogoToast.success('Bazar cost has been deleted');
+                             cogoToast.success('বাজার খরচ মুছে ফেলা হয়েছে');
                     }
                     else{
-                         cogoToast.error('Bazar cost will not be deleted!');
+                         cogoToast.error('বাজার খরচ মুছে ফেলা যাবে না!');
                     }
                      
                  })
                  .catch(error=>{
-                     cogoToast.error('Something went wrong!');
+                     cogoToast.error('কিছু একটা সমস্যা হয়েছে!');
                  })
     }
 
     editIconOnClick=(id)=>{
        this.handleOpen();
-       this.setState({editID:id, modalTitle : 'Edit Bazar Cost', btnText : 'Update'})
+       this.setState({editID:id, modalTitle : 'বাজার খরচ সম্পাদনা', btnText : 'হালনাগাদ'})
        Axios.get(API.GetBazarCostById + "/" + id)
                  .then(response=>{
                          this.setState({
@@ -125,13 +125,13 @@ class DailyBazar extends React.Component{
     onSubmitHandler=()=>{
         const {editID, date, name, amount} = this.state;
       const errors = {};
-      if (!date) errors.date = 'Choose a bazar date.';
-      if (!name.trim()) errors.name = 'Enter the bazar item or details.';
-      if (!amount) errors.amount = 'Enter the bazar cost.';
+      if (!date) errors.date = 'বাজারের তারিখ নির্বাচন করুন।';
+      if (!name.trim()) errors.name = 'বাজারের দ্রব্য বা বিবরণ লিখুন।';
+      if (!amount) errors.amount = 'বাজার খরচ লিখুন।';
       this.setState({errors, formError: ''});
       if (Object.keys(errors).length) return;
 
-        this.setState({btnText: editID ? 'Updating...' : 'Saving...'});
+        this.setState({btnText: editID ? 'হালনাগাদ হচ্ছে...' : 'সংরক্ষণ হচ্ছে...'});
           let formData = new FormData;
         formData.append("date", date);
         formData.append("name", name);
@@ -145,17 +145,17 @@ class DailyBazar extends React.Component{
                 {
                     this.clearForm();
                     this.handleClose();
-                    cogoToast.success('New Bazar Cost Saved Successfully');
+                    cogoToast.success('নতুন বাজার খরচ সফলভাবে সংরক্ষণ হয়েছে');
                 }
 
                 else{
-                    this.setState({btnText: editID ? 'Update' : 'Save', formError: 'The bazar cost could not be saved.'});
+                    this.setState({btnText: editID ? 'হালনাগাদ' : 'সংরক্ষণ', formError: 'বাজার খরচ সংরক্ষণ করা যায়নি।'});
                 }
             })
             .catch(error=>{
                 const fieldErrors = getFieldErrors(error);
                 this.setState({
-                    btnText: editID ? 'Update' : 'Save',
+                    btnText: editID ? 'হালনাগাদ' : 'সংরক্ষণ',
                     errors: fieldErrors,
                     formError: Object.keys(fieldErrors).length ? '' : getFormError(error),
                 });
@@ -170,17 +170,17 @@ class DailyBazar extends React.Component{
                     {
                         this.clearForm();
                         this.handleClose();
-                        cogoToast.success('Bazar Cost Updated Successfully');
+                        cogoToast.success('বাজার খরচ সফলভাবে হালনাগাদ হয়েছে');
                     }
 
                     else{
-                        this.setState({btnText: 'Update', formError: 'The bazar cost could not be updated.'});
+                        this.setState({btnText: 'হালনাগাদ', formError: 'বাজার খরচ হালনাগাদ করা যায়নি।'});
                     }
                 })
                 .catch(error=>{
                     const fieldErrors = getFieldErrors(error);
                     this.setState({
-                        btnText: 'Update',
+                        btnText: 'হালনাগাদ',
                         errors: fieldErrors,
                         formError: Object.keys(fieldErrors).length ? '' : getFormError(error),
                     });
@@ -202,49 +202,49 @@ class DailyBazar extends React.Component{
   
      const costs = [
             {
-                name: 'Bazar Date',
+                name: 'বাজারের তারিখ',
                 selector: 'date',
                 sortable: true,
 
             },  
             {
-                name: 'Year',
+                name: 'বছর',
                 selector: 'year',
                 sortable: true,
 
             }, 
             {
-                name: 'Month',
+                name: 'মাস',
                 selector: 'month',
                 sortable: false,
             },
             {
-                name: 'Item / Details',
+                name: 'দ্রব্য / বিবরণ',
                 selector: 'name',
                 sortable: true,
 
             },
             {
-                name: 'Amount',
+                name: 'পরিমাণ',
                 selector: 'amount',
                 sortable: true,
             },
             {
-                name: 'Action',
+                name: 'কার্যক্রম',
                 selector: 'id',
                 sortable: false,
                 width: '104px',
                 minWidth: '104px',
                 cell: row => (
                     <div className="table-action-group">
-                        <button type="button" onClick={this.editIconOnClick.bind(this,row.id)} className="table-action-button table-action-success" title="Edit market cost" aria-label="Edit market cost">
+                        <button type="button" onClick={this.editIconOnClick.bind(this,row.id)} className="table-action-button table-action-success" title="বাজার খরচ সম্পাদনা" aria-label="বাজার খরচ সম্পাদনা">
                             <i className="fa fa-edit"/>
                         </button>
                         <button type="button" onClick={async()=>{
-                            if(await confirmAction({title: 'Delete this market cost?', text: 'This action cannot be undone.', confirmButtonText: 'Delete cost'})) {
+                            if(await confirmAction({title: 'এই বাজার খরচ মুছবেন?', text: 'এই কাজটি পূর্বাবস্থায় ফেরানো যাবে না।', confirmButtonText: 'খরচ মুছুন'})) {
                                 this.deleteIconOnClick(row.id);
                             }
-                        }} className="table-action-button table-action-danger" title="Delete market cost" aria-label="Delete market cost">
+                        }} className="table-action-button table-action-danger" title="বাজার খরচ মুছুন" aria-label="বাজার খরচ মুছুন">
                             <i className="fa fa-trash-alt"/>
                         </button>
                     </div>
@@ -254,14 +254,14 @@ class DailyBazar extends React.Component{
 
  	return(
  		<Fragment>
-            <SideBar title="Daily Bazar Cost">
+            <SideBar title="দৈনিক বাজার খরচ">
  			  <div className="container-fluid animated zoomIn transaction-preview">
-                   <button onClick={this.handleOpen} className="btn btn-info mb-3">Add Bazar Cost</button>
-                    <h3 className="heading-title text-danger text-center m-3">All Bazar Cost Statement</h3><hr/>
+                   <button onClick={this.handleOpen} className="btn btn-info mb-3">বাজার খরচ যোগ করুন</button>
+                    <h3 className="heading-title text-danger text-center m-3">বাজার খরচের হিসাব</h3><hr/>
                     <div className="report-date-filters">
-                        <label>From <input value={from_date} onChange={(e)=> this.handleFilterDateChange('from_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
-                        <label>To <input value={to_date} onChange={(e)=> this.handleFilterDateChange('to_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
-                        <button onClick={this.resetForm} className="btn btn-sm btn-outline-secondary">Reset dates</button>
+                        <label>শুরু <input value={from_date} onChange={(e)=> this.handleFilterDateChange('from_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
+                        <label>শেষ <input value={to_date} onChange={(e)=> this.handleFilterDateChange('to_date', e.target.value)} className="form-control form-control-sm" type="date"/></label>
+                        <button onClick={this.resetForm} className="btn btn-sm btn-outline-secondary">তারিখ রিসেট করুন</button>
                         {this.state.filterError && <p className="field-error w-100" role="alert">{this.state.filterError}</p>}
                     </div>
                 </div>
@@ -282,14 +282,14 @@ class DailyBazar extends React.Component{
                         <strong><p className="text-danger">{this.state.modalTitle}</p></strong>
                     </Modal.Header>
                     <Modal.Body>
-                        <label className="form-label" htmlFor="bazar-cost-date"><b>Bazar Date</b></label>
+                        <label className="form-label" htmlFor="bazar-cost-date"><b>বাজারের তারিখ</b></label>
                         <input id="bazar-cost-date" value={this.state.date} aria-invalid={Boolean(this.state.errors.date)} onChange={(e)=> {this.setState({date:e.target.value, errors: {...this.state.errors, date: ''}, formError: ''})}} className={`form-control form-control-sm ${this.state.errors.date ? 'is-invalid' : ''}`} type="date"/>
                         {this.state.errors.date && <p className="field-error" role="alert">{this.state.errors.date}</p>}
-                        <label className="form-label" htmlFor="bazar-cost-name"><b>Bazar Item / Details</b></label>
-                        <input id="bazar-cost-name" value={name} aria-invalid={Boolean(this.state.errors.name)} onChange={(e)=> {this.setState({name:e.target.value, errors: {...this.state.errors, name: ''}, formError: ''})}} className={`form-control form-control-sm ${this.state.errors.name ? 'is-invalid' : ''}`} type="text" placeholder="e.g. Rice, vegetables, oil..."/>
+                        <label className="form-label" htmlFor="bazar-cost-name"><b>বাজারের দ্রব্য / বিবরণ</b></label>
+                        <input id="bazar-cost-name" value={name} aria-invalid={Boolean(this.state.errors.name)} onChange={(e)=> {this.setState({name:e.target.value, errors: {...this.state.errors, name: ''}, formError: ''})}} className={`form-control form-control-sm ${this.state.errors.name ? 'is-invalid' : ''}`} type="text" placeholder="যেমন: চাল, সবজি, তেল..."/>
                         {this.state.errors.name && <p className="field-error" role="alert">{this.state.errors.name}</p>}
-                             <label className="form-label"><b>Total Bazar Cost</b></label>
-                        <input value={amount} aria-invalid={Boolean(this.state.errors.amount)} onChange={(e)=> {this.setState({amount:e.target.value, errors: {...this.state.errors, amount: ''}, formError: ''})}} className={`form-control form-control-sm ${this.state.errors.amount ? 'is-invalid' : ''}`} type="number" min="0" step="0.01" placeholder="Enter amount..."/>
+                             <label className="form-label"><b>মোট বাজার খরচ</b></label>
+                        <input value={amount} aria-invalid={Boolean(this.state.errors.amount)} onChange={(e)=> {this.setState({amount:e.target.value, errors: {...this.state.errors, amount: ''}, formError: ''})}} className={`form-control form-control-sm ${this.state.errors.amount ? 'is-invalid' : ''}`} type="number" min="0" step="0.01" placeholder="পরিমাণ লিখুন..."/>
                         {this.state.errors.amount && <p className="field-error" role="alert">{this.state.errors.amount}</p>}
                         {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
                     </Modal.Body>

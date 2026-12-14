@@ -1,4 +1,4 @@
-import { IsEmail, IsNumber, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsBoolean, IsEmail, IsNumber, IsOptional, IsString, MinLength } from 'class-validator';
 
 export class UpdateMosqueProfileDto {
   @IsOptional()
@@ -39,4 +39,9 @@ export class UpdateMosqueProfileDto {
   @IsOptional()
   @IsString()
   website?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  onlinePaymentsEnabled?: boolean;
+
 }

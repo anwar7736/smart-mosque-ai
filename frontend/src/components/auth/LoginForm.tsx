@@ -14,7 +14,7 @@ type MosqueOption = { name: string; slug: string };
 
 function parseMosques(result: unknown): MosqueOption[] {
   if (!result || typeof result !== 'object' || !('mosques' in result) || !Array.isArray(result.mosques)) {
-    throw new Error('The mosque list response was invalid.');
+    throw new Error('মসজিদের তালিকার তথ্য সঠিক নয়।');
   }
   return result.mosques.map((item): MosqueOption => {
     if (
@@ -22,7 +22,7 @@ function parseMosques(result: unknown): MosqueOption[] {
       !('name' in item) || typeof item.name !== 'string' ||
       !('slug' in item) || typeof item.slug !== 'string'
     ) {
-      throw new Error('The mosque list response was invalid.');
+      throw new Error('মসজিদের তালিকার তথ্য সঠিক নয়।');
     }
     return { name: item.name, slug: item.slug };
   });
@@ -42,7 +42,8 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
   const [password, setPassword] = useState('');
   const [mosques, setMosques] = useState<MosqueOption[]>([]);
   const [selectedSlug, setSelectedSlug] = useState('');
-  const [step, setStep] = useState<'credentials' | 'mosque'>('credentials');
+  const [step, setStep] = useState<'credentials' | 'mosque' | 'two-factor'>('credentials');
+  const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FormFieldErrors>({});
   const [pending, setPending] = useState(false);
@@ -69,18 +70,19 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
     router.replace(safeCallback);
   }, [callbackUrl, router, session?.user, status]);
 
-  async function signInToMosque(slug: string) {
+  async function signInToMosque(slug: string, code = '') {
     const result = await signIn('credentials', {
       redirect: false,
       role,
       username: email.trim(),
       password,
       tenantSlug: slug,
+      otp: code,
     });
     if (!result?.ok) {
       const message = result?.error === 'CredentialsSignin'
-        ? 'Email or password is incorrect, or your membership is inactive.'
-        : 'Sign-in service is unavailable. Please try again.';
+        ? 'ইমেইল/পাসওয়ার্ড ভুল, সদস্যপদ নিষ্ক্রিয়, অথবা যাচাইকরণ কোড সঠিক নয়।'
+        : 'সাইন-ইন সেবা পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।';
       setError(message);
       cogoToast.error(message);
       return;
@@ -88,7 +90,7 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
 
     const session = await getSession();
     if (!session?.user || session.user.role !== role && role === 'admin') {
-      setError('Unable to load your account. Please sign in again.');
+      setError('অ্যাকাউন্টের তথ্য পাওয়া যায়নি। আবার সাইন ইন করুন।');
       return;
     }
     const workspace = `/t/${encodeURIComponent(slug)}`;
@@ -96,7 +98,7 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
     const safeCallback = callback?.startsWith(`${workspace}/`) || callback === workspace
       ? callback
       : workspace;
-    cogoToast.success('Signed in successfully.');
+    cogoToast.success('সফলভাবে সাইন ইন হয়েছে।');
     router.replace(safeCallback);
   }
 
@@ -106,15 +108,49 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
     setFieldErrors({});
     if (step === 'mosque') {
       if (!selectedSlug) {
-        setError('Choose a mosque workspace to continue.');
-        cogoToast.error('Choose a mosque workspace to continue.');
+        setError('চালিয়ে যেতে একটি মসজিদ নির্বাচন করুন।');
+        cogoToast.error('চালিয়ে যেতে একটি মসজিদ নির্বাচন করুন।');
         return;
       }
       setPending(true);
       try {
-        await signInToMosque(selectedSlug);
+        await signInToMosque(selectedSlug, otp);
       } catch {
-        setError('Unable to sign in. Please try again.');
+        setError('সাইন ইন করা যায়নি। আবার চেষ্টা করুন।');
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
+    if (step === 'two-factor') {
+      if (!/^\d{6}$/.test(otp)) {
+        setFieldErrors({ otp: '৬ সংখ্যার যাচাইকরণ কোড লিখুন।' });
+        return;
+      }
+      setPending(true);
+      setError('');
+      try {
+        const response = await fetch('/api/backend/auth/tenant-options', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ email: email.trim(), password, otp }),
+          cache: 'no-store',
+        });
+        const result: unknown = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(getErrorMessage(result, 'যাচাইকরণ কোড সঠিক নয় বা মেয়াদ শেষ হয়েছে।'));
+        const options = parseMosques(result);
+        if (!options.length) throw new Error('এই অ্যাকাউন্টে সক্রিয় মসজিদ সদস্যপদ পাওয়া যায়নি।');
+        if (options.length === 1) {
+          await signInToMosque(options[0].slug, otp);
+        } else {
+          setMosques(options);
+          setSelectedSlug('');
+          setStep('mosque');
+        }
+      } catch (cause) {
+        const message = cause instanceof Error ? cause.message : 'যাচাইকরণ সম্পন্ন করা যায়নি।';
+        setError(message);
+        cogoToast.error(message);
       } finally {
         setPending(false);
       }
@@ -124,8 +160,8 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
     const nativeErrors = validateFormFields(event.currentTarget);
     if (nativeErrors.email || nativeErrors.password || !email.trim() || !password) {
       setFieldErrors({
-        email: !email.trim() ? 'Enter your email.' : nativeErrors.email,
-        password: !password ? 'Enter your password.' : nativeErrors.password,
+        email: !email.trim() ? 'ইমেইল লিখুন।' : nativeErrors.email,
+        password: !password ? 'পাসওয়ার্ড লিখুন।' : nativeErrors.password,
       });
       return;
     }
@@ -139,15 +175,27 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
       });
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok) {
-        const message = getErrorMessage(result, 'Email or password is incorrect.');
+        const message = getErrorMessage(result, 'ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।');
+        const resultRecord = result && typeof result === 'object' ? result as Record<string, unknown> : null;
+        if (resultRecord?.twoFactorRequired === true) {
+          setOtp('');
+          setStep('two-factor');
+          return;
+        }
         setError(message);
         cogoToast.error(message);
         return;
       }
 
+      const resultRecord = result && typeof result === 'object' ? result as Record<string, unknown> : null;
+      if (resultRecord?.twoFactorRequired === true) {
+        setOtp('');
+        setStep('two-factor');
+        return;
+      }
       const options = parseMosques(result);
       if (options.length === 0) {
-        const message = 'No active mosque membership was found for this account.';
+        const message = 'এই অ্যাকাউন্টে কোনো সক্রিয় মসজিদ সদস্যপদ পাওয়া যায়নি।';
         setError(message);
         cogoToast.error(message);
       } else if (options.length === 1) {
@@ -158,7 +206,7 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
         setStep('mosque');
       }
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Unable to verify your credentials.';
+      const message = cause instanceof Error ? cause.message : 'আপনার তথ্য যাচাই করা যায়নি।';
       setError(message);
       cogoToast.error(message);
     } finally {
@@ -172,19 +220,21 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="mosque-login-title">
         <div className="auth-brand" aria-hidden="true">☾</div>
-        <p className="auth-eyebrow">Smart MosqueAI workspace</p>
-        <h1 id="mosque-login-title">{step === 'mosque' ? 'Choose your mosque' : 'Sign in to your mosque'}</h1>
+        <p className="auth-eyebrow">স্মার্ট মসজিদ ব্যবস্থাপনা</p>
+        <h1 id="mosque-login-title">{step === 'mosque' ? 'আপনার মসজিদ বেছে নিন' : step === 'two-factor' ? 'দুই-ধাপ যাচাইকরণ' : 'মসজিদে সাইন ইন করুন'}</h1>
         <p className="auth-description">
           {step === 'mosque'
-            ? 'Your account has access to more than one mosque. Choose a workspace to continue.'
-            : 'Use your email and password to continue to your mosque workspace.'}
+            ? 'আপনার অ্যাকাউন্টে একাধিক মসজিদের প্রবেশাধিকার আছে। চালিয়ে যেতে একটি বেছে নিন।'
+            : step === 'two-factor'
+              ? 'আপনার অথেনটিকেটর অ্যাপের ৬ সংখ্যার কোড লিখুন।'
+              : 'মসজিদের কর্মক্ষেত্রে যেতে ইমেইল ও পাসওয়ার্ড লিখুন।'}
         </p>
         <form noValidate onSubmit={submit}>
           {error && <p className="auth-error" role="alert">{error}</p>}
           {step === 'credentials' ? (
             <>
               <div className="auth-field">
-                <label htmlFor="mosque-login-email">Email</label>
+                <label htmlFor="mosque-login-email">ইমেইল</label>
                 <input id="mosque-login-email" name="email" className={`form-control${fieldErrors.email ? ' is-invalid' : ''}`} type="email" autoComplete="username"
                   value={email} onChange={(event) => {
                     setEmail(event.target.value);
@@ -200,7 +250,7 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
                 {fieldErrors.email && <p className="field-error" id={fieldErrorId('mosque-login-email')} role="alert">{fieldErrors.email}</p>}
               </div>
               <div className="auth-field">
-                <label htmlFor="mosque-login-password">Password</label>
+                <label htmlFor="mosque-login-password">পাসওয়ার্ড</label>
                 <PasswordField id="mosque-login-password" name="password" className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`} autoComplete="current-password"
                   value={password} onChange={(event) => {
                     setPassword(event.target.value);
@@ -216,13 +266,32 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
                 {fieldErrors.password && <p className="field-error" id={fieldErrorId('mosque-login-password')} role="alert">{fieldErrors.password}</p>}
               </div>
               <button className="btn btn-success auth-submit" type="submit" disabled={pending}>
-                {pending ? 'Signing in…' : 'Sign in'}
+                {pending ? 'সাইন ইন হচ্ছে…' : 'সাইন ইন'}
               </button>
+            </>
+          ) : step === 'two-factor' ? (
+            <>
+              <div className="auth-field">
+                <label htmlFor="mosque-login-otp">অথেনটিকেটর কোড</label>
+                <input id="mosque-login-otp" name="otp" className={`form-control${fieldErrors.otp ? ' is-invalid' : ''}`}
+                  value={otp} onChange={(event) => {
+                    setOtp(event.target.value.replace(/\D/g, '').slice(0, 6));
+                    setFieldErrors({});
+                    setError('');
+                  }} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required
+                  aria-invalid={Boolean(fieldErrors.otp)} aria-describedby={fieldErrors.otp ? fieldErrorId('mosque-login-otp') : undefined} />
+                {fieldErrors.otp && <p className="field-error" id={fieldErrorId('mosque-login-otp')} role="alert">{fieldErrors.otp}</p>}
+              </div>
+              <button className="btn btn-success auth-submit" type="submit" disabled={pending || otp.length !== 6}>
+                {pending ? 'যাচাই হচ্ছে…' : 'যাচাই করে সাইন ইন'}
+              </button>
+              <button className="btn btn-outline-secondary mt-2 w-full" type="button" disabled={pending}
+                onClick={() => { setStep('credentials'); setOtp(''); setError(''); setFieldErrors({}); }}>ফিরে যান</button>
             </>
           ) : (
             <>
               <div className="auth-field">
-                <label htmlFor="mosque-login-workspace">Mosque workspace</label>
+                <label htmlFor="mosque-login-workspace">মসজিদ কর্মক্ষেত্র</label>
                 <Select2Field
                   id="mosque-login-workspace"
                   value={selectedSlug}
@@ -230,40 +299,40 @@ export default function LoginForm({ role }: { role: 'user' | 'admin' }) {
                     setSelectedSlug(value);
                     setError('');
                   }}
-                  ariaLabel="Mosque workspace"
+                  ariaLabel="মসজিদ কর্মক্ষেত্র"
                 >
-                  <option value="">Select a mosque workspace</option>
+                  <option value="">মসজিদ নির্বাচন করুন</option>
                   {mosques.map((mosque) => (
                     <option key={mosque.slug} value={mosque.slug}>{mosque.name}</option>
                   ))}
                 </Select2Field>
               </div>
               <button className="btn btn-success auth-submit" type="submit" disabled={pending || !selectedSlug}>
-                {pending ? 'Signing in…' : 'Continue'}
+                {pending ? 'সাইন ইন হচ্ছে…' : 'চালিয়ে যান'}
               </button>
               <button className="btn btn-outline-secondary mt-2 w-full" type="button" disabled={pending}
                 onClick={() => { setStep('credentials'); setSelectedSlug(''); setError(''); }}>
-                Back
+                ফিরে যান
               </button>
             </>
           )}
         </form>
         {step === 'credentials' && (
           <>
-            <Link className="auth-forgot" href="/forgot-password">Forgot password?</Link>
+            <Link className="auth-forgot" href="/forgot-password">পাসওয়ার্ড ভুলে গেছেন?</Link>
             {role === 'user' && (
               <p className="mt-4 text-center text-sm text-[var(--text-secondary)]">
-                Managing a mosque? <Link href="/signup">Register your mosque</Link>
+                মসজিদ পরিচালনা করেন? <Link href="/signup">মসজিদ নিবন্ধন করুন</Link>
               </p>
             )}
             {role === 'user' && (
               <p className="mt-2 text-center text-sm text-[var(--text-secondary)]">
-                Need a member account? Ask your mosque administrator.
+                সদস্য অ্যাকাউন্ট প্রয়োজন? মসজিদ প্রশাসকের সঙ্গে যোগাযোগ করুন।
               </p>
             )}
           </>
         )}
-        <Link className="auth-forgot" href="/">Return to public mosque search</Link>
+        <Link className="auth-forgot" href="/">মসজিদ খোঁজার পাতায় ফিরুন</Link>
       </section>
     </main>
   );

@@ -30,7 +30,7 @@ class ProfilePage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>My Profile</title>
+ 			<title>আমার প্রোফাইল</title>
  			<NavBar/>
 			<div className="user-page-main">
  			<Profile/>

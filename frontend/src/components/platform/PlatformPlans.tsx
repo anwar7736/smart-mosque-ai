@@ -125,7 +125,7 @@ async function readResponse(response: Response, fallback: string): Promise<unkno
   try {
     payload = await response.json();
   } catch {
-    throw new Error(response.ok ? 'The subscription plan response was invalid.' : `${fallback} (${response.status}).`);
+    throw new Error(response.ok ? 'সাবস্ক্রিপশন প্যাকেজের উত্তর সঠিক নয়।' : `${fallback} (${response.status}).`);
   }
   if (!response.ok) {
     throw new PlanRequestError(getResponseError(payload, fallback), getResponseFieldErrors(payload));
@@ -163,16 +163,16 @@ export default function PlatformPlans() {
   useEffect(() => {
     let active = true;
     fetch('/api/backend/platform/plans', { cache: 'no-store' })
-      .then((response) => readResponse(response, 'Could not load subscription plans.'))
+      .then((response) => readResponse(response, 'সাবস্ক্রিপশন প্যাকেজ লোড করা যায়নি।'))
       .then((result) => {
         if (!active) return;
         if (!Array.isArray(result) || !result.every(isPlan)) {
-          throw new Error('The subscription plans response was invalid.');
+          throw new Error('সাবস্ক্রিপশন প্যাকেজের উত্তর সঠিক নয়।');
         }
         setPlans(sortPlans(result));
       })
       .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : 'Could not load subscription plans.');
+        if (active) setError(reason instanceof Error ? reason.message : 'সাবস্ক্রিপশন প্যাকেজ লোড করা যায়নি।');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -218,7 +218,7 @@ export default function PlatformPlans() {
     event.preventDefault();
     const nextFieldErrors = getNativeFieldErrors(event.currentTarget);
     Object.assign(nextFieldErrors, validateFormFields(event.currentTarget));
-    if (!draft.name.trim()) nextFieldErrors.name = 'Please enter a plan name.';
+    if (!draft.name.trim()) nextFieldErrors.name = 'প্যাকেজের নাম লিখুন।';
     if (Object.keys(nextFieldErrors).length > 0) {
       setFieldErrors(nextFieldErrors);
       setError('');
@@ -249,19 +249,19 @@ export default function PlatformPlans() {
           body: JSON.stringify(payload),
         }
       );
-      const result = await readResponse(response, 'Could not save subscription plan.');
-      if (!isPlan(result)) throw new Error('The saved plan response was invalid.');
+      const result = await readResponse(response, 'সাবস্ক্রিপশন প্যাকেজ সংরক্ষণ করা যায়নি।');
+      if (!isPlan(result)) throw new Error('সংরক্ষিত প্যাকেজের উত্তর সঠিক নয়।');
       setPlans((current) => sortPlans(editingPlanId === null
         ? [...current, result]
         : current.map((plan) => plan.id === result.id ? result : plan)));
       closeForm();
-      cogoToast.success(editingPlanId === null ? 'Subscription plan created.' : 'Subscription plan updated.');
+      cogoToast.success(editingPlanId === null ? 'সাবস্ক্রিপশন প্যাকেজ তৈরি হয়েছে।' : 'সাবস্ক্রিপশন প্যাকেজ আপডেট হয়েছে।');
     } catch (reason: unknown) {
       if (reason instanceof PlanRequestError && Object.keys(reason.fieldErrors).length > 0) {
         setFieldErrors(reason.fieldErrors);
-        cogoToast.error('Please correct the highlighted plan fields.');
+        cogoToast.error('চিহ্নিত প্যাকেজ ফিল্ডগুলো সংশোধন করুন।');
       } else {
-        const message = reason instanceof Error ? reason.message : 'Could not save subscription plan.';
+        const message = reason instanceof Error ? reason.message : 'সাবস্ক্রিপশন প্যাকেজ সংরক্ষণ করা যায়নি।';
         setError(message);
         cogoToast.error(message);
       }
@@ -273,11 +273,11 @@ export default function PlatformPlans() {
   async function changePlanStatus(plan: Plan) {
     const active = !plan.active;
     const confirmed = await confirmAction({
-      title: `${active ? 'Activate' : 'Deactivate'} ${plan.name}?`,
+      title: `${active ? 'সক্রিয় করুন' : 'নিষ্ক্রিয় করুন'} ${plan.name}?`,
       text: active
-        ? 'This plan will be available for new subscriptions.'
-        : 'This plan will no longer be available for new subscriptions.',
-      confirmButtonText: active ? 'Activate plan' : 'Deactivate plan',
+        ? 'নতুন সাবস্ক্রিপশনের জন্য এই প্যাকেজটি উপলভ্য হবে।'
+        : 'নতুন সাবস্ক্রিপশনের জন্য এই প্যাকেজটি আর উপলভ্য থাকবে না।',
+      confirmButtonText: active ? 'প্যাকেজ সক্রিয় করুন' : 'প্যাকেজ নিষ্ক্রিয় করুন',
     });
     if (!confirmed) return;
 
@@ -298,11 +298,11 @@ export default function PlatformPlans() {
           active,
         }),
       });
-      const result = await readResponse(response, 'Could not update plan status.');
-      if (!isPlan(result)) throw new Error('The updated plan response was invalid.');
+      const result = await readResponse(response, 'প্যাকেজের অবস্থা আপডেট করা যায়নি।');
+      if (!isPlan(result)) throw new Error('আপডেট হওয়া প্যাকেজের উত্তর সঠিক নয়।');
       setPlans((current) => sortPlans(current.map((item) => item.id === result.id ? result : item)));
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : 'Could not update plan status.');
+      setError(reason instanceof Error ? reason.message : 'প্যাকেজের অবস্থা আপডেট করা যায়নি।');
     } finally {
       setPendingPlanId(null);
     }
@@ -310,9 +310,9 @@ export default function PlatformPlans() {
 
   async function deletePlan(plan: Plan) {
     const confirmed = await confirmAction({
-      title: `Delete ${plan.name}?`,
-      text: 'Plans linked to tenant subscriptions or payment history cannot be deleted. Deactivate those plans instead.',
-      confirmButtonText: 'Delete plan',
+      title: `${plan.name} মুছে ফেলবেন?`,
+      text: 'মসজিদের সাবস্ক্রিপশন বা পেমেন্ট ইতিহাসের সাথে যুক্ত প্যাকেজ মুছে ফেলা যায় না। সেগুলো নিষ্ক্রিয় করুন।',
+      confirmButtonText: 'প্যাকেজ মুছে ফেলুন',
     });
     if (!confirmed) return;
 
@@ -323,11 +323,11 @@ export default function PlatformPlans() {
         method: 'DELETE',
         headers: { Accept: 'application/json' },
       });
-      await readResponse(response, 'Could not delete subscription plan.');
+      await readResponse(response, 'সাবস্ক্রিপশন প্যাকেজ মুছে ফেলা যায়নি।');
       setPlans((current) => current.filter((item) => item.id !== plan.id));
       if (editingPlanId === plan.id) closeForm();
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : 'Could not delete subscription plan.');
+      setError(reason instanceof Error ? reason.message : 'সাবস্ক্রিপশন প্যাকেজ মুছে ফেলা যায়নি।');
     } finally {
       setPendingPlanId(null);
     }
@@ -338,8 +338,8 @@ export default function PlatformPlans() {
       <div className="platform-panel">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">Billing setup</p>
-            <h1 className="m-0 text-2xl font-extrabold">Subscription plans</h1>
+            <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">বিলিং সেটআপ</p>
+            <h1 className="m-0 text-2xl font-extrabold">সাবস্ক্রিপশন প্যাকেজ</h1>
           </div>
           <button
             type="button"
@@ -347,7 +347,7 @@ export default function PlatformPlans() {
             onClick={openCreateForm}
           >
             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
-            Add plan
+            প্যাকেজ যোগ করুন
           </button>
         </div>
 
@@ -356,19 +356,19 @@ export default function PlatformPlans() {
         {editorOpen && (
           <form className="mb-6 rounded-2xl border border-slate-200 p-5" noValidate onSubmit={savePlan}>
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="m-0 text-lg font-extrabold">{editingPlanId === null ? 'Create plan' : 'Edit plan'}</h2>
+              <h2 className="m-0 text-lg font-extrabold">{editingPlanId === null ? 'প্যাকেজ তৈরি করুন' : 'প্যাকেজ সম্পাদনা করুন'}</h2>
               <button
                 type="button"
                 className="table-action-button table-action-warning"
                 onClick={closeForm}
-                aria-label="Close plan editor"
+                aria-label="প্যাকেজ সম্পাদক বন্ধ করুন"
               >
                 <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
               </button>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <label className="block text-sm font-bold text-slate-600">
-                Plan name
+                প্যাকেজের নাম
                 <input
                   id="plan-name"
                   name="name"
@@ -383,7 +383,7 @@ export default function PlatformPlans() {
                 {fieldErrors.name && <span className="field-error" id="plan-name-error" role="alert">{fieldErrors.name}</span>}
               </label>
               <label className="block text-sm font-bold text-slate-600">
-                Price (BDT)
+                মূল্য (BDT)
                 <input
                   id="plan-price"
                   name="price"
@@ -401,7 +401,7 @@ export default function PlatformPlans() {
                 {fieldErrors.price && <span className="field-error" id="plan-price-error" role="alert">{fieldErrors.price}</span>}
               </label>
               <label className="block text-sm font-bold text-slate-600">
-                Billing interval
+                বিলিং চক্র
                 <select
                   id="plan-interval"
                   name="interval"
@@ -412,13 +412,13 @@ export default function PlatformPlans() {
                   aria-invalid={Boolean(fieldErrors.interval)}
                   aria-describedby={fieldErrors.interval ? 'plan-interval-error' : undefined}
                 >
-                  <option value="monthly">Monthly</option>
-                  <option value="yearly">Yearly</option>
+                  <option value="monthly">মাসিক</option>
+                  <option value="yearly">বার্ষিক</option>
                 </select>
                 {fieldErrors.interval && <span className="field-error" id="plan-interval-error" role="alert">{fieldErrors.interval}</span>}
               </label>
               <label className="block text-sm font-bold text-slate-600">
-                Trial days
+                ট্রায়াল দিন
                 <input
                   id="plan-trial-days"
                   name="trial_days"
@@ -436,7 +436,7 @@ export default function PlatformPlans() {
                 {fieldErrors.trial_days && <span className="field-error" id="plan-trial-days-error" role="alert">{fieldErrors.trial_days}</span>}
               </label>
               <label className="block text-sm font-bold text-slate-600">
-                Maximum members
+                সর্বোচ্চ সদস্য
                 <input
                   id="plan-max-members"
                   name="max_members"
@@ -446,7 +446,7 @@ export default function PlatformPlans() {
                   step="1"
                   value={draft.max_members}
                   onChange={(event) => updateDraftField('max_members', event.target.value)}
-                  placeholder="Unlimited"
+                  placeholder="সীমাহীন"
                   className={`platform-filter mt-1 w-full${fieldErrors.max_members ? ' is-invalid' : ''}`}
                   aria-invalid={Boolean(fieldErrors.max_members)}
                   aria-describedby={fieldErrors.max_members ? 'plan-max-members-error' : undefined}
@@ -454,7 +454,7 @@ export default function PlatformPlans() {
                 {fieldErrors.max_members && <span className="field-error" id="plan-max-members-error" role="alert">{fieldErrors.max_members}</span>}
               </label>
               <label className="block text-sm font-bold text-slate-600 sm:col-span-2 lg:col-span-3">
-                Features (comma-separated)
+                সুবিধাসমূহ (কমা দিয়ে আলাদা)
                 <textarea
                   id="plan-features"
                   name="features"
@@ -475,7 +475,7 @@ export default function PlatformPlans() {
                 checked={draft.active}
                 onChange={(event) => updateDraftField('active', event.target.checked)}
               />
-              Active and available for new subscriptions
+              সক্রিয় এবং নতুন সাবস্ক্রিপশনের জন্য উপলভ্য
             </label>
             <div className="platform-plan-form-actions">
               <button
@@ -484,23 +484,23 @@ export default function PlatformPlans() {
                 onClick={closeForm}
                 disabled={saving}
               >
-                Cancel
+                বাতিল
               </button>
               <button
                 type="submit"
                 className="platform-hero-action box-border inline-flex h-10 min-h-0 items-center justify-center rounded-xl bg-emerald-700 px-4 py-0 text-sm font-bold leading-none text-white hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50"
                 disabled={saving}
               >
-                {saving ? 'Saving…' : editingPlanId === null ? 'Create plan' : 'Save changes'}
+                {saving ? 'সংরক্ষণ হচ্ছে…' : editingPlanId === null ? 'প্যাকেজ তৈরি করুন' : 'পরিবর্তন সংরক্ষণ করুন'}
               </button>
             </div>
           </form>
         )}
 
         {loading ? (
-          <p className="py-6 text-slate-500" role="status">Loading subscription plans…</p>
+          <p className="py-6 text-slate-500" role="status">সাবস্ক্রিপশন প্যাকেজ লোড হচ্ছে…</p>
         ) : plans.length === 0 ? (
-          <p className="py-6 text-slate-500">No subscription plans are available.</p>
+          <p className="py-6 text-slate-500">কোনো সাবস্ক্রিপশন প্যাকেজ নেই।</p>
         ) : (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {plans.map((plan) => (
@@ -518,8 +518,8 @@ export default function PlatformPlans() {
                       className="table-action-button table-action-success"
                       onClick={() => openEditForm(plan)}
                       disabled={saving || pendingPlanId !== null}
-                      title={`Edit ${plan.name}`}
-                      aria-label={`Edit ${plan.name}`}
+                      title={`${plan.name} সম্পাদনা করুন`}
+                      aria-label={`${plan.name} সম্পাদনা করুন`}
                     >
                       <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
                     </button>
@@ -528,8 +528,8 @@ export default function PlatformPlans() {
                       className={`table-action-button ${plan.active ? 'table-action-warning' : 'table-action-success'}`}
                       onClick={() => void changePlanStatus(plan)}
                       disabled={saving || pendingPlanId !== null}
-                      title={plan.active ? `Deactivate ${plan.name}` : `Activate ${plan.name}`}
-                      aria-label={plan.active ? `Deactivate ${plan.name}` : `Activate ${plan.name}`}
+                      title={plan.active ? `${plan.name} নিষ্ক্রিয় করুন` : `${plan.name} সক্রিয় করুন`}
+                      aria-label={plan.active ? `${plan.name} নিষ্ক্রিয় করুন` : `${plan.name} সক্রিয় করুন`}
                     >
                       <FontAwesomeIcon icon={plan.active ? faPause : faPlay} aria-hidden="true" />
                     </button>
@@ -538,8 +538,8 @@ export default function PlatformPlans() {
                       className="table-action-button table-action-danger"
                       onClick={() => void deletePlan(plan)}
                       disabled={saving || pendingPlanId !== null}
-                      title={`Delete ${plan.name}`}
-                      aria-label={`Delete ${plan.name}`}
+                      title={`${plan.name} মুছে ফেলুন`}
+                      aria-label={`${plan.name} মুছে ফেলুন`}
                     >
                       <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
                     </button>
@@ -551,16 +551,16 @@ export default function PlatformPlans() {
                   {plan.currency} {Number(plan.price).toLocaleString()}
                 </p>
                 <p className="mt-1 text-sm text-slate-400">
-                  {plan.interval} · {plan.trial_days} trial days
+                  {plan.interval === 'monthly' ? 'মাসিক' : 'বার্ষিক'} · ট্রায়াল {plan.trial_days} দিন
                 </p>
                 <p className="mt-1 text-sm text-slate-400">
-                  {plan.max_members === null ? 'Unlimited members' : `Up to ${plan.max_members} members`}
+                  {plan.max_members === null ? 'সীমাহীন সদস্য' : `সর্বোচ্চ ${plan.max_members} জন সদস্য`}
                 </p>
                 <p className="mt-2 text-xs text-slate-500">
-                  {(plan.features || []).length ? (plan.features || []).join(', ') : 'No features listed'}
+                  {(plan.features || []).length ? (plan.features || []).join(', ') : 'কোনো সুবিধা তালিকাভুক্ত নয়'}
                 </p>
                 <span className={`mt-4 platform-chip ${plan.active ? '' : 'is-warning'}`}>
-                  {plan.active ? 'Available' : 'Inactive'}
+                  {plan.active ? 'উপলভ্য' : 'নিষ্ক্রিয়'}
                 </span>
               </article>
             ))}

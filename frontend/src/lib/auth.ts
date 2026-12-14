@@ -32,6 +32,7 @@ async function authorizeLogin(credentials: Record<string, string>): Promise<Logi
       body: JSON.stringify({
         email: username,
         password,
+        ...(credentials.otp ? { otp: credentials.otp } : {}),
         ...(tenantSlug ? { mosqueSlug: tenantSlug } : {}),
       }),
       cache: 'no-store',

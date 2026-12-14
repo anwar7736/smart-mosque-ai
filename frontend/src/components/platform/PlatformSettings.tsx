@@ -3,6 +3,8 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import cogoToast from '../../utils/cogoToast';
 import { validateFormFields } from '../../utils/form-validation';
+import MosqueAccountSettings from '../mosque/MosqueAccountSettings';
+import PlatformFeatureSettings from './PlatformFeatureSettings';
 
 type SettingsResponse = {
   webhook_url: string;
@@ -60,7 +62,7 @@ export default function PlatformSettings() {
 
   function generateWebhookSecret() {
     if (!globalThis.crypto?.getRandomValues) {
-      setSecretFeedbackError('Secure random generation is unavailable in this browser.');
+      setSecretFeedbackError('এই ব্রাউজারে নিরাপদ র্যান্ডম তৈরি করা যাচ্ছে না।');
       setSecretFeedback('');
       return;
     }
@@ -72,7 +74,7 @@ export default function PlatformSettings() {
     setClearSecret(false);
     setErrors((current) => ({...current, webhook_secret: ''}));
     setSuccess('');
-    setSecretFeedback('New secret generated. Copy it before saving; saved secrets cannot be viewed again.');
+    setSecretFeedback('নতুন সিক্রেট তৈরি হয়েছে। সংরক্ষণ করার আগে কপি করুন; সংরক্ষিত সিক্রেট আবার দেখা যাবে না।');
     setSecretFeedbackError('');
   }
 
@@ -81,10 +83,10 @@ export default function PlatformSettings() {
 
     try {
       await navigator.clipboard.writeText(webhookSecret);
-      setSecretFeedback('Webhook secret copied to clipboard.');
+      setSecretFeedback('ওয়েবহুক সিক্রেট ক্লিপবোর্ডে কপি হয়েছে।');
       setSecretFeedbackError('');
     } catch {
-      setSecretFeedbackError('Could not access the clipboard. Check browser permissions and try again.');
+      setSecretFeedbackError('ক্লিপবোর্ডে প্রবেশ করা যায়নি। ব্রাউজারের অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।');
       setSecretFeedback('');
     }
   }
@@ -94,9 +96,9 @@ export default function PlatformSettings() {
     fetch('/api/backend/platform/settings/assistant-webhook', { cache: 'no-store' })
       .then(async (response) => {
         const result = await response.json();
-        if (!response.ok) throw new Error(result.message || 'Could not load assistant settings.');
+        if (!response.ok) throw new Error(result.message || 'সহায়ক সেটিংস লোড করা যায়নি।');
         if (typeof result.webhook_url !== 'string' || typeof result.secret_configured !== 'boolean') {
-          throw new Error('The assistant settings response was invalid.');
+          throw new Error('সহায়ক সেটিংসের উত্তর সঠিক নয়।');
         }
         return result as SettingsResponse;
       })
@@ -107,7 +109,7 @@ export default function PlatformSettings() {
         setSecretConfigured(result.secret_configured);
       })
       .catch((reason: unknown) => {
-        if (active) setPageError(reason instanceof Error ? reason.message : 'Could not load assistant settings.');
+        if (active) setPageError(reason instanceof Error ? reason.message : 'সহায়ক সেটিংস লোড করা যায়নি।');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -125,11 +127,11 @@ export default function PlatformSettings() {
         if (!response.ok) {
           const message = result && typeof result === 'object' && 'message' in result
             ? String(result.message)
-            : 'Could not load Pusher settings.';
+            : 'Pusher সেটিংস লোড করা যায়নি।';
           throw new Error(message);
         }
         if (!result || typeof result !== 'object') {
-          throw new Error('The Pusher settings response was invalid.');
+          throw new Error('Pusher সেটিংসের উত্তর সঠিক নয়।');
         }
         const settings = result as PusherSettingsResponse;
         if (
@@ -140,7 +142,7 @@ export default function PlatformSettings() {
           || typeof settings.enabled !== 'boolean'
           || typeof settings.secret_configured !== 'boolean'
         ) {
-          throw new Error('The Pusher settings response was invalid.');
+          throw new Error('Pusher সেটিংসের উত্তর সঠিক নয়।');
         }
         return settings;
       })
@@ -161,7 +163,7 @@ export default function PlatformSettings() {
       })
       .catch((reason: unknown) => {
         if (active) {
-          setPusherPageError(reason instanceof Error ? reason.message : 'Could not load Pusher settings.');
+          setPusherPageError(reason instanceof Error ? reason.message : 'Pusher সেটিংস লোড করা যায়নি।');
         }
       })
       .finally(() => {
@@ -178,7 +180,7 @@ export default function PlatformSettings() {
     const nativeErrors = validateFormFields(event.currentTarget);
     if (Object.keys(nativeErrors).length) {
       setErrors(nativeErrors);
-      cogoToast.error('Please correct the highlighted settings.');
+      cogoToast.error('চিহ্নিত সেটিংসগুলো সংশোধন করুন।');
       return;
     }
     setSaving(true);
@@ -201,18 +203,18 @@ export default function PlatformSettings() {
         const mapped = Object.fromEntries(
           Object.entries(result.errors ?? {}).map(([key, messages]) => [
             key,
-            firstError(messages as string[]) ?? 'Check this value.',
+            firstError(messages as string[]) ?? 'এই মানটি পরীক্ষা করুন।',
           ])
         );
         if (Object.keys(mapped).length > 0) {
           setErrors(mapped);
           return;
         }
-        throw new Error(result.message || 'Could not save assistant settings.');
+        throw new Error(result.message || 'সহায়ক সেটিংস সংরক্ষণ করা যায়নি।');
       }
 
       if (typeof result.webhook_url !== 'string' || typeof result.secret_configured !== 'boolean') {
-        throw new Error('The assistant settings response was invalid.');
+        throw new Error('সহায়ক সেটিংসের উত্তর সঠিক নয়।');
       }
       setWebhookUrl(result.webhook_url);
       setSavedWebhookUrl(result.webhook_url);
@@ -221,10 +223,10 @@ export default function PlatformSettings() {
       setClearSecret(false);
       setSecretFeedback('');
       setSecretFeedbackError('');
-      setSuccess(result.message || 'Assistant webhook settings saved.');
-      cogoToast.success(result.message || 'Assistant webhook settings saved.');
+      setSuccess(result.message || 'সহায়ক ওয়েবহুক সেটিংস সংরক্ষণ হয়েছে।');
+      cogoToast.success(result.message || 'সহায়ক ওয়েবহুক সেটিংস সংরক্ষণ হয়েছে।');
     } catch (reason: unknown) {
-      const message = reason instanceof Error ? reason.message : 'Could not save assistant settings.';
+      const message = reason instanceof Error ? reason.message : 'সহায়ক সেটিংস সংরক্ষণ করা যায়নি।';
       setPageError(message);
       cogoToast.error(message);
     } finally {
@@ -241,11 +243,11 @@ export default function PlatformSettings() {
         method: 'POST',
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Webhook connection test failed.');
-      setTestMessage(result.message || 'The n8n webhook connection test succeeded.');
-      cogoToast.success(result.message || 'The n8n webhook connection test succeeded.');
+      if (!response.ok) throw new Error(result.message || 'ওয়েবহুক সংযোগ পরীক্ষা ব্যর্থ হয়েছে।');
+      setTestMessage(result.message || 'n8n ওয়েবহুক সংযোগ পরীক্ষা সফল হয়েছে।');
+      cogoToast.success(result.message || 'n8n ওয়েবহুক সংযোগ পরীক্ষা সফল হয়েছে।');
     } catch (reason: unknown) {
-      const message = reason instanceof Error ? reason.message : 'Webhook connection test failed.';
+      const message = reason instanceof Error ? reason.message : 'ওয়েবহুক সংযোগ পরীক্ষা ব্যর্থ হয়েছে।';
       setTestError(message);
       cogoToast.error(message);
     } finally {
@@ -258,7 +260,7 @@ export default function PlatformSettings() {
     const nativeErrors = validateFormFields(event.currentTarget);
     if (Object.keys(nativeErrors).length) {
       setPusherErrors(nativeErrors);
-      cogoToast.error('Please correct the highlighted Pusher settings.');
+      cogoToast.error('চিহ্নিত Pusher সেটিংসগুলো সংশোধন করুন।');
       return;
     }
     setPusherSaving(true);
@@ -285,14 +287,14 @@ export default function PlatformSettings() {
         const mapped = Object.fromEntries(
           Object.entries(result.errors ?? {}).map(([key, messages]) => [
             key,
-            firstError(messages as string[]) ?? 'Check this value.',
+            firstError(messages as string[]) ?? 'এই মানটি পরীক্ষা করুন।',
           ])
         );
         if (Object.keys(mapped).length > 0) {
           setPusherErrors(mapped);
           return;
         }
-        throw new Error(result.message || 'Could not save Pusher settings.');
+        throw new Error(result.message || 'Pusher সেটিংস সংরক্ষণ করা যায়নি।');
       }
 
       if (
@@ -303,7 +305,7 @@ export default function PlatformSettings() {
         || typeof result.enabled !== 'boolean'
         || typeof result.secret_configured !== 'boolean'
       ) {
-        throw new Error('The Pusher settings response was invalid.');
+        throw new Error('Pusher সেটিংসের উত্তর সঠিক নয়।');
       }
       setPusherAppId(result.app_id);
       setPusherAppKey(result.app_key);
@@ -319,10 +321,10 @@ export default function PlatformSettings() {
       setPusherEnabled(result.enabled);
       setPusherAppSecret('');
       setClearPusherSecret(false);
-      setPusherSuccess(result.message || 'Pusher settings saved.');
-      cogoToast.success(result.message || 'Pusher settings saved.');
+      setPusherSuccess(result.message || 'Pusher সেটিংস সংরক্ষণ হয়েছে।');
+      cogoToast.success(result.message || 'Pusher সেটিংস সংরক্ষণ হয়েছে।');
     } catch (reason: unknown) {
-      const message = reason instanceof Error ? reason.message : 'Could not save Pusher settings.';
+      const message = reason instanceof Error ? reason.message : 'Pusher সেটিংস সংরক্ষণ করা যায়নি।';
       setPusherPageError(message);
       cogoToast.error(message);
     } finally {
@@ -340,16 +342,17 @@ export default function PlatformSettings() {
 
   return (
     <section className="platform-page grid gap-6">
+      <PlatformFeatureSettings />
       <div className="platform-panel max-w-3xl">
         <div className="mb-5">
-          <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">Integrations</p>
-          <h1 className="m-0 text-2xl font-extrabold">Assistant webhook settings</h1>
+          <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">ইন্টিগ্রেশন</p>
+          <h1 className="m-0 text-2xl font-extrabold">সহায়ক ওয়েবহুক সেটিংস</h1>
           <p className="mb-0 mt-2 text-sm text-slate-500">
-            Configure the n8n endpoint used by assistants across all panels.
+            সব প্যানেলে সহায়কের ব্যবহৃত n8n এন্ডপয়েন্ট কনফিগার করুন।
           </p>
         </div>
         {loading ? (
-          <p className="py-6 text-slate-500" role="status">Loading assistant settings…</p>
+          <p className="py-6 text-slate-500" role="status">সহায়ক সেটিংস লোড হচ্ছে…</p>
         ) : (
           <form className="grid gap-5" onSubmit={(event) => void saveSettings(event)} noValidate>
             {pageError && <p className="m-0 rounded-xl bg-red-950 px-4 py-3 text-red-200" role="alert">{pageError}</p>}
@@ -357,7 +360,7 @@ export default function PlatformSettings() {
 
             <div>
               <label className="mb-2 block text-sm font-bold" htmlFor="assistant-webhook-url">
-                n8n webhook URL
+                n8n ওয়েবহুক URL
               </label>
               <input
                 id="assistant-webhook-url"
@@ -372,20 +375,20 @@ export default function PlatformSettings() {
                 aria-invalid={Boolean(errors.webhook_url)}
                 aria-describedby={errors.webhook_url ? 'assistant-webhook-url-error' : 'assistant-webhook-url-help'}
                 className={`form-control${errors.webhook_url ? ' is-invalid' : ''}`}
-                placeholder="https://n8n.example.com/webhook/canteen-assistant"
+                placeholder="https://n8n.example.com/webhook/mosque-assistant"
               />
               {errors.webhook_url ? (
                 <p className="field-error" id="assistant-webhook-url-error" role="alert">{errors.webhook_url}</p>
               ) : (
                 <p className="mt-2 text-xs text-slate-500" id="assistant-webhook-url-help">
-                  Use HTTPS. HTTP is accepted only for localhost during development. Leave empty to disable the assistant.
+                  HTTPS ব্যবহার করুন। ডেভেলপমেন্টের সময় শুধু localhost-এর জন্য HTTP গ্রহণযোগ্য। সহায়ক বন্ধ করতে ফাঁকা রাখুন।
                 </p>
               )}
             </div>
 
             <div>
               <label className="mb-2 block text-sm font-bold" htmlFor="assistant-webhook-secret">
-                Webhook secret <span className="font-normal text-slate-500">(optional)</span>
+                ওয়েবহুক সিক্রেট <span className="font-normal text-slate-500">(ঐচ্ছিক)</span>
               </label>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <input
@@ -404,7 +407,7 @@ export default function PlatformSettings() {
                   aria-invalid={Boolean(errors.webhook_secret)}
                   aria-describedby={errors.webhook_secret ? 'assistant-webhook-secret-error' : 'assistant-webhook-secret-help'}
                   className={`form-control min-w-0 flex-1${errors.webhook_secret ? ' is-invalid' : ''}`}
-                  placeholder={secretConfigured ? 'Secret is saved; leave blank to keep it' : 'Enter a shared webhook secret, if required'}
+                  placeholder={secretConfigured ? 'সিক্রেট সংরক্ষিত; রেখে দিতে ফাঁকা রাখুন' : 'প্রয়োজনে একটি শেয়ার্ড ওয়েবহুক সিক্রেট লিখুন'}
                 />
                 <div className="flex shrink-0 gap-2">
                   <button
@@ -413,7 +416,7 @@ export default function PlatformSettings() {
                     onClick={generateWebhookSecret}
                     disabled={saving}
                   >
-                    Generate
+                    তৈরি করুন
                   </button>
                   <button
                     type="button"
@@ -421,7 +424,7 @@ export default function PlatformSettings() {
                     onClick={() => void copyWebhookSecret()}
                     disabled={!webhookSecret || saving}
                   >
-                    Copy
+                    কপি করুন
                   </button>
                 </div>
               </div>
@@ -429,7 +432,7 @@ export default function PlatformSettings() {
                 <p className="field-error" id="assistant-webhook-secret-error" role="alert">{errors.webhook_secret}</p>
               ) : (
                 <p className="mt-2 text-xs text-slate-500" id="assistant-webhook-secret-help">
-                  Sent to n8n as the Authorization Bearer secret. It is encrypted at rest and never shown again. Copy a new secret before saving; leave blank to keep the current one.
+                  Authorization Bearer সিক্রেট হিসেবে n8n-এ পাঠানো হবে। সংরক্ষণকালে এটি এনক্রিপ্ট থাকে এবং আবার দেখানো হয় না। সংরক্ষণ করার আগে নতুন সিক্রেট কপি করুন; বর্তমানটি রাখতে ফাঁকা রাখুন।
                 </p>
               )}
               {secretFeedback && <p className="mt-2 text-sm text-emerald-700" role="status">{secretFeedback}</p>}
@@ -447,7 +450,7 @@ export default function PlatformSettings() {
                       setSecretFeedbackError('');
                     }}
                   />
-                  Remove the saved secret
+                  সংরক্ষিত সিক্রেট মুছে ফেলুন
                 </label>
               )}
             </div>
@@ -458,7 +461,7 @@ export default function PlatformSettings() {
                 className="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-60"
                 disabled={saving}
               >
-                {saving ? 'Saving…' : 'Save settings'}
+                {saving ? 'সংরক্ষণ হচ্ছে…' : 'সেটিংস সংরক্ষণ করুন'}
               </button>
               <button
                 type="button"
@@ -466,15 +469,15 @@ export default function PlatformSettings() {
                 onClick={() => void testWebhook()}
                 disabled={saving || testing || !savedWebhookUrl || hasUnsavedChanges}
               >
-                {testing ? 'Testing…' : 'Test webhook'}
+                {testing ? 'পরীক্ষা হচ্ছে…' : 'ওয়েবহুক পরীক্ষা করুন'}
               </button>
-              {secretConfigured && <span className="text-xs text-emerald-700">Webhook secret configured</span>}
+              {secretConfigured && <span className="text-xs text-emerald-700">ওয়েবহুক সিক্রেট কনফিগার করা হয়েছে</span>}
             </div>
             {hasUnsavedChanges && savedWebhookUrl && (
-              <p className="m-0 text-xs text-slate-500">Save your changes before testing the webhook.</p>
+              <p className="m-0 text-xs text-slate-500">ওয়েবহুক পরীক্ষা করার আগে পরিবর্তনগুলো সংরক্ষণ করুন।</p>
             )}
             <p className="m-0 text-xs text-slate-500">
-              The test sends a harmless prompt through n8n and may use one Gemini request; it does not execute or save an action.
+              পরীক্ষাটি n8n-এর মাধ্যমে একটি নিরাপদ প্রম্পট পাঠায় এবং একটি Gemini অনুরোধ ব্যবহার করতে পারে; এটি কোনো কাজ চালায় বা সংরক্ষণ করে না।
             </p>
             {testMessage && <p className="m-0 text-sm text-emerald-700" role="status">{testMessage}</p>}
             {testError && <p className="m-0 text-sm text-red-700" role="alert">{testError}</p>}
@@ -483,20 +486,20 @@ export default function PlatformSettings() {
       </div>
       <div className="platform-panel max-w-3xl">
         <div className="mb-5">
-          <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">Realtime chat</p>
-          <h2 className="m-0 text-2xl font-extrabold">Pusher settings</h2>
+          <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">রিয়েলটাইম চ্যাট</p>
+          <h2 className="m-0 text-2xl font-extrabold">Pusher সেটিংস</h2>
           <p className="mb-0 mt-2 text-sm text-slate-500">
-            Configure the Pusher Channels app used for live chat across member, tenant admin, and platform admin panels.
+            মেম্বার, মসজিদ অ্যাডমিন এবং প্ল্যাটফর্ম অ্যাডমিন প্যানেলের লাইভ চ্যাটের জন্য ব্যবহৃত Pusher Channels অ্যাপ কনফিগার করুন।
           </p>
         </div>
         {pusherLoading ? (
-          <p className="py-6 text-slate-500" role="status">Loading Pusher settings…</p>
+          <p className="py-6 text-slate-500" role="status">Pusher সেটিংস লোড হচ্ছে…</p>
         ) : (
           <form className="grid gap-5" onSubmit={(event) => void savePusherSettings(event)} noValidate>
             {pusherPageError && <p className="m-0 rounded-xl bg-red-950 px-4 py-3 text-red-200" role="alert">{pusherPageError}</p>}
             {pusherSuccess && <p className="m-0 rounded-xl bg-emerald-50 px-4 py-3 text-emerald-800" role="status">{pusherSuccess}</p>}
             <p className={`m-0 rounded-xl px-4 py-3 text-sm ${pusherEnabled ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>
-              {pusherEnabled ? 'Realtime chat is configured.' : 'Realtime chat is not configured; messages will still be saved.'}
+              {pusherEnabled ? 'রিয়েলটাইম চ্যাট কনফিগার করা হয়েছে।' : 'রিয়েলটাইম চ্যাট কনফিগার করা হয়নি; বার্তা তবুও সংরক্ষিত হবে।'}
             </p>
 
             <label className="flex items-start gap-3 text-sm text-slate-700">
@@ -518,9 +521,9 @@ export default function PlatformSettings() {
                 }}
               />
               <span>
-                Use Pusher settings from the backend environment file
+                ব্যাকএন্ড environment ফাইলের Pusher সেটিংস ব্যবহার করুন
                 <span className="mt-1 block text-xs text-slate-500">
-                  Uncheck to manage the credentials here. Saving this option clears the database override.
+                  এখানে credential পরিচালনা করতে টিক উঠিয়ে দিন। এই বিকল্প সংরক্ষণ করলে ডাটাবেস override মুছে যাবে।
                 </span>
               </span>
             </label>
@@ -531,7 +534,7 @@ export default function PlatformSettings() {
             {!pusherUseEnvironment && (
               <>
                 <div>
-                  <label className="mb-2 block text-sm font-bold" htmlFor="pusher-app-id">Pusher app ID</label>
+                  <label className="mb-2 block text-sm font-bold" htmlFor="pusher-app-id">Pusher অ্যাপ ID</label>
                   <input
                     id="pusher-app-id"
                     type="text"
@@ -550,12 +553,12 @@ export default function PlatformSettings() {
                   {pusherErrors.pusher_app_id ? (
                     <p className="field-error" id="pusher-app-id-error" role="alert">{pusherErrors.pusher_app_id}</p>
                   ) : (
-                    <p className="mt-2 text-xs text-slate-500" id="pusher-app-id-help">Find this in your Pusher Channels app dashboard.</p>
+                    <p className="mt-2 text-xs text-slate-500" id="pusher-app-id-help">এটি আপনার Pusher Channels অ্যাপ ড্যাশবোর্ডে পাবেন।</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold" htmlFor="pusher-app-key">Pusher app key</label>
+                  <label className="mb-2 block text-sm font-bold" htmlFor="pusher-app-key">Pusher অ্যাপ কী</label>
                   <input
                     id="pusher-app-key"
                     type="text"
@@ -569,17 +572,17 @@ export default function PlatformSettings() {
                     aria-invalid={Boolean(pusherErrors.pusher_app_key)}
                     aria-describedby={pusherErrors.pusher_app_key ? 'pusher-app-key-error' : 'pusher-app-key-help'}
                     className={`form-control${pusherErrors.pusher_app_key ? ' is-invalid' : ''}`}
-                    placeholder="Your public app key"
+                    placeholder="আপনার পাবলিক অ্যাপ কী"
                   />
                   {pusherErrors.pusher_app_key ? (
                     <p className="field-error" id="pusher-app-key-error" role="alert">{pusherErrors.pusher_app_key}</p>
                   ) : (
-                    <p className="mt-2 text-xs text-slate-500" id="pusher-app-key-help">The app key is public client configuration; the secret is never sent to the browser.</p>
+                    <p className="mt-2 text-xs text-slate-500" id="pusher-app-key-help">অ্যাপ কী হল পাবলিক ক্লায়েন্ট কনফিগারেশন; সিক্রেট ব্রাউজারে পাঠানো হয় না।</p>
                   )}
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold" htmlFor="pusher-app-secret">Pusher app secret</label>
+                  <label className="mb-2 block text-sm font-bold" htmlFor="pusher-app-secret">Pusher অ্যাপ সিক্রেট</label>
                   <input
                     id="pusher-app-secret"
                     type="password"
@@ -594,13 +597,13 @@ export default function PlatformSettings() {
                     aria-invalid={Boolean(pusherErrors.pusher_app_secret)}
                     aria-describedby={pusherErrors.pusher_app_secret ? 'pusher-app-secret-error' : 'pusher-app-secret-help'}
                     className={`form-control${pusherErrors.pusher_app_secret ? ' is-invalid' : ''}`}
-                    placeholder={pusherSecretConfigured ? 'Secret is saved; leave blank to keep it' : 'Enter the app secret'}
+                    placeholder={pusherSecretConfigured ? 'সিক্রেট সংরক্ষিত; রেখে দিতে ফাঁকা রাখুন' : 'অ্যাপ সিক্রেট লিখুন'}
                   />
                   {pusherErrors.pusher_app_secret ? (
                     <p className="field-error" id="pusher-app-secret-error" role="alert">{pusherErrors.pusher_app_secret}</p>
                   ) : (
                     <p className="mt-2 text-xs text-slate-500" id="pusher-app-secret-help">
-                      Encrypted at rest and never shown again. Leave blank to keep the saved secret.
+                      সংরক্ষণকালে এনক্রিপ্ট থাকে এবং আবার দেখানো হয় না। সংরক্ষিত সিক্রেট রাখতে ফাঁকা রাখুন।
                     </p>
                   )}
                   {pusherSecretConfigured && (
@@ -614,13 +617,13 @@ export default function PlatformSettings() {
                           setPusherErrors((current) => ({...current, pusher_app_secret: ''}));
                         }}
                       />
-                      Remove the saved secret
+                      সংরক্ষিত সিক্রেট মুছে ফেলুন
                     </label>
                   )}
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold" htmlFor="pusher-app-cluster">Pusher cluster</label>
+                  <label className="mb-2 block text-sm font-bold" htmlFor="pusher-app-cluster">Pusher ক্লাস্টার</label>
                   <input
                     id="pusher-app-cluster"
                     type="text"
@@ -639,7 +642,7 @@ export default function PlatformSettings() {
                   {pusherErrors.pusher_app_cluster ? (
                     <p className="field-error" id="pusher-app-cluster-error" role="alert">{pusherErrors.pusher_app_cluster}</p>
                   ) : (
-                    <p className="mt-2 text-xs text-slate-500" id="pusher-app-cluster-help">Use the cluster value shown in your Pusher app dashboard, such as ap1 or mt1.</p>
+                    <p className="mt-2 text-xs text-slate-500" id="pusher-app-cluster-help">Pusher অ্যাপ ড্যাশবোর্ডের ক্লাস্টার মান ব্যবহার করুন, যেমন ap1 বা mt1।</p>
                   )}
                 </div>
               </>
@@ -651,15 +654,21 @@ export default function PlatformSettings() {
                 className="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white disabled:opacity-60"
                 disabled={pusherSaving}
               >
-                {pusherSaving ? 'Saving…' : 'Save Pusher settings'}
+                {pusherSaving ? 'সংরক্ষণ হচ্ছে…' : 'Pusher সেটিংস সংরক্ষণ করুন'}
               </button>
-              {pusherSecretConfigured && <span className="text-xs text-emerald-700">Pusher secret configured</span>}
+              {pusherSecretConfigured && <span className="text-xs text-emerald-700">Pusher সিক্রেট কনফিগার করা হয়েছে</span>}
             </div>
             {hasPusherUnsavedChanges && (
-              <p className="m-0 text-xs text-slate-500">Save changes to apply them to all realtime chat connections.</p>
+              <p className="m-0 text-xs text-slate-500">সব রিয়েলটাইম চ্যাট সংযোগে প্রয়োগ করতে পরিবর্তন সংরক্ষণ করুন।</p>
             )}
           </form>
         )}
+      </div>
+      <div className="platform-panel max-w-3xl">
+        <MosqueAccountSettings mode="profile" />
+      </div>
+      <div className="platform-panel max-w-3xl">
+        <MosqueAccountSettings mode="security" />
       </div>
     </section>
   );

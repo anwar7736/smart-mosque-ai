@@ -2,6 +2,7 @@ import { ConflictException } from '@nestjs/common';
 import { compare } from 'bcryptjs';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { AuthEmailService } from '../auth/email.service';
+import type { PlatformSettingsService } from '../platform-settings/platform-settings.service';
 import { MosquesService } from './mosques.service';
 
 describe('MosquesService public registration', () => {
@@ -79,6 +80,7 @@ describe('MosquesService public registration', () => {
     const service = new MosquesService(
       prisma as unknown as PrismaService,
       email as unknown as AuthEmailService,
+      {} as PlatformSettingsService,
     );
 
     await service.sendRegistrationCode({ email: ' ADMIN@EXAMPLE.COM ', name: 'Admin Name' });

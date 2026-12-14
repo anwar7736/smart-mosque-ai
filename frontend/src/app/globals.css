@@ -1521,23 +1521,6 @@ a:focus-visible {
   box-shadow: none;
 }
 
-.assistant-widget-launcher::before,
-.assistant-widget-launcher::after {
-  position: absolute;
-  z-index: 0;
-  inset: -5px;
-  border: 1.5px solid color-mix(in srgb, var(--accent) 58%, transparent);
-  border-radius: inherit;
-  content: "";
-  opacity: 0;
-  pointer-events: none;
-  animation: assistant-widget-ripple 2.4s ease-out infinite;
-}
-
-.assistant-widget-launcher::after {
-  animation-delay: 1.2s;
-}
-
 .assistant-widget-launcher-image {
   position: relative;
   z-index: 1;
@@ -1560,25 +1543,6 @@ a:focus-visible {
 .assistant-widget-launcher:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 8px;
-}
-
-@keyframes assistant-widget-ripple {
-  0% {
-    transform: scale(.86);
-    opacity: .8;
-  }
-
-  100% {
-    transform: scale(1.55);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .assistant-widget-launcher::before,
-  .assistant-widget-launcher::after {
-    animation: none;
-  }
 }
 
 .assistant-payment-link {

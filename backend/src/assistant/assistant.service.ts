@@ -19,6 +19,7 @@ import { AuthenticatedMembership } from '../auth/auth.types';
 import { DonationsService } from '../donations/donations.service';
 import { writeAudit } from '../common/audit';
 import { AssistantMessageDto } from './dto/assistant.dto';
+import { PlatformSettingsService } from '../platform-settings/platform-settings.service';
 
 type ToolCall = { name: string; args: Record<string, unknown> };
 type GeminiPart = { text?: string; functionCall?: ToolCall };
@@ -117,14 +118,20 @@ export class AssistantService {
     private readonly prisma: PrismaService,
     private readonly donations: DonationsService,
     private readonly config: ConfigService,
+    private readonly platformSettings: PlatformSettingsService,
   ) {}
 
   async askPublic(input: AssistantMessageDto) {
+    const platformFeatures = await this.platformSettings.getFeatures();
+    if (!platformFeatures.aiAssistantEnabled) {
+      throw new ServiceUnavailableException('প্ল্যাটফর্মে আপাতত এআই সহায়তা বন্ধ রাখা হয়েছে।');
+    }
     const nearby = input.latitude !== undefined && input.longitude !== undefined
       ? await this.prisma.mosque.findMany({
           where: {
             isPublished: true,
             isSuspended: false,
+            aiAssistantEnabled: true,
             latitude: { not: null },
             longitude: { not: null },
           },
@@ -154,7 +161,7 @@ export class AssistantService {
           take: 500,
         })
       : await this.prisma.mosque.findMany({
-          where: { isPublished: true, isSuspended: false },
+          where: { isPublished: true, isSuspended: false, aiAssistantEnabled: true },
           select: {
             id: true,
             slug: true,
@@ -206,7 +213,7 @@ export class AssistantService {
       { publishedMosques: mosques },
     );
     if (answer.toolCall) {
-      throw new BadRequestException('The public assistant attempted an unsupported action.');
+      throw new BadRequestException('পাবলিক সহকারী একটি অসমর্থিত কাজ করার চেষ্টা করেছে।');
     }
     return { answer: answer.text, nearbyMosques: mosques };
   }
@@ -217,10 +224,17 @@ export class AssistantService {
     membership: AuthenticatedMembership,
     input: AssistantMessageDto,
   ) {
+    const platformFeatures = await this.platformSettings.getFeatures();
+    if (!platformFeatures.aiAssistantEnabled) {
+      throw new ServiceUnavailableException('প্ল্যাটফর্মে আপাতত এআই সহায়তা বন্ধ রাখা হয়েছে।');
+    }
     const mosque = await this.prisma.mosque.findUniqueOrThrow({
       where: { id: mosqueId },
-      select: { name: true, city: true, timeZone: true },
+      select: { name: true, city: true, timeZone: true, aiAssistantEnabled: true },
     });
+    if (!mosque.aiAssistantEnabled) {
+      throw new ServiceUnavailableException('এই মসজিদে আপাতত এআই সহায়তা বন্ধ রাখা হয়েছে।');
+    }
     const answer = await this.generateContent(
       input.message,
       `You are the Smart MosqueAI assistant for ${mosque.name} in ${mosque.city}, timezone ${mosque.timeZone}. Use tools for mosque data or supported tasks; do not make up records. For a state change, create a draft and require explicit user confirmation before any persistence. The caller has these permissions: ${membership.role.permissions.join(', ') || 'none'}. Never claim a draft has been saved.`,
@@ -232,14 +246,14 @@ export class AssistantService {
     const tool = answer.toolCall;
     const permission = actionPermissions[tool.name];
     if (!permission || !hasPermission(membership.role.permissions, permission)) {
-      throw new ForbiddenException('Your mosque role does not allow this assistant action.');
+      throw new ForbiddenException('আপনার মসজিদের ভূমিকা এই সহকারী কাজটি করার অনুমতি দেয় না।');
     }
     if (tool.name === 'get_donation_summary') {
       const from = asOptionalDate(tool.args.from);
       const to = asOptionalDate(tool.args.to);
       const type = asOptionalDonationType(tool.args.type);
       return {
-        answer: 'Here is the donation summary for this mosque.',
+        answer: 'এই মসজিদের অনুদানের সারসংক্ষেপ নিচে দেওয়া হলো।',
         data: await this.donations.summary(mosqueId, { from, to, type }),
       };
     }
@@ -283,13 +297,13 @@ export class AssistantService {
           where: { id: draftId, mosqueId, userId, membershipId: membership.id },
           select: { status: true, expiresAt: true },
         });
-        throw new ConflictException('This assistant draft is expired, already used, or belongs to another user.');
+        throw new ConflictException('এই সহকারীর খসড়াটি মেয়াদোত্তীর্ণ, ইতোমধ্যে ব্যবহৃত, অথবা অন্য ব্যবহারকারীর।');
       }
 
       const draft = await tx.assistantDraft.findUniqueOrThrow({ where: { id: draftId } });
       const permission = actionPermissions[draft.action];
       if (!permission || !hasPermission(membership.role.permissions, permission)) {
-        throw new ForbiddenException('Your current mosque role does not allow this action.');
+        throw new ForbiddenException('আপনার বর্তমান মসজিদ ভূমিকা এই কাজটি করার অনুমতি দেয় না।');
       }
       const payload = asObject(draft.payload);
       const result = await this.applyDraft(tx, mosqueId, userId, membership.id, draft.action, payload);
@@ -356,7 +370,7 @@ export class AssistantService {
     if (action === 'CREATE_EVENT') {
       const startsAt = validDate(payload.startsAt);
       const endsAt = payload.endsAt === undefined ? undefined : validDate(payload.endsAt);
-      if (endsAt && endsAt < startsAt) throw new BadRequestException('Event end time must follow its start time.');
+      if (endsAt && endsAt < startsAt) throw new BadRequestException('অনুষ্ঠানের শেষ সময় অবশ্যই শুরু সময়ের পরে হতে হবে।');
       const record = await tx.event.create({
         data: {
           mosqueId,
@@ -399,7 +413,7 @@ export class AssistantService {
       });
       return record;
     }
-    throw new BadRequestException('Unsupported assistant action.');
+    throw new BadRequestException('সহকারী কাজটি অসমর্থিত।');
   }
 
   private async generateContent(
@@ -409,7 +423,7 @@ export class AssistantService {
     context: unknown,
   ): Promise<{ text: string; toolCall?: ToolCall }> {
     const apiKey = this.config.get<string>('GEMINI_API_KEY');
-    if (!apiKey) throw new ServiceUnavailableException('The AI assistant is not configured.');
+    if (!apiKey) throw new ServiceUnavailableException('AI সহকারী কনফিগার করা নেই।');
     const model = this.config.get<string>('GEMINI_MODEL') || 'gemini-2.5-flash';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const body = {
@@ -430,18 +444,18 @@ export class AssistantService {
       });
     } catch (error) {
       throw new ServiceUnavailableException(
-        `The AI provider could not be reached: ${error instanceof Error ? error.message : 'network error'}`,
+        `AI প্রদানকারীর সাথে সংযোগ করা যায়নি: ${error instanceof Error ? error.message : 'network error'}`,
       );
     }
     const result = await response.json().catch(() => null) as GeminiResponse | null;
     if (!response.ok || !result) {
-      throw new ServiceUnavailableException(result?.error?.message || 'The AI provider returned an invalid response.');
+      throw new ServiceUnavailableException(result?.error?.message || 'AI প্রদানকারী সঠিক response ফেরত দেয়নি।');
     }
     const parts = result.candidates?.[0]?.content?.parts;
-    if (!parts) throw new ServiceUnavailableException('The AI provider returned no answer.');
+    if (!parts) throw new ServiceUnavailableException('AI প্রদানকারী কোনো উত্তর দেয়নি।');
     const toolCall = parts.find((part) => part.functionCall)?.functionCall;
     const text = parts.map((part) => part.text).filter((part): part is string => Boolean(part)).join('\n').trim();
-    return { text: text || (toolCall ? 'I prepared a draft for your review.' : 'I could not produce an answer.'), toolCall };
+    return { text: text || (toolCall ? 'আপনার পর্যালোচনার জন্য আমি একটি খসড়া প্রস্তুত করেছি।' : 'আমি কোনো উত্তর তৈরি করতে পারিনি।'), toolCall };
   }
 }
 
@@ -458,9 +472,14 @@ function createActionDraft(tool: ToolCall): {
   if (tool.name === 'draft_donation') {
     const amount = positiveAmount(args.amount);
     const type = requiredDonationType(args.type);
+    const donationTypeLabel = type === 'DAILY'
+      ? 'দৈনিক'
+      : type === 'WEEKLY'
+        ? 'সাপ্তাহিক'
+        : 'ব্যক্তিগত';
     return {
       action: 'CREATE_DONATION',
-      summary: `Review donation: BDT ${amount.toFixed(2)}, ${type.toLowerCase()} contribution.`,
+      summary: `অনুদান পর্যালোচনা করুন: BDT ${amount.toFixed(2)}, ${donationTypeLabel} অনুদান।`,
       payload: { amount, type, donorName: optionalText(args.donorName), note: optionalText(args.note) },
     };
   }
@@ -471,7 +490,7 @@ function createActionDraft(tool: ToolCall): {
     const incurredAt = validDate(args.incurredAt).toISOString();
     return {
       action: 'CREATE_EXPENSE',
-      summary: `Review expense: BDT ${amount.toFixed(2)} for ${description} (${category}) on ${incurredAt.slice(0, 10)}.`,
+      summary: `খরচ পর্যালোচনা করুন: ${incurredAt.slice(0, 10)} তারিখে ${description} (${category})-এর জন্য BDT ${amount.toFixed(2)}।`,
       payload: { category, description, amount, incurredAt },
     };
   }
@@ -480,11 +499,11 @@ function createActionDraft(tool: ToolCall): {
     const startsAt = validDate(args.startsAt).toISOString();
     const endsAt = args.endsAt === undefined ? undefined : validDate(args.endsAt).toISOString();
     if (endsAt && new Date(endsAt) < new Date(startsAt)) {
-      throw new BadRequestException('Event end time must follow its start time.');
+      throw new BadRequestException('অনুষ্ঠানের শেষ সময় অবশ্যই শুরু সময়ের পরে হতে হবে।');
     }
     return {
       action: 'CREATE_EVENT',
-      summary: `Review event "${title}" starting ${startsAt}.`,
+      summary: `"${title}" অনুষ্ঠানের সূচনা ${startsAt}; অনুগ্রহ করে পর্যালোচনা করুন।`,
       payload: {
         title,
         startsAt,
@@ -502,26 +521,26 @@ function createActionDraft(tool: ToolCall): {
       if (value) result[key] = value;
       return result;
     }, {});
-    if (!Object.keys(updates).length) throw new BadRequestException('At least one prayer time is required.');
+    if (!Object.keys(updates).length) throw new BadRequestException('অন্তত একটি নামাজের সময় দিতে হবে।');
     return {
       action: 'UPDATE_PRAYER_SCHEDULE',
-      summary: `Review Jamaat schedule change for ${date}: ${Object.entries(updates).map(([key, value]) => `${key} ${value}`).join(', ')}.`,
+      summary: `${date} তারিখের জামাতের সময়সূচি পরিবর্তন পর্যালোচনা করুন: ${Object.entries(updates).map(([key, value]) => `${key} ${value}`).join(', ')}।`,
       payload: { date, ...updates, notes: optionalText(args.notes) },
     };
   }
-  throw new BadRequestException('The AI requested an unsupported action.');
+  throw new BadRequestException('AI একটি অসমর্থিত কাজ অনুরোধ করেছে।');
 }
 
 function asObject(value: Prisma.JsonValue): Record<string, unknown> {
   if (!value || Array.isArray(value) || typeof value !== 'object') {
-    throw new BadRequestException('Assistant action draft is malformed.');
+    throw new BadRequestException('সহকারী কাজের খসড়াটি সঠিক নয়।');
   }
   return value as Record<string, unknown>;
 }
 
 function requiredText(value: unknown): string {
   if (typeof value !== 'string' || value.trim().length < 2) {
-    throw new BadRequestException('Assistant action is missing required text.');
+    throw new BadRequestException('সহকারী কাজের প্রয়োজনীয় লেখা পাওয়া যায়নি।');
   }
   return value.trim();
 }
@@ -534,14 +553,14 @@ function optionalText(value: unknown): string | undefined {
 function positiveAmount(value: unknown): number {
   const amount = typeof value === 'number' ? value : Number(value);
   if (!Number.isFinite(amount) || amount <= 0 || !Number.isInteger(amount * 100)) {
-    throw new BadRequestException('Assistant action amount must be a positive BDT value with at most two decimals.');
+    throw new BadRequestException('সহকারী কাজের পরিমাণ সর্বোচ্চ দুই দশমিকসহ একটি ধনাত্মক BDT মান হতে হবে।');
   }
   return amount;
 }
 
 function requiredDonationType(value: unknown): DonationType {
   if (value === 'DAILY' || value === 'WEEKLY' || value === 'INDIVIDUAL') return value;
-  throw new BadRequestException('Assistant action donation type is invalid.');
+  throw new BadRequestException('সহকারী কাজের অনুদানের ধরন সঠিক নয়।');
 }
 
 function asOptionalDonationType(value: unknown) {
@@ -552,25 +571,25 @@ function asOptionalDonationType(value: unknown) {
 function asOptionalDate(value: unknown): string | undefined {
   if (value === undefined) return undefined;
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
-    throw new BadRequestException('Assistant report dates must use YYYY-MM-DD.');
+    throw new BadRequestException('সহকারী রিপোর্টের তারিখ অবশ্যই YYYY-MM-DD বিন্যাসে হতে হবে।');
   }
   return value;
 }
 
 function validDate(value: unknown): Date {
-  if (typeof value !== 'string') throw new BadRequestException('Assistant action date is missing.');
+  if (typeof value !== 'string') throw new BadRequestException('সহকারী কাজের তারিখ পাওয়া যায়নি।');
   const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) throw new BadRequestException('Assistant action date is invalid.');
+  if (Number.isNaN(parsed.getTime())) throw new BadRequestException('সহকারী কাজের তারিখ সঠিক নয়।');
   return parsed;
 }
 
 function requiredDateOnly(value: unknown): Date {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    throw new BadRequestException('Prayer schedule date must use YYYY-MM-DD.');
+    throw new BadRequestException('নামাজের সময়সূচির তারিখ অবশ্যই YYYY-MM-DD বিন্যাসে হতে হবে।');
   }
   const parsed = new Date(`${value}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
-    throw new BadRequestException('Prayer schedule date is invalid.');
+    throw new BadRequestException('নামাজের সময়সূচির তারিখ সঠিক নয়।');
   }
   return parsed;
 }

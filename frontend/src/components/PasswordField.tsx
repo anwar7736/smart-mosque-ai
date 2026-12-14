@@ -19,9 +19,9 @@ export default function PasswordField({wrapperClassName = '', ...controlProps}: 
         type="button"
         className="password-visibility-toggle"
         onClick={() => setVisible((current) => !current)}
-        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান'}
         aria-pressed={visible}
-        title={visible ? 'Hide password' : 'Show password'}
+        title={visible ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান'}
       >
         <FontAwesomeIcon icon={visible ? faEyeSlash : faEye} aria-hidden="true" />
       </button>

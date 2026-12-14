@@ -68,13 +68,13 @@ export default function PlatformPayments() {
   const paidOnPage = paymentPage.data.filter((payment) => paymentStatusCategory(payment.status) === 'paid');
   const paidAmount = paidOnPage.reduce((total, payment) => total + Number(payment.amount), 0);
   const paymentColumns = [
-    {name: 'Canteen', selector: (payment: PaymentRecord) => payment.tenant?.name || 'Deleted canteen', sortable: true},
-    {name: 'Plan', selector: (payment: PaymentRecord) => payment.plan?.name || 'Deleted plan', sortable: true},
-    {name: 'Transaction', selector: (payment: PaymentRecord) => payment.transaction_id, sortable: true},
-    {name: 'Amount', selector: (payment: PaymentRecord) => `${payment.currency} ${Number(payment.amount).toLocaleString()}`, sortable: true},
-    {name: 'Status', selector: (payment: PaymentRecord) => payment.status, sortable: true},
-    {name: 'Gateway', selector: (payment: PaymentRecord) => payment.gateway, sortable: true},
-    {name: 'Paid at', selector: (payment: PaymentRecord) => formatDate(payment.paid_at), sortable: true},
+    {name: 'মসজিদ', selector: (payment: PaymentRecord) => payment.tenant?.name || 'মুছে ফেলা মসজিদ', sortable: true},
+    {name: 'প্যাকেজ', selector: (payment: PaymentRecord) => payment.plan?.name || 'মুছে ফেলা প্যাকেজ', sortable: true},
+    {name: 'লেনদেন', selector: (payment: PaymentRecord) => payment.transaction_id, sortable: true},
+    {name: 'পরিমাণ', selector: (payment: PaymentRecord) => `${payment.currency} ${Number(payment.amount).toLocaleString()}`, sortable: true},
+    {name: 'অবস্থা', selector: (payment: PaymentRecord) => payment.status, sortable: true},
+    {name: 'গেটওয়ে', selector: (payment: PaymentRecord) => payment.gateway, sortable: true},
+    {name: 'পরিশোধের সময়', selector: (payment: PaymentRecord) => formatDate(payment.paid_at), sortable: true},
   ];
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function PlatformPayments() {
       setLoading(true);
       setError('');
       if (!dateRange.from_date || !dateRange.to_date || dateRange.from_date > dateRange.to_date) {
-        setError('Choose a valid date range.');
+        setError('সঠিক তারিখের পরিসর নির্বাচন করুন।');
         setLoading(false);
         return;
       }
@@ -101,16 +101,16 @@ export default function PlatformPayments() {
         if (!response.ok) {
           const message = result && typeof result === 'object' && 'message' in result
             ? String(result.message)
-            : 'Could not load subscription payments.';
+            : 'সাবস্ক্রিপশন পেমেন্ট লোড করা যায়নি।';
           throw new Error(message);
         }
         if (!isPaymentPage(result)) {
-          throw new Error('The payments response was invalid.');
+          throw new Error('পেমেন্টের উত্তর সঠিক নয়।');
         }
         if (active) setPaymentPage(result);
       } catch (reason) {
         if (active) {
-          setError(reason instanceof Error ? reason.message : 'Could not load subscription payments.');
+          setError(reason instanceof Error ? reason.message : 'সাবস্ক্রিপশন পেমেন্ট লোড করা যায়নি।');
         }
       } finally {
         if (active) setLoading(false);
@@ -127,10 +127,10 @@ export default function PlatformPayments() {
     <section className="platform-page">
       <div>
         <div className="platform-hero mb-6">
-          <p className="mb-2 text-sm font-bold uppercase tracking-[.15em] text-emerald-100">Revenue &amp; billing</p>
-          <h1 className="m-0 text-3xl font-extrabold">Subscription payments</h1>
+          <p className="mb-2 text-sm font-bold uppercase tracking-[.15em] text-emerald-100">রাজস্ব ও বিলিং</p>
+          <h1 className="m-0 text-3xl font-extrabold">সাবস্ক্রিপশন পেমেন্ট</h1>
           <p className="mb-0 mt-2 max-w-2xl text-sm text-emerald-50/85">
-            Review SaaS transactions across every canteen, including pending and failed payments.
+            অমীমাংসিত ও ব্যর্থ পেমেন্টসহ সব মসজিদের SaaS লেনদেন দেখুন।
           </p>
         </div>
 
@@ -139,17 +139,17 @@ export default function PlatformPayments() {
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
           <article className="platform-metric-card flex items-start justify-between gap-4">
             <div>
-              <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-400">Transactions in period</p>
+              <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-400">নির্বাচিত সময়ের লেনদেন</p>
               <p className="m-0 text-3xl font-extrabold">{paymentPage.total}</p>
             </div>
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sky-50 text-sky-700"><FontAwesomeIcon icon={faCreditCard} /></span>
           </article>
           <article className="platform-metric-card flex items-start justify-between gap-4">
-            <div><p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-400">Paid on this page</p><p className="m-0 text-3xl font-extrabold">{paidOnPage.length}</p></div>
+            <div><p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-400">এই পৃষ্ঠায় পরিশোধিত</p><p className="m-0 text-3xl font-extrabold">{paidOnPage.length}</p></div>
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><FontAwesomeIcon icon={faSackDollar} /></span>
           </article>
           <article className="platform-metric-card">
-            <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-400">Paid amount on this page</p>
+            <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-400">এই পৃষ্ঠায় পরিশোধের পরিমাণ</p>
             <p className="m-0 text-2xl font-extrabold">{paidOnPage[0]?.currency || 'BDT'} {paidAmount.toLocaleString()}</p>
           </article>
         </div>
@@ -157,18 +157,18 @@ export default function PlatformPayments() {
         <section className="platform-panel">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="m-0 text-xl font-extrabold">Transaction history</h2>
-            <p className="mb-0 mt-1 text-sm text-slate-400">Search and status filters apply to the currently loaded page.</p>
+            <h2 className="m-0 text-xl font-extrabold">লেনদেনের ইতিহাস</h2>
+            <p className="mb-0 mt-1 text-sm text-slate-400">সন্ধান ও অবস্থার ফিল্টার শুধু বর্তমানে লোড হওয়া পৃষ্ঠায় প্রয়োগ হয়।</p>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <div className="platform-date-filters">
-              <label className="text-sm text-slate-400">From
+              <label className="text-sm text-slate-400">শুরু
                 <input className="platform-filter" type="date" value={dateRange.from_date} onChange={(event) => {
                   setDateRange((current) => ({...current, from_date: event.target.value}));
                   setPage(1);
                 }} />
               </label>
-              <label className="text-sm text-slate-400">To
+              <label className="text-sm text-slate-400">শেষ
                 <input className="platform-filter" type="date" value={dateRange.to_date} onChange={(event) => {
                   setDateRange((current) => ({...current, to_date: event.target.value}));
                   setPage(1);
@@ -178,18 +178,18 @@ export default function PlatformPayments() {
                 setDateRange(getCurrentMonthDateRange());
                 setPage(1);
               }}>
-                Reset dates
+                তারিখ রিসেট করুন
               </button>
             </div>
-            <select className="platform-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by payment status">
-              <option value="all">All statuses</option>
-              <option value="paid">Paid</option>
-              <option value="pending">Pending</option>
-              <option value="failed">Failed</option>
+            <select className="platform-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="পেমেন্টের অবস্থা অনুযায়ী ফিল্টার করুন">
+              <option value="all">সকল অবস্থা</option>
+              <option value="paid">পরিশোধিত</option>
+              <option value="pending">অমীমাংসিত</option>
+              <option value="failed">ব্যর্থ</option>
             </select>
           </div>
         </div>
-        {loading ? <p className="py-6 text-slate-400">Loading payments…</p> : (
+        {loading ? <p className="py-6 text-slate-400">পেমেন্ট লোড হচ্ছে…</p> : (
           <ResponsiveDataTable
             columns={paymentColumns}
             data={visiblePayments}
@@ -200,7 +200,7 @@ export default function PlatformPayments() {
         )}
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">
-          <p className="mb-0">{paymentPage.total} payment{paymentPage.total === 1 ? '' : 's'} total · {visiblePayments.length} shown on this page</p>
+          <p className="mb-0">সর্বমোট {paymentPage.total}টি পেমেন্ট · এই পৃষ্ঠায় {visiblePayments.length}টি দেখানো হয়েছে</p>
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -208,16 +208,16 @@ export default function PlatformPayments() {
               onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={loading || page <= 1}
             >
-              Previous
+              পূর্ববর্তী
             </button>
-            <span>Page {paymentPage.current_page} of {paymentPage.last_page}</span>
+            <span>পৃষ্ঠা {paymentPage.current_page} / {paymentPage.last_page}</span>
             <button
               type="button"
               className="rounded-xl border border-slate-700 px-3 py-2 font-bold disabled:opacity-50"
               onClick={() => setPage((current) => Math.min(paymentPage.last_page, current + 1))}
               disabled={loading || page >= paymentPage.last_page}
             >
-              Next
+              পরবর্তী
             </button>
           </div>
         </div>

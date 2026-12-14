@@ -15,38 +15,38 @@ import {
 const destinations = [
   {
     href: '/platform/tenants',
-    title: 'Tenant Workspaces',
-    description: 'Browse tenants, manage their accounts, and update workspace status.',
+    title: 'মসজিদ ওয়ার্কস্পেস',
+    description: 'মসজিদ দেখুন, অ্যাকাউন্ট পরিচালনা করুন এবং ওয়ার্কস্পেসের অবস্থা পরিবর্তন করুন।',
     icon: faBuilding,
   },
   {
     href: '/platform/plans',
-    title: 'Subscription Plans',
-    description: 'Review available plans and their billing settings.',
+    title: 'সাবস্ক্রিপশন প্যাকেজ',
+    description: 'উপলভ্য প্যাকেজ ও বিলিং সেটিংস দেখুন।',
     icon: faLayerGroup,
   },
   {
     href: '/platform/payments',
-    title: 'Payments',
-    description: 'Review platform subscription payments.',
+    title: 'পেমেন্ট',
+    description: 'প্ল্যাটফর্মের সাবস্ক্রিপশন পেমেন্ট দেখুন।',
     icon: faCreditCard,
   },
   {
     href: '/platform/notifications',
-    title: 'Notifications',
-    description: 'Read tenant notices and platform updates.',
+    title: 'নোটিফিকেশন',
+    description: 'মসজিদের বিজ্ঞপ্তি ও প্ল্যাটফর্ম আপডেট দেখুন।',
     icon: faBell,
   },
   {
     href: '/platform/support',
-    title: 'Support Inbox',
-    description: 'Respond to tenant support conversations.',
+    title: 'সহায়তা ইনবক্স',
+    description: 'মসজিদের সহায়তা কথোপকথনের উত্তর দিন।',
     icon: faLifeRing,
   },
   {
     href: '/platform/settings',
-    title: 'Platform Settings',
-    description: 'Configure the assistant n8n webhook connection.',
+    title: 'প্ল্যাটফর্ম সেটিংস',
+    description: 'সহায়ক n8n ওয়েবহুক সংযোগ কনফিগার করুন।',
     icon: faSliders,
   },
 ];
@@ -58,11 +58,11 @@ export default function PlatformDashboard() {
         <div className="platform-hero mb-6 flex flex-wrap items-center justify-between gap-5">
           <div>
             <p className="mb-2 text-sm font-bold uppercase tracking-[.15em] text-emerald-100">
-              Smart MosqueAI Control Plane
+              স্মার্ট মসজিদএআই নিয়ন্ত্রণ কেন্দ্র
             </p>
-            <h1 className="m-0 text-3xl font-extrabold">Platform Overview</h1>
+            <h1 className="m-0 text-3xl font-extrabold">প্ল্যাটফর্ম এক নজরে</h1>
             <p className="mb-0 mt-2 max-w-2xl text-sm text-emerald-50/85">
-              Manage tenant workspaces, subscriptions, support, and platform integrations.
+              মসজিদ ওয়ার্কস্পেস, সাবস্ক্রিপশন, সহায়তা এবং প্ল্যাটফর্ম ইন্টিগ্রেশন পরিচালনা করুন।
             </p>
           </div>
           <Link
@@ -70,7 +70,7 @@ export default function PlatformDashboard() {
             href="/platform/tenants/new"
           >
             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
-            Create Canteen
+            মসজিদ তৈরি করুন
           </Link>
         </div>
 

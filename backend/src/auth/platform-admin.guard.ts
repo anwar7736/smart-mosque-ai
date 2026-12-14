@@ -6,7 +6,7 @@ export class PlatformAdminGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<{ user?: AccessTokenClaims }>();
     if (!request.user?.isPlatformAdmin) {
-      throw new ForbiddenException('Platform administrator access is required.');
+      throw new ForbiddenException('প্ল্যাটফর্ম প্রশাসকের অ্যাক্সেস প্রয়োজন।');
     }
     return true;
   }

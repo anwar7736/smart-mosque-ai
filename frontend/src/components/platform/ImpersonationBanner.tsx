@@ -18,14 +18,14 @@ export default function ImpersonationBanner() {
     let active = true;
     fetch('/api/platform/impersonation', { cache: 'no-store' })
       .then(async (response) => {
-        if (!response.ok) throw new Error('Could not read impersonation status.');
+        if (!response.ok) throw new Error('অনুকরণ সেশনের অবস্থা পড়া যায়নি।');
         return response.json() as Promise<ImpersonationStatus>;
       })
       .then((result) => {
         if (active) setStatus(result);
       })
       .catch((reason) => {
-        if (active) setError(reason instanceof Error ? reason.message : 'Could not read impersonation status.');
+        if (active) setError(reason instanceof Error ? reason.message : 'অনুকরণ সেশনের অবস্থা পড়া যায়নি।');
       });
     return () => {
       active = false;
@@ -41,7 +41,7 @@ export default function ImpersonationBanner() {
       if (!response.ok) {
         const message = result && typeof result === 'object' && 'message' in result
           ? String(result.message)
-          : 'Could not end impersonation.';
+          : 'অনুকরণ সেশন বন্ধ করা যায়নি।';
         throw new Error(message);
       }
       localStorage.removeItem('login');
@@ -58,7 +58,7 @@ export default function ImpersonationBanner() {
       localStorage.removeItem('user');
       window.location.assign('/platform');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not end impersonation.');
+      setError(reason instanceof Error ? reason.message : 'অনুকরণ সেশন বন্ধ করা যায়নি।');
       setPending(false);
     }
   }
@@ -69,8 +69,8 @@ export default function ImpersonationBanner() {
     <div className="fixed inset-x-0 top-0 z-[2000] bg-amber-300 px-4 py-3 text-slate-950 shadow-lg">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-semibold">
-          Impersonating {status.user?.name} ({status.user?.role}) in {status.tenant?.name}.
-          {' '}This audited session expires at {status.expires_at ? new Date(status.expires_at).toLocaleTimeString() : 'soon'}.
+          {status.tenant?.name}-এ {status.user?.name} ({status.user?.role}) হিসেবে সেশন অনুকরণ করা হচ্ছে।
+          {' '}এই নিরীক্ষিত সেশনের মেয়াদ শেষ হবে {status.expires_at ? new Date(status.expires_at).toLocaleTimeString() : 'শীঘ্রই'}।
         </p>
         <div className="flex items-center gap-3">
           {error && <span className="text-sm text-red-800" role="alert">{error}</span>}
@@ -80,7 +80,7 @@ export default function ImpersonationBanner() {
             onClick={stopImpersonation}
             disabled={pending}
           >
-            {pending ? 'Ending…' : 'End impersonation'}
+            {pending ? 'বন্ধ হচ্ছে…' : 'অনুকরণ বন্ধ করুন'}
           </button>
         </div>
       </div>

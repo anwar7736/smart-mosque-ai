@@ -58,7 +58,7 @@ async function readJson(response: Response): Promise<unknown> {
   if (!response.ok) {
     const message = result && typeof result === 'object' && 'message' in result
       ? String(result.message)
-      : 'The support request failed.';
+      : 'সহায়তা অনুরোধ ব্যর্থ হয়েছে।';
     throw new Error(message);
   }
   return result;
@@ -117,7 +117,7 @@ export default function PlatformSupport() {
       {cache: 'no-store'}
     ));
     if (!result || typeof result !== 'object' || !('messages' in result) || !Array.isArray(result.messages)) {
-      throw new Error('The support conversation response was invalid.');
+      throw new Error('সহায়তা কথোপকথনের উত্তর সঠিক নয়।');
     }
     if (requestVersion === conversationLoadVersionRef.current) {
       setActiveConversation(result as SupportConversation);
@@ -139,7 +139,7 @@ export default function PlatformSupport() {
       || typeof result.unread_count !== 'number'
       || !Number.isInteger(result.unread_count)
     ) {
-      throw new Error('The conversation read status response was invalid.');
+      throw new Error('কথোপকথন পড়ার অবস্থা সঠিক নয়।');
     }
     const unreadCount = result.unread_count;
     setConversations((current) => ({
@@ -158,11 +158,11 @@ export default function PlatformSupport() {
     fetch(`/api/backend/platform/support/conversations?page=${page}`, { cache: 'no-store' })
       .then(readJson)
       .then((result) => {
-        if (!isConversationPage(result)) throw new Error('The support inbox response was invalid.');
+        if (!isConversationPage(result)) throw new Error('সহায়তা ইনবক্সের উত্তর সঠিক নয়।');
         if (active) setConversations(result);
       })
       .catch((reason) => {
-        if (active) setError(reason instanceof Error ? reason.message : 'Unable to load support messages.');
+        if (active) setError(reason instanceof Error ? reason.message : 'সহায়তা বার্তা লোড করা যায়নি।');
       })
       .finally(() => {
         if (active) setLoadingList(false);
@@ -188,7 +188,7 @@ export default function PlatformSupport() {
     loadConversation(selectedId)
       .then(() => active ? markConversationRead(selectedId) : undefined)
       .catch((reason) => {
-        if (active) setError(reason instanceof Error ? reason.message : 'Unable to load this conversation.');
+        if (active) setError(reason instanceof Error ? reason.message : 'এই কথোপকথন লোড করা যায়নি।');
       })
       .finally(() => {
         if (active) setLoadingConversation(false);
@@ -209,7 +209,7 @@ export default function PlatformSupport() {
         .then(() => markConversationRead(selectedId))
         .then(() => setRefreshKey((current) => current + 1))
         .catch((reason: unknown) => {
-          setError(reason instanceof Error ? reason.message : 'Unable to refresh this conversation.');
+          setError(reason instanceof Error ? reason.message : 'এই কথোপকথন রিফ্রেশ করা যায়নি।');
         });
     } else {
       setRefreshKey((current) => current + 1);
@@ -218,7 +218,7 @@ export default function PlatformSupport() {
   const handleRealtimeRead = useCallback((event: SupportConversationReadEvent) => {
     if (event.conversation_id !== selectedId || selectedId === null) return;
     void loadConversation(selectedId).catch((reason: unknown) => {
-      setError(reason instanceof Error ? reason.message : 'Unable to refresh message receipts.');
+      setError(reason instanceof Error ? reason.message : 'বার্তার রসিদ রিফ্রেশ করা যায়নি।');
     });
   }, [loadConversation, selectedId]);
   const realtimeStatus = useSupportRealtime(realtimeChannels, handleRealtimeMessage, handleTyping, handleRealtimeRead);
@@ -301,7 +301,7 @@ export default function PlatformSupport() {
     stopVoiceInput();
     if (selectedId === null) return;
     if (!reply.trim()) {
-      setReplyError('Enter a reply before sending.');
+      setReplyError('পাঠানোর আগে একটি উত্তর লিখুন।');
       return;
     }
 
@@ -317,14 +317,14 @@ export default function PlatformSupport() {
       });
       const result = await readJson(response);
       if (!result || typeof result !== 'object' || !('messages' in result) || !Array.isArray(result.messages)) {
-        throw new Error('The support reply response was invalid.');
+        throw new Error('সহায়তা উত্তরর উত্তর সঠিক নয়।');
       }
       setActiveConversation(result as SupportConversation);
       setReply('');
       setRefreshKey((current) => current + 1);
-      cogoToast.success('Reply sent.');
+      cogoToast.success('উত্তর পাঠানো হয়েছে।');
     } catch (reason) {
-      const message = reason instanceof Error ? reason.message : 'Unable to send your reply.';
+      const message = reason instanceof Error ? reason.message : 'আপনার উত্তর পাঠানো যায়নি।';
       setError(message);
       cogoToast.error(message);
     } finally {
@@ -334,7 +334,7 @@ export default function PlatformSupport() {
 
   async function saveEditedMessage(messageId: number) {
     if (selectedId === null || !editingMessageBody.trim()) {
-      setError('Write a message before saving.');
+      setError('সংরক্ষণ করার আগে একটি বার্তা লিখুন।');
       return;
     }
 
@@ -351,14 +351,14 @@ export default function PlatformSupport() {
       );
       const result = await readJson(response);
       if (!result || typeof result !== 'object' || !('messages' in result) || !Array.isArray(result.messages)) {
-        throw new Error('The updated conversation response was invalid.');
+        throw new Error('আপডেট হওয়া কথোপকথনের উত্তর সঠিক নয়।');
       }
       setActiveConversation(result as SupportConversation);
       setEditingMessageId(null);
       setEditingMessageBody('');
       setRefreshKey((current) => current + 1);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Unable to update this message.');
+      setError(reason instanceof Error ? reason.message : 'এই বার্তা আপডেট করা যায়নি।');
     } finally {
       setSavingMessage(false);
     }
@@ -367,11 +367,11 @@ export default function PlatformSupport() {
   async function deleteSelectedMessages(deleteFor: 'me' | 'everyone') {
     if (selectedId === null || selectedMessageIds.length === 0) return;
     const confirmed = await confirmAction({
-      title: deleteFor === 'everyone' ? 'Delete for everyone?' : 'Delete for me?',
+      title: deleteFor === 'everyone' ? 'সবার জন্য মুছবেন?' : 'আমার জন্য মুছবেন?',
       text: deleteFor === 'everyone'
-        ? 'Selected messages will be removed for everyone in this conversation.'
-        : 'Selected messages will only be hidden from your conversation.',
-      confirmButtonText: deleteFor === 'everyone' ? 'Delete for everyone' : 'Delete for me',
+        ? 'নির্বাচিত বার্তাগুলো এই কথোপকথনের সবার জন্য মুছে ফেলা হবে।'
+        : 'নির্বাচিত বার্তাগুলো শুধু আপনার কথোপকথন থেকে লুকানো হবে।',
+      confirmButtonText: deleteFor === 'everyone' ? 'সবার জন্য মুছুন' : 'আমার জন্য মুছুন',
     });
     if (!confirmed) return;
 
@@ -388,28 +388,28 @@ export default function PlatformSupport() {
       );
       const result = await readJson(response);
       if (!result || typeof result !== 'object' || !('messages' in result) || !Array.isArray(result.messages)) {
-        throw new Error('The updated conversation response was invalid.');
+        throw new Error('আপডেট হওয়া কথোপকথনের উত্তর সঠিক নয়।');
       }
       setActiveConversation(result as SupportConversation);
       setSelectedMessageIds([]);
       setSelectingMessages(false);
       setRefreshKey((current) => current + 1);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Unable to delete these messages.');
+      setError(reason instanceof Error ? reason.message : 'এই বার্তাগুলো মুছে ফেলা যায়নি।');
     } finally {
       setSavingMessage(false);
     }
   }
 
   const statusLabel = realtimeStatus === 'connected'
-    ? 'Live updates connected'
+    ? 'লাইভ আপডেট সংযুক্ত'
     : realtimeStatus === 'disabled'
-      ? 'Add Pusher keys to enable live updates'
+      ? 'লাইভ আপডেট চালু করতে Pusher কী যোগ করুন'
       : realtimeStatus === 'error'
-        ? 'Live connection failed; messages remain available'
+        ? 'লাইভ সংযোগ ব্যর্থ; বার্তা এখনও উপলভ্য'
         : realtimeStatus === 'disconnected'
-          ? 'Reconnecting to live updates…'
-          : 'Connecting to live updates…';
+          ? 'লাইভ আপডেটে আবার সংযোগ হচ্ছে…'
+          : 'লাইভ আপডেটে সংযোগ হচ্ছে…';
   const statusClass = realtimeStatus === 'connected'
     ? 'is-live'
     : realtimeStatus === 'error'
@@ -427,10 +427,10 @@ export default function PlatformSupport() {
                 <FontAwesomeIcon icon={faComments} />
               </span>
               <div>
-                <p className="support-chat-eyebrow">Support</p>
-                <h1 className="support-chat-title">Platform support inbox</h1>
+                <p className="support-chat-eyebrow">সহায়তা</p>
+                <h1 className="support-chat-title">প্ল্যাটফর্ম সহায়তা ইনবক্স</h1>
                 <p className="support-chat-description">
-                  Read canteen admin requests and reply in the conversation thread.
+                  মসজিদ অ্যাডমিনের অনুরোধ পড়ুন এবং কথোপকথনে উত্তর দিন।
                 </p>
               </div>
             </div>
@@ -447,9 +447,9 @@ export default function PlatformSupport() {
             <aside className={`support-messenger-sidebar ${selectedId !== null ? 'is-mobile-hidden' : ''}`}>
               <div className="support-messenger-sidebar-head">
                 <div>
-                  <h2 className="support-messenger-sidebar-title">Canteen messages</h2>
+                  <h2 className="support-messenger-sidebar-title">মসজিদ বার্তা</h2>
                   <p className="support-messenger-sidebar-subtitle">
-                    {loadingList ? 'Loading inbox…' : `${conversations.total} support conversation${conversations.total === 1 ? '' : 's'}`}
+                    {loadingList ? 'ইনবক্স লোড হচ্ছে…' : `${conversations.total}টি সহায়তা কথোপকথন`}
                   </p>
                 </div>
               </div>
@@ -460,17 +460,17 @@ export default function PlatformSupport() {
                     type="search"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search canteens or messages"
-                    aria-label="Search support conversations"
+                    placeholder="মসজিদ বা বার্তা খুঁজুন"
+                    aria-label="সহায়তা কথোপকথন খুঁজুন"
                   />
                 </label>
               </div>
               <div className="support-messenger-list">
                 {loadingList ? (
-                  <p className="support-messenger-list-empty">Loading messages…</p>
+                  <p className="support-messenger-list-empty">বার্তা লোড হচ্ছে…</p>
                 ) : filteredConversations.length > 0 ? (
                   filteredConversations.map((conversation) => {
-                    const tenantName = conversation.tenant?.name || 'Unknown canteen';
+                    const tenantName = conversation.tenant?.name || 'অজানা মসজিদ';
                     const unreadCount = conversation.unread_count || 0;
                     return (
                       <button
@@ -508,14 +508,14 @@ export default function PlatformSupport() {
                           <span className="support-messenger-item-meta">
                             {conversation.messages_count || 0} messages
                             {unreadCount > 0 && (
-                              <span className="support-messenger-unread-badge" aria-label={`${unreadCount} unread messages`}>
+                              <span                               className="support-messenger-unread-badge" aria-label={`${unreadCount}টি অপঠিত বার্তা`}>
                                 {unreadCount > 99 ? '99+' : unreadCount}
                               </span>
                             )}
                           </span>
                           {typingByConversation[conversation.id] && (
                             <TypingIndicator
-                              label="Canteen admin is typing"
+                              label="মসজিদ অ্যাডমিন লিখছেন"
                               className="mt-1 text-xs text-emerald-700"
                             />
                           )}
@@ -525,7 +525,7 @@ export default function PlatformSupport() {
                   })
                 ) : (
                   <div className="support-messenger-list-empty">
-                    {search.trim() ? 'No conversations match your search.' : 'No support requests yet.'}
+                    {search.trim() ? 'আপনার খোঁজের সাথে কোনো কথোপকথন মিলেনি।' : 'এখনও কোনো সহায়তা অনুরোধ নেই।'}
                   </div>
                 )}
               </div>
@@ -535,15 +535,15 @@ export default function PlatformSupport() {
                   disabled={loadingList || page <= 1}
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
                 >
-                  Previous
+                  পূর্ববর্তী
                 </button>
-                <span>Page {conversations.current_page} of {conversations.last_page}</span>
+                <span>পৃষ্ঠা {conversations.current_page} / {conversations.last_page}</span>
                 <button
                   type="button"
                   disabled={loadingList || page >= conversations.last_page}
                   onClick={() => setPage((current) => Math.min(conversations.last_page, current + 1))}
                 >
-                  Next
+                  পরবর্তী
                 </button>
               </div>
             </aside>
@@ -552,8 +552,8 @@ export default function PlatformSupport() {
               {loadingConversation ? (
                 <div className="support-messenger-empty">
                   <span className="support-messenger-empty-mark"><FontAwesomeIcon icon={faComments} aria-hidden="true" /></span>
-                  <h3>Loading conversation</h3>
-                  <p>The message history will appear here in a moment.</p>
+                  <h3>কথোপকথন লোড হচ্ছে</h3>
+                  <p>বার্তার ইতিহাস কিছুক্ষণের মধ্যে এখানে আসবে।</p>
                 </div>
               ) : activeConversation ? (
                 <>
@@ -565,21 +565,21 @@ export default function PlatformSupport() {
                         setSelectedId(null);
                         setActiveConversation(null);
                       }}
-                      aria-label="Back to canteen messages"
+                      aria-label="মসজিদ বার্তায় ফিরে যান"
                     >
                       <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" />
                     </button>
                     <SupportAvatar
-                      name={activeConversation.tenant?.name || 'Canteen'}
+                      name={activeConversation.tenant?.name || 'মসজিদ'}
                       photo={activeConversation.tenant?.admin_profile?.shop_logo}
                       className="is-member"
                     />
                     <div className="min-w-0">
                       <h2 className="support-messenger-main-title">
-                        {activeConversation.tenant?.name || 'Unknown canteen'}
+                        {activeConversation.tenant?.name || 'অজানা মসজিদ'}
                       </h2>
                       <p className="support-messenger-main-subtitle">
-                        {activeConversation.subject} · {activeConversation.creator?.name || 'Deleted account'}
+                        {activeConversation.subject} · {activeConversation.creator?.name || 'মুছে ফেলা অ্যাকাউন্ট'}
                       </p>
                     </div>
                     <span className={`support-messenger-status-pill ${activeConversation.status === 'open' ? 'is-open' : 'is-closed'}`}>
@@ -595,22 +595,22 @@ export default function PlatformSupport() {
                       }}
                       aria-pressed={selectingMessages}
                     >
-                      {selectingMessages ? 'Cancel' : <><FontAwesomeIcon icon={faTrash} aria-hidden="true" /> Select</>}
+                      {selectingMessages ? 'বাতিল' : <><FontAwesomeIcon icon={faTrash} aria-hidden="true" /> নির্বাচন করুন</>}
                     </button>
                   </header>
                   <div ref={threadRef} onScroll={handleThreadScroll} className="support-messenger-thread">
                     {messages.length === 0 ? (
                       <div className="support-messenger-empty">
                         <span className="support-messenger-empty-mark"><FontAwesomeIcon icon={faComments} aria-hidden="true" /></span>
-                        <h3>No messages yet</h3>
-                        <p>Send a reply to start helping this canteen.</p>
+                        <h3>এখনও কোনো বার্তা নেই</h3>
+                        <p>এই মসজিদকে সহায়তা শুরু করতে একটি উত্তর পাঠান।</p>
                       </div>
                     ) : messages.map((message, index) => {
                       const mine = message.author_role === 'platform_admin';
                       const previousMessage = messages[index - 1];
                       const showDay = !previousMessage
                         || new Date(previousMessage.created_at).toDateString() !== new Date(message.created_at).toDateString();
-                      const author = mine ? 'You' : message.author?.name || 'Canteen admin';
+                      const author = mine ? 'আপনি' : message.author?.name || 'মসজিদ অ্যাডমিন';
                       const deletedForEveryone = Boolean(message.deleted_for_everyone_at);
                       const ownsMessage = currentUserId !== null && message.author_id === currentUserId;
                       const editing = editingMessageId === message.id;
@@ -623,7 +623,7 @@ export default function PlatformSupport() {
                               <input
                                 type="checkbox"
                                 className="support-messenger-message-select"
-                                aria-label={`Select message from ${author}`}
+                                aria-label={`${author}-এর বার্তা নির্বাচন করুন`}
                                 checked={selectedMessageIds.includes(message.id)}
                                 onChange={(event) => setSelectedMessageIds((current) => (
                                   event.target.checked
@@ -643,10 +643,10 @@ export default function PlatformSupport() {
                                   onChange={(event) => setEditingMessageBody(event.target.value)}
                                   maxLength={20000}
                                   rows={3}
-                                  aria-label="Edit message"
+                                  aria-label="বার্তা সম্পাদনা করুন"
                                 />
                               ) : deletedForEveryone ? (
-                                <p className="support-messenger-bubble-text is-deleted">This message was deleted.</p>
+                                <p className="support-messenger-bubble-text is-deleted">এই বার্তা মুছে ফেলা হয়েছে।</p>
                               ) : (
                                 <p className="support-messenger-bubble-text">{message.body}</p>
                               )}
@@ -682,15 +682,15 @@ export default function PlatformSupport() {
                       className="support-messenger-scroll-bottom"
                       onPointerDown={(event) => event.preventDefault()}
                       onClick={() => scrollToBottom()}
-                      aria-label="Scroll to latest messages"
-                      title="Scroll to latest messages"
+                      aria-label="সর্বশেষ বার্তায় যান"
+                      title="সর্বশেষ বার্তায় যান"
                     >
                       <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
                     </button>
                   )}
                   {typingByConversation[activeConversation.id] && (
                     <div className="support-chat-typing">
-                      <TypingIndicator label="Canteen admin is typing" />
+                      <TypingIndicator label="মসজিদ অ্যাডমিন লিখছেন" />
                     </div>
                   )}
                   {selectingMessages && (
@@ -733,10 +733,10 @@ export default function PlatformSupport() {
                         }}
                         rows={1}
                         maxLength={20000}
-                        aria-label="Write a reply"
+                        aria-label="উত্তর লিখুন"
                         aria-invalid={Boolean(replyError)}
                         aria-describedby={replyError ? 'platform-support-reply-error' : undefined}
-                        placeholder="Write a reply…"
+                        placeholder="উত্তর লিখুন…"
                         required
                         className="support-messenger-input"
                       />
@@ -745,30 +745,30 @@ export default function PlatformSupport() {
                         className={`support-messenger-voice ${voiceInputActive ? 'is-listening' : ''}`}
                         onClick={toggleVoiceInput}
                         disabled={sending}
-                        aria-label={voiceInputActive ? 'Stop voice input' : 'Start voice input'}
+                        aria-label={voiceInputActive ? 'ভয়েস ইনপুট বন্ধ করুন' : 'ভয়েস ইনপুট শুরু করুন'}
                         aria-pressed={voiceInputActive}
-                        title={voiceInputActive ? 'Stop voice input' : 'Speak in Bangla'}
+                        title={voiceInputActive ? 'ভয়েস ইনপুট বন্ধ করুন' : 'বাংলায় বলুন'}
                       >
                         <FontAwesomeIcon icon={voiceInputActive ? faStop : faMicrophone} aria-hidden="true" />
                       </button>
                     </div>
-                    <button type="submit" className="support-messenger-send" disabled={sending || !reply.trim()} aria-label="Send reply" title="Send reply">
+                    <button type="submit" className="support-messenger-send" disabled={sending || !reply.trim()} aria-label="উত্তর পাঠান" title="উত্তর পাঠান">
                       <FontAwesomeIcon icon={faPaperPlane} aria-hidden="true" />
                     </button>
                   </form>
                   {(voiceInputActive || voiceInterimText) && (
                     <p className="support-messenger-voice-feedback" role="status">
-                      {voiceInputActive ? 'Listening…' : 'Transcribing…'} {voiceInterimText}
+                      {voiceInputActive ? 'শোনা হচ্ছে…' : 'লিপিবদ্ধ করা হচ্ছে…'} {voiceInterimText}
                     </p>
                   )}
                   {voiceInputError && <p className="support-messenger-voice-error" role="alert">{voiceInputError}</p>}
-                  <div className="support-messenger-hint">Enter to send · Shift + Enter for a new line</div>
+                  <div className="support-messenger-hint">Enter চাপলে পাঠান · Shift + Enter চাপলে নতুন লাইন</div>
                 </>
               ) : (
                 <div className="support-messenger-empty">
                   <span className="support-messenger-empty-mark"><FontAwesomeIcon icon={faComments} aria-hidden="true" /></span>
-                  <h3>Support conversations</h3>
-                  <p>Select a canteen to see its complete message history and reply directly to its admin.</p>
+                  <h3>সহায়তা কথোপকথন</h3>
+                  <p>সম্পূর্ণ বার্তার ইতিহাস দেখতে একটি মসজিদ নির্বাচন করুন এবং সরাসরি অ্যাডমিনকে উত্তর দিন।</p>
                 </div>
               )}
             </section>

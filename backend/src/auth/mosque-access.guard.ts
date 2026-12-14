@@ -22,7 +22,7 @@ export class MosqueAccessGuard implements CanActivate {
     const slug = request.params.slug;
 
     if (!user || user.isPlatformAdmin || !user.sub || !user.membershipId || !slug) {
-      throw new ForbiddenException('An active mosque membership is required.');
+      throw new ForbiddenException('সক্রিয় মসজিদ সদস্যপদ প্রয়োজন।');
     }
 
     const membership = await this.prisma.membership.findFirst({
@@ -49,8 +49,8 @@ export class MosqueAccessGuard implements CanActivate {
         where: { slug },
         select: { id: true },
       });
-      if (!mosqueExists) throw new NotFoundException('Mosque not found.');
-      throw new ForbiddenException('Your current login is not authorized for this mosque.');
+      if (!mosqueExists) throw new NotFoundException('মসজিদ পাওয়া যায়নি।');
+      throw new ForbiddenException('আপনার বর্তমান লগইন এই মসজিদের জন্য অনুমোদিত নয়।');
     }
 
     request.membership = membership;

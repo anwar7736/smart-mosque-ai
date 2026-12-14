@@ -33,9 +33,9 @@ export default function SupportVoiceInput({
         className={`support-messenger-voice ${listening ? 'is-listening' : ''}`}
         onClick={toggle}
         disabled={disabled}
-        aria-label={listening ? 'Stop voice input' : 'Start voice input'}
+        aria-label={listening ? 'ভয়েস ইনপুট বন্ধ করুন' : 'ভয়েস ইনপুট চালু করুন'}
         aria-pressed={listening}
-        title={listening ? 'Stop voice input' : 'Speak in Bangla'}
+        title={listening ? 'ভয়েস ইনপুট বন্ধ করুন' : 'বাংলায় বলুন'}
       >
         <FontAwesomeIcon icon={listening ? faStop : faMicrophone} aria-hidden="true" />
       </button>

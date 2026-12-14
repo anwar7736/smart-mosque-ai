@@ -16,7 +16,7 @@ class DailyMealItem extends React.Component{
 	state = {
 		data : [],
 		loadError : '',
-		btnText: 'Edit',
+		btnText: 'সম্পাদনা',
 		show : false,
 		lunch_expiry_time : '',
 		dinner_expiry_time : '',
@@ -67,7 +67,7 @@ class DailyMealItem extends React.Component{
 			}
 		})
 		.catch(err=>{
-			this.setState({loadError: err?.response?.data?.message || 'Unable to load meal rates.'});
+			this.setState({loadError: err?.response?.data?.message || 'খাবারের মূল্য লোড করা যায়নি।'});
 		});
 	}
 
@@ -78,20 +78,20 @@ class DailyMealItem extends React.Component{
 			this.setState({data: Array.isArray(res.data) ? res.data : []});
 		})
 		.catch(err=>{
-			this.setState({loadError: err?.response?.data?.message || 'Unable to load daily meal menus.'});
+			this.setState({loadError: err?.response?.data?.message || 'দৈনিক খাবারের মেনু লোড করা যায়নি।'});
 		});
 	}
 
 	onMealEdit=()=>{
 		const {lunch_expiry_time,dinner_expiry_time,lunch_rate, lunch_rate_bangla, dinner_rate, dinner_rate_bangla, meal_rate_id} = this.state;
 		const errors = {};
-		if (!lunch_expiry_time) errors.lunch_expiry_time = 'Choose the lunch deadline.';
-		if (!dinner_expiry_time) errors.dinner_expiry_time = 'Choose the dinner deadline.';
+		if (!lunch_expiry_time) errors.lunch_expiry_time = 'দুপুরের খাবারের সময়সীমা নির্বাচন করুন।';
+		if (!dinner_expiry_time) errors.dinner_expiry_time = 'রাতের খাবারের সময়সীমা নির্বাচন করুন।';
 		if (lunch_rate === '' || !Number.isFinite(Number(lunch_rate)) || Number(lunch_rate) < 0) {
-			errors.lunch_rate = 'Enter a valid lunch meal rate.';
+			errors.lunch_rate = 'সঠিক দুপুরের খাবারের মূল্য লিখুন।';
 		}
 		if (dinner_rate === '' || !Number.isFinite(Number(dinner_rate)) || Number(dinner_rate) < 0) {
-			errors.dinner_rate = 'Enter a valid dinner meal rate.';
+			errors.dinner_rate = 'সঠিক রাতের খাবারের মূল্য লিখুন।';
 		}
 		this.setState({errors, formError: ''});
 		if (Object.keys(errors).length) return;
@@ -113,7 +113,7 @@ class DailyMealItem extends React.Component{
 					this.handleClose();
 				}
 				else {
-					this.setState({formError: 'The meal rates could not be updated.'});
+					this.setState({formError: 'খাবারের মূল্য হালনাগাদ করা যায়নি।'});
 				}
 				this.setState({submittingRate: false});
 			})
@@ -129,9 +129,9 @@ class DailyMealItem extends React.Component{
 	onEditMealItem=()=>{
 		const {item_id, itemAction, day, lunch_item, dinner_item} = this.state;
 		const itemErrors = {};
-		if (!day.trim()) itemErrors.day = 'Choose a weekday.';
-		if (!lunch_item.trim()) itemErrors.lunch_item = 'Enter the lunch menu.';
-		if (!dinner_item.trim()) itemErrors.dinner_item = 'Enter the dinner menu.';
+		if (!day.trim()) itemErrors.day = 'সপ্তাহের দিন নির্বাচন করুন।';
+		if (!lunch_item.trim()) itemErrors.lunch_item = 'দুপুরের খাবারের মেনু লিখুন।';
+		if (!dinner_item.trim()) itemErrors.dinner_item = 'রাতের খাবারের মেনু লিখুন।';
 		this.setState({itemErrors, itemFormError: ''});
 		if (Object.keys(itemErrors).length) return;
 			this.setState({submittingItem: true});
@@ -152,7 +152,7 @@ class DailyMealItem extends React.Component{
 					this.handleItemClose();
 				}
 				else {
-					this.setState({itemFormError: 'The meal menu could not be updated.'});
+					this.setState({itemFormError: 'খাবারের মেনু হালনাগাদ করা যায়নি।'});
 				}
 				this.setState({submittingItem: false});
 			}).catch(err=>{
@@ -205,9 +205,9 @@ class DailyMealItem extends React.Component{
 
 	handleDeleteItem=async(item)=>{
 		const confirmed = await confirmAction({
-			title: 'Delete meal menu?',
+			title: 'খাবারের মেনু মুছবেন?',
 			text: `The ${item.day} menu will be removed from this workspace.`,
-			confirmButtonText: 'Delete menu',
+			confirmButtonText: 'মেনু মুছুন',
 		});
 		if (!confirmed) return;
 
@@ -218,7 +218,7 @@ class DailyMealItem extends React.Component{
 			cogoToast.success('খাবারের মেন্যু মুছে ফেলা হয়েছে');
 		})
 		.catch((err)=>{
-			cogoToast.error(err?.response?.data?.message || 'The meal menu could not be deleted.');
+			cogoToast.error(err?.response?.data?.message || 'খাবারের মেনু মুছে ফেলা যায়নি।');
 		})
 		.finally(()=>this.setState({deletingItemId: null}));
 	}
@@ -269,7 +269,7 @@ class DailyMealItem extends React.Component{
 	const menuRows = data.map((item, index)=>({...item, serial: index + 1}));
 	return(
 		<Fragment>
-		<SideBar title="Day Wise Meal Item">
+		<SideBar title="দিনভিত্তিক খাবারের আইটেম">
 			<div className="mt-3 animated zoomIn" style={{marginBottom:'100px'}}>
 					{loadError && <div className="alert alert-danger" role="alert">{loadError}</div>}
 					<center>
@@ -325,7 +325,7 @@ class DailyMealItem extends React.Component{
                     </Modal.Body>
                     <Modal.Footer>
                         <Button className="btn-sm btn-danger" onClick={this.handleClose}>
-                            Close
+                            বন্ধ করুন
                         </Button>
                         <button  className="btn btn-sm btn-success"  onClick={this.onMealEdit}>
                             {btnText}

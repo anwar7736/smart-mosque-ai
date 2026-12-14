@@ -26,18 +26,18 @@ export default function MemberLanding() {
       <section className="auth-card" aria-labelledby="landing-title">
         <div className="auth-brand" aria-hidden="true">C</div>
         <p className="auth-eyebrow">Smart MosqueAI</p>
-        <h1 id="landing-title">Run your canteen in one place</h1>
+        <h1 id="landing-title">আপনার মসজিদ পরিচালনা করুন এক জায়গা থেকে</h1>
         <p className="auth-description">
-          Manage meals, members, orders and statements with a workspace built for your canteen.
+          আপনার মসজিদের ওয়ার্কস্পেসে সদস্য, জামাত, অনুষ্ঠান ও অনুদান পরিচালনা করুন।
         </p>
         <Link className="btn btn-success auth-submit grid place-items-center" href="/signup">
-          Create a canteen workspace
+          মসজিদ ওয়ার্কস্পেস তৈরি করুন
         </Link>
         <p className="mt-4 text-center text-sm text-[var(--text-secondary)]">
-          Already have a workspace? Open <code>/t/your-canteen</code>
+          আগে থেকেই ওয়ার্কস্পেস আছে? খুলুন <code>/t/your-mosque</code>
         </p>
         <p className="mt-3 text-center text-sm text-[var(--text-secondary)]">
-          Member? <Link className="font-semibold text-[var(--accent-strong)] hover:underline" href="/login">User login</Link>
+          সদস্য? <Link className="font-semibold text-[var(--accent-strong)] hover:underline" href="/login">ব্যবহারকারী লগইন</Link>
         </p>
       </section>
     </main>

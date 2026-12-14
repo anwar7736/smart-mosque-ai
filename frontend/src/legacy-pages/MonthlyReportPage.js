@@ -27,7 +27,7 @@ class MonthlyReportPage extends React.Component{
  render(){
  	return(
  		<Fragment>
- 			<title>Monthly Statement</title>
+ 			<title>মাসিক হিসাব</title>
  			<NavBar/>
 			<div className="user-page-main">
  				<MonthlyReport/>

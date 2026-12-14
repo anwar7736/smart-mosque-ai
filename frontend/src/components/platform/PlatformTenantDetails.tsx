@@ -83,7 +83,7 @@ async function readJson(response: Response): Promise<unknown> {
   if (response.ok) return result;
 
   const record = result && typeof result === 'object' ? result as Record<string, unknown> : {};
-  const error = new Error(typeof record.message === 'string' ? record.message : 'The request could not be completed.') as RequestError;
+  const error = new Error(typeof record.message === 'string' ? record.message : 'অনুরোধটি সম্পন্ন করা যায়নি।') as RequestError;
   if (record.errors && typeof record.errors === 'object') {
     error.validationErrors = record.errors as Record<string, string[]>;
   }
@@ -148,9 +148,9 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
           readJson(plansResponse),
         ]);
         if (!tenantResult || typeof tenantResult !== 'object' || !('id' in tenantResult)) {
-          throw new Error('The canteen response was invalid.');
+          throw new Error('মসজিদের উত্তর সঠিক নয়।');
         }
-        if (!Array.isArray(plansResult)) throw new Error('The subscription plans response was invalid.');
+        if (!Array.isArray(plansResult)) throw new Error('সাবস্ক্রিপশন প্যাকেজের উত্তর সঠিক নয়।');
         if (!active) return;
         const tenantData = tenantResult as Tenant;
         setTenant(tenantData);
@@ -163,7 +163,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         setPlans(plansResult as Plan[]);
       })
       .catch((reason) => {
-        if (active) setPageError(reason instanceof Error ? reason.message : 'Could not load canteen details.');
+        if (active) setPageError(reason instanceof Error ? reason.message : 'মসজিদের বিস্তারিত লোড করা যায়নি।');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -180,12 +180,12 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
       .then(readJson)
       .then((result) => {
         if (!result || typeof result !== 'object' || !('data' in result) || !Array.isArray(result.data)) {
-          throw new Error('The tenant users response was invalid.');
+          throw new Error('মসজিদ ব্যবহারকারীদের উত্তর সঠিক নয়।');
         }
         if (active) setUsers(result as UserPage);
       })
       .catch((reason) => {
-        if (active) setPageError(reason instanceof Error ? reason.message : 'Could not load tenant users.');
+        if (active) setPageError(reason instanceof Error ? reason.message : 'মসজিদ ব্যবহারকারী লোড করা যায়নি।');
       })
       .finally(() => {
         if (active) setUsersLoading(false);
@@ -198,7 +198,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
   useEffect(() => {
     let active = true;
     if (!auditDateRange.from_date || !auditDateRange.to_date || auditDateRange.from_date > auditDateRange.to_date) {
-      setAuditError('Choose a valid date range.');
+      setAuditError('সঠিক তারিখের পরিসর নির্বাচন করুন।');
       return () => {
         active = false;
       };
@@ -213,12 +213,12 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
       .then(readJson)
       .then((result) => {
         if (!result || typeof result !== 'object' || !('data' in result) || !Array.isArray(result.data)) {
-          throw new Error('The impersonation audit response was invalid.');
+          throw new Error('অনুকরণ অডিটের উত্তর সঠিক নয়।');
         }
         if (active) setAudits(result as AuditPage);
       })
       .catch((reason) => {
-        if (active) setAuditError(reason instanceof Error ? reason.message : 'Could not load impersonation history.');
+        if (active) setAuditError(reason instanceof Error ? reason.message : 'অনুকরণ ইতিহাস লোড করা যায়নি।');
       });
     return () => {
       active = false;
@@ -229,19 +229,19 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
     event.preventDefault();
     const errors: Partial<Record<keyof TenantForm, string>> = {};
     Object.assign(errors, validateFormFields(event.currentTarget));
-    if (!tenantForm.name.trim()) errors.name = 'Enter a canteen name.';
-    if (!tenantForm.slug.trim()) errors.slug = 'Enter a workspace slug.';
-    if (!tenantForm.plan_id) errors.plan_id = 'Choose a subscription plan.';
+    if (!tenantForm.name.trim()) errors.name = 'মসজিদের নাম লিখুন।';
+    if (!tenantForm.slug.trim()) errors.slug = 'ওয়ার্কস্পেস স্লাগ লিখুন।';
+    if (!tenantForm.plan_id) errors.plan_id = 'সাবস্ক্রিপশন প্যাকেজ নির্বাচন করুন।';
     setTenantErrors(errors);
     if (Object.keys(errors).length) return;
     if (tenantForm.status !== tenant?.status) {
       const status = tenantForm.status;
       const confirmed = await confirmAction({
-        title: `${status === 'suspended' ? 'Suspend' : 'Reactivate'} ${tenant?.name}?`,
+        title: `${status === 'suspended' ? 'স্থগিত করুন' : 'পুনরায় সক্রিয় করুন'} ${tenant?.name}?`,
         text: status === 'suspended'
-          ? 'Members of this canteen will no longer be able to use their workspace.'
-          : 'Members of this canteen will be able to use their workspace again.',
-        confirmButtonText: status === 'suspended' ? 'Suspend canteen' : 'Reactivate canteen',
+          ? 'এই মসজিদের সদস্যরা আর ওয়ার্কস্পেস ব্যবহার করতে পারবে না।'
+          : 'এই মসজিদের সদস্যরা আবার ওয়ার্কস্পেস ব্যবহার করতে পারবে।',
+        confirmButtonText: status === 'suspended' ? 'মসজিদ স্থগিত করুন' : 'মসজিদ পুনরায় সক্রিয় করুন',
       });
       if (!confirmed) return;
     }
@@ -263,7 +263,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
       });
       const result = await readJson(response);
       if (!result || typeof result !== 'object' || !('id' in result)) {
-        throw new Error('The canteen update response was invalid.');
+        throw new Error('মসজিদ আপডেটের উত্তর সঠিক নয়।');
       }
       const updatedTenant = result as Tenant;
       setTenant(updatedTenant);
@@ -274,7 +274,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         plan_id: String(updatedTenant.subscriptions?.[0]?.plan_id || ''),
       });
       setTenantErrors({});
-      cogoToast.success('Canteen settings saved.');
+      cogoToast.success('মসজিদ সেটিংস সংরক্ষিত হয়েছে।');
     } catch (reason) {
       const validationErrors = mapValidationErrors(reason);
       setTenantErrors({
@@ -284,7 +284,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         plan_id: firstError(validationErrors.plan_id),
       });
       if (!Object.keys(validationErrors).length) {
-        const message = reason instanceof Error ? reason.message : 'Could not update the canteen.';
+        const message = reason instanceof Error ? reason.message : 'মসজিদ আপডেট করা যায়নি।';
         setPageError(message);
         cogoToast.error(message);
       }
@@ -326,16 +326,16 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
     event.preventDefault();
     const errors: UserErrors = {};
     Object.assign(errors, validateFormFields(event.currentTarget));
-    if (!userForm.name.trim()) errors.name = 'Enter a name.';
-    if (!userForm.username.trim()) errors.username = 'Enter a username.';
-    if (!userForm.email.trim()) errors.email = 'Enter an email address.';
-    if (!userForm.phone.trim()) errors.phone = 'Enter a phone number.';
-    if (!editingUser && userForm.password.length < 12) errors.password = 'Use at least 12 characters.';
-    if (userForm.password && userForm.password.length < 12) errors.password = 'Use at least 12 characters.';
+    if (!userForm.name.trim()) errors.name = 'নাম লিখুন।';
+    if (!userForm.username.trim()) errors.username = 'ইউজারনেম লিখুন।';
+    if (!userForm.email.trim()) errors.email = 'ইমেইল ঠিকানা লিখুন।';
+    if (!userForm.phone.trim()) errors.phone = 'ফোন নম্বর লিখুন।';
+    if (!editingUser && userForm.password.length < 12) errors.password = 'কমপক্ষে ১২টি অক্ষর ব্যবহার করুন।';
+    if (userForm.password && userForm.password.length < 12) errors.password = 'কমপক্ষে ১২টি অক্ষর ব্যবহার করুন।';
     if (!editingUser && !userForm.password_confirmation) {
-      errors.password_confirmation = 'Confirm the password.';
+      errors.password_confirmation = 'পাসওয়ার্ড নিশ্চিত করুন।';
     } else if (userForm.password !== userForm.password_confirmation && (userForm.password || userForm.password_confirmation)) {
-      errors.password_confirmation = 'The password confirmation does not match.';
+      errors.password_confirmation = 'পাসওয়ার্ড নিশ্চিতকরণ মিলছে না।';
     }
     setUserErrors(errors);
     if (Object.keys(errors).length) return;
@@ -360,7 +360,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
       );
       const result = await readJson(response);
       if (!result || typeof result !== 'object' || !('data' in result)) {
-        throw new Error('The user response was invalid.');
+        throw new Error('ব্যবহারকারীর উত্তর সঠিক নয়।');
       }
       const savedUser = result.data as UserRecord;
       if (editingUser) {
@@ -372,7 +372,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         setUsersPage(1);
         setUsersRefreshKey((current) => current + 1);
       }
-      cogoToast.success(editingUser ? 'Tenant user updated.' : 'Tenant user created.');
+      cogoToast.success(editingUser ? 'মসজিদ ব্যবহারকারী আপডেট হয়েছে।' : 'মসজিদ ব্যবহারকারী তৈরি হয়েছে।');
       setTenant((current) => current ? {
         ...current,
         users_count: current.users_count + (editingUser ? 0 : 1),
@@ -392,7 +392,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         password_confirmation: firstError(validationErrors.password_confirmation),
       });
       if (!Object.keys(validationErrors).length) {
-        const message = reason instanceof Error ? reason.message : 'Could not save the user.';
+        const message = reason instanceof Error ? reason.message : 'ব্যবহারকারী সংরক্ষণ করা যায়নি।';
         setPageError(message);
         cogoToast.error(message);
       }
@@ -404,11 +404,11 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
   async function changeUserStatus(user: UserRecord) {
     const status = user.status === 'active' ? 'inactive' : 'active';
     const confirmed = await confirmAction({
-      title: `${status === 'inactive' ? 'Suspend' : 'Reactivate'} ${user.name}?`,
+      title: `${status === 'inactive' ? 'স্থগিত করুন' : 'পুনরায় সক্রিয় করুন'} ${user.name}?`,
       text: status === 'inactive'
-        ? 'This account will no longer be able to sign in.'
-        : 'This account will be able to sign in again.',
-      confirmButtonText: status === 'inactive' ? 'Suspend user' : 'Reactivate user',
+        ? 'এই অ্যাকাউন্ট আর সাইন ইন করতে পারবে না।'
+        : 'এই অ্যাকাউন্ট আবার সাইন ইন করতে পারবে।',
+      confirmButtonText: status === 'inactive' ? 'ব্যবহারকারী স্থগিত করুন' : 'ব্যবহারকারী পুনরায় সক্রিয় করুন',
     });
     if (!confirmed) return;
 
@@ -425,7 +425,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         data: current.data.map((item) => item.id === user.id ? { ...item, status } : item),
       }));
     } catch (reason) {
-      setPageError(reason instanceof Error ? reason.message : 'Could not update user status.');
+      setPageError(reason instanceof Error ? reason.message : 'ব্যবহারকারীর অবস্থা আপডেট করা যায়নি।');
     } finally {
       setActionUserId(null);
     }
@@ -433,9 +433,9 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
 
   async function sendPasswordReset(user: UserRecord) {
     const confirmed = await confirmAction({
-      title: `Send a password reset to ${user.name}?`,
-      text: `Reset instructions will be sent to ${user.email}.`,
-      confirmButtonText: 'Send reset email',
+      title: `${user.name}-কে পাসওয়ার্ড রিসেট পাঠাবেন?`,
+      text: `রিসেট নির্দেশনা ${user.email}-এ পাঠানো হবে।`,
+      confirmButtonText: 'রিসেট ইমেইল পাঠান',
     });
     if (!confirmed) return;
 
@@ -447,10 +447,10 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         { method: 'POST' }
       ));
       if (result && typeof result === 'object' && 'message' in result) {
-        await Swal.fire({ title: 'Reset email sent', text: String(result.message), icon: 'success' });
+        await Swal.fire({ title: 'রিসেট ইমেইল পাঠানো হয়েছে', text: String(result.message), icon: 'success' });
       }
     } catch (reason) {
-      setPageError(reason instanceof Error ? reason.message : 'Could not send the password reset.');
+      setPageError(reason instanceof Error ? reason.message : 'পাসওয়ার্ড রিসেট পাঠানো যায়নি।');
     } finally {
       setActionUserId(null);
     }
@@ -458,9 +458,9 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
 
   async function deleteUser(user: UserRecord) {
     const confirmed = await confirmAction({
-      title: `Permanently delete ${user.name}?`,
-      text: 'This also deletes linked meal orders and notifications. Impersonation audit records are retained. The action cannot be undone.',
-      confirmButtonText: 'Delete user',
+      title: `${user.name}-কে স্থায়ীভাবে মুছবেন?`,
+      text: 'এতে সংশ্লিষ্ট মিল অর্ডার ও নোটিফিকেশনও মুছে যাবে। অনুকরণ অডিট রেকর্ড রাখা হবে। কাজটি ফিরিয়ে আনা যাবে না।',
+      confirmButtonText: 'ব্যবহারকারী মুছে ফেলুন',
     });
     if (!confirmed) return;
 
@@ -477,7 +477,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
       }));
       setTenant((current) => current ? { ...current, users_count: Math.max(0, current.users_count - 1) } : current);
     } catch (reason) {
-      setPageError(reason instanceof Error ? reason.message : 'Could not delete the user.');
+      setPageError(reason instanceof Error ? reason.message : 'ব্যবহারকারী মুছে ফেলা যায়নি।');
     } finally {
       setActionUserId(null);
     }
@@ -485,18 +485,18 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
 
   async function impersonate(user: UserRecord) {
     const confirmation = await Swal.fire({
-      title: `Impersonate ${user.name}?`,
-      text: 'This read/write session is audited and expires after 15 minutes. Enter a support reason.',
+      title: `${user.name}-এর হিসেবে সেশন অনুকরণ করবেন?`,
+      text: 'এই পড়া/লেখা সেশনটি নিরীক্ষিত এবং ১৫ মিনিট পরে মেয়াদোত্তীর্ণ হবে। সহায়তা করার কারণ লিখুন।',
       input: 'textarea',
-      inputLabel: 'Audit reason',
-      inputPlaceholder: 'For example: investigating support request #123',
-      inputAttributes: { 'aria-label': 'Audit reason' },
+      inputLabel: 'অডিটের কারণ',
+      inputPlaceholder: 'উদাহরণ: সহায়তা অনুরোধ #123 তদন্ত করছি',
+      inputAttributes: { 'aria-label': 'অডিটের কারণ' },
       inputValidator: (value) => !value?.trim() || value.trim().length < 8
-        ? 'Enter a reason with at least 8 characters.'
+        ? 'কমপক্ষে ৮ অক্ষরের কারণ লিখুন.'
         : null,
       showCancelButton: true,
-      confirmButtonText: 'Start impersonation',
-      cancelButtonText: 'Cancel',
+      confirmButtonText: 'অনুকরণ শুরু করুন',
+      cancelButtonText: 'বাতিল',
       confirmButtonColor: '#b45309',
       cancelButtonColor: '#64748b',
       reverseButtons: true,
@@ -515,11 +515,11 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
       if (!response.ok) {
         const message = result && typeof result === 'object' && 'message' in result
           ? String(result.message)
-          : 'Could not start impersonation.';
+          : 'অনুকরণ শুরু করা যায়নি।';
         throw new Error(message);
       }
       if (!result || typeof result !== 'object' || !('user' in result) || !result.user || typeof result.user !== 'object') {
-        throw new Error('The impersonation response was invalid.');
+        throw new Error('অনুকরণ উত্তরটি সঠিক নয়।');
       }
       const impersonatedUser = result.user as UserRecord;
       localStorage.setItem('login', impersonatedUser.role === 'admin' ? impersonatedUser.username : 'true');
@@ -534,7 +534,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
       if (impersonatedUser.address) localStorage.setItem('address', impersonatedUser.address);
       window.location.assign(impersonatedUser.role === 'admin' ? `/t/${tenant.slug}/admin` : `/t/${tenant.slug}`);
     } catch (reason) {
-      setPageError(reason instanceof Error ? reason.message : 'Could not start impersonation.');
+      setPageError(reason instanceof Error ? reason.message : 'অনুকরণ শুরু করা যায়নি।');
     } finally {
       setActionUserId(null);
     }
@@ -543,9 +543,9 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
   async function deleteTenant() {
     if (!tenant) return;
     const confirmed = await confirmAction({
-      title: `Permanently delete ${tenant.name}?`,
-      text: 'This deletes its users, canteen records, subscriptions, and SaaS payment history. Platform impersonation audit records are retained. The action cannot be undone.',
-      confirmButtonText: 'Delete canteen and all data',
+      title: `${tenant.name}-কে স্থায়ীভাবে মুছবেন?`,
+      text: 'এতে ব্যবহারকারী, মসজিদ রেকর্ড, সাবস্ক্রিপশন এবং SaaS পেমেন্ট ইতিহাস মুছে যাবে। প্ল্যাটফর্ম অনুকরণ অডিট রেকর্ড রাখা হবে। কাজটি ফিরিয়ে আনা যাবে না।',
+      confirmButtonText: 'মসজিদ ও সব তথ্য মুছে ফেলুন',
     });
     if (!confirmed) return;
 
@@ -555,7 +555,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
       await readJson(await fetch(`/api/backend/platform/tenants/${tenant.id}`, { method: 'DELETE' }));
       router.replace('/platform');
     } catch (reason) {
-      setPageError(reason instanceof Error ? reason.message : 'Could not delete the canteen.');
+      setPageError(reason instanceof Error ? reason.message : 'মসজিদ মুছে ফেলা যায়নি।');
     } finally {
       setTenantPending(false);
     }
@@ -570,26 +570,26 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
   }
 
   if (loading) {
-    return <section className="platform-page"><div className="platform-panel">Loading canteen details…</div></section>;
+    return <section className="platform-page"><div className="platform-panel">মসজিদের বিস্তারিত লোড হচ্ছে…</div></section>;
   }
   if (!tenant) {
     return (
       <section className="platform-page">
-        <p className="rounded-xl bg-red-950 px-4 py-3 text-red-200" role="alert">{pageError || 'Canteen not found.'}</p>
-        <Link href="/platform" className="mt-4 inline-block text-emerald-700">Back to platform</Link>
+        <p className="rounded-xl bg-red-950 px-4 py-3 text-red-200" role="alert">{pageError || 'মসজিদ পাওয়া যায়নি।'}</p>
+        <Link href="/platform" className="mt-4 inline-block text-emerald-700">প্ল্যাটফর্মে ফিরে যান</Link>
       </section>
     );
   }
 
   const userColumns = [
-    { name: 'Name', selector: (user: UserRecord) => user.name, sortable: true },
-    { name: 'Email', selector: (user: UserRecord) => user.email, sortable: true },
-    { name: 'Username / token', selector: (user: UserRecord) => `${user.username} / ${user.token_no}`, sortable: true },
-    { name: 'Contact', selector: (user: UserRecord) => user.phone, sortable: true },
-    { name: 'Role', selector: (user: UserRecord) => user.role, sortable: true },
-    { name: 'Status', selector: (user: UserRecord) => user.status, sortable: true },
+    { name: 'নাম', selector: (user: UserRecord) => user.name, sortable: true },
+    { name: 'ইমেইল', selector: (user: UserRecord) => user.email, sortable: true },
+    { name: 'ইউজারনেম / টোকেন', selector: (user: UserRecord) => `${user.username} / ${user.token_no}`, sortable: true },
+    { name: 'যোগাযোগ', selector: (user: UserRecord) => user.phone, sortable: true },
+    { name: 'ভূমিকা', selector: (user: UserRecord) => user.role, sortable: true },
+    { name: 'অবস্থা', selector: (user: UserRecord) => user.status, sortable: true },
     {
-      name: 'Actions',
+      name: 'পদক্ষেপ',
       selector: (user: UserRecord) => user.id,
       sortable: false,
       exportable: false,
@@ -597,19 +597,19 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
       minWidth: '216px',
       cell: (user: UserRecord) => (
         <div className="table-action-group">
-          <button className="table-action-button table-action-success" type="button" onClick={() => openEditUser(user)} title={`Edit ${user.name}`} aria-label={`Edit ${user.name}`}>
+          <button className="table-action-button table-action-success" type="button" onClick={() => openEditUser(user)} title={`${user.name} সম্পাদনা করুন`} aria-label={`${user.name} সম্পাদনা করুন`}>
             <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
           </button>
-          <button className={`table-action-button ${user.status === 'active' ? 'table-action-warning' : 'table-action-success'}`} type="button" onClick={() => changeUserStatus(user)} disabled={actionUserId === user.id} title={user.status === 'active' ? `Suspend ${user.name}` : `Reactivate ${user.name}`} aria-label={user.status === 'active' ? `Suspend ${user.name}` : `Reactivate ${user.name}`}>
+          <button className={`table-action-button ${user.status === 'active' ? 'table-action-warning' : 'table-action-success'}`} type="button" onClick={() => changeUserStatus(user)} disabled={actionUserId === user.id} title={user.status === 'active' ? `${user.name} স্থগিত করুন` : `${user.name} পুনরায় সক্রিয় করুন`} aria-label={user.status === 'active' ? `${user.name} স্থগিত করুন` : `${user.name} পুনরায় সক্রিয় করুন`}>
             <FontAwesomeIcon icon={user.status === 'active' ? faBan : faCircleCheck} aria-hidden="true" />
           </button>
-          <button className="table-action-button" type="button" onClick={() => sendPasswordReset(user)} disabled={actionUserId === user.id} title={`Reset password for ${user.name}`} aria-label={`Reset password for ${user.name}`}>
+          <button className="table-action-button" type="button" onClick={() => sendPasswordReset(user)} disabled={actionUserId === user.id} title={`${user.name}-এর পাসওয়ার্ড রিসেট করুন`} aria-label={`${user.name}-এর পাসওয়ার্ড রিসেট করুন`}>
             <FontAwesomeIcon icon={faKey} aria-hidden="true" />
           </button>
-          <button className="table-action-button table-action-warning" type="button" onClick={() => impersonate(user)} disabled={actionUserId === user.id || user.status !== 'active' || tenant.status !== 'active'} title={`Impersonate ${user.name}`} aria-label={`Impersonate ${user.name}`}>
+          <button className="table-action-button table-action-warning" type="button" onClick={() => impersonate(user)} disabled={actionUserId === user.id || user.status !== 'active' || tenant.status !== 'active'} title={`${user.name}-এর হিসেবে অনুকরণ করুন`} aria-label={`${user.name}-এর হিসেবে অনুকরণ করুন`}>
             <FontAwesomeIcon icon={faUserSecret} aria-hidden="true" />
           </button>
-          <button className="table-action-button table-action-danger" type="button" onClick={() => deleteUser(user)} disabled={actionUserId === user.id} title={`Delete ${user.name}`} aria-label={`Delete ${user.name}`}>
+          <button className="table-action-button table-action-danger" type="button" onClick={() => deleteUser(user)} disabled={actionUserId === user.id} title={`${user.name} মুছে ফেলুন`} aria-label={`${user.name} মুছে ফেলুন`}>
             <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
           </button>
         </div>
@@ -618,29 +618,29 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
   ];
   const auditRows = audits.data.map((audit) => ({
     ...audit,
-    status: audit.ended_at ? 'Ended' : new Date(audit.expires_at).getTime() <= Date.now() ? 'Expired' : 'Active',
+    status: audit.ended_at ? 'শেষ হয়েছে' : new Date(audit.expires_at).getTime() <= Date.now() ? 'মেয়াদোত্তীর্ণ' : 'সক্রিয়',
   }));
   const auditColumns = [
-    { name: 'Started', selector: (audit: ImpersonationAudit) => new Date(audit.started_at).toLocaleString(), sortable: true },
-    { name: 'Platform admin', selector: (audit: ImpersonationAudit) => audit.platform_admin_username, sortable: true },
-    { name: 'Impersonated user', selector: (audit: ImpersonationAudit) => audit.target_username, sortable: true },
-    { name: 'Reason', selector: (audit: ImpersonationAudit) => audit.reason, sortable: true },
-    { name: 'Expires', selector: (audit: ImpersonationAudit) => new Date(audit.expires_at).toLocaleString(), sortable: true },
-    { name: 'Status', selector: (audit: typeof auditRows[number]) => audit.status, sortable: true },
+    { name: 'শুরু', selector: (audit: ImpersonationAudit) => new Date(audit.started_at).toLocaleString(), sortable: true },
+    { name: 'প্ল্যাটফর্ম অ্যাডমিন', selector: (audit: ImpersonationAudit) => audit.platform_admin_username, sortable: true },
+    { name: 'অনুকৃত ব্যবহারকারী', selector: (audit: ImpersonationAudit) => audit.target_username, sortable: true },
+    { name: 'কারণ', selector: (audit: ImpersonationAudit) => audit.reason, sortable: true },
+    { name: 'মেয়াদ শেষ', selector: (audit: ImpersonationAudit) => new Date(audit.expires_at).toLocaleString(), sortable: true },
+    { name: 'অবস্থা', selector: (audit: typeof auditRows[number]) => audit.status, sortable: true },
   ];
 
   return (
     <section className="platform-page">
       <div>
-        <Link href="/platform/tenants" className="text-sm font-bold text-emerald-700 hover:text-emerald-800">← Back to tenants</Link>
+        <Link href="/platform/tenants" className="text-sm font-bold text-emerald-700 hover:text-emerald-800">← মসজিদে ফিরে যান</Link>
         <div className="tenant-workspace-heading mt-3 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mt-3 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">Tenant workspace</p>
+            <p className="mt-3 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">মসজিদ ওয়ার্কস্পেস</p>
             <h1 className="mt-1 text-3xl font-extrabold">{tenant.name}</h1>
             <p className="mt-1 text-sm text-slate-400">/t/{tenant.slug} · {tenant.users_count} users</p>
           </div>
           <button type="button" className="rounded-xl border border-red-800 bg-rose-50 px-4 py-2 font-bold text-rose-700 disabled:opacity-50" onClick={deleteTenant} disabled={tenantPending}>
-            Permanently delete canteen
+            মসজিদ স্থায়ীভাবে মুছুন
           </button>
         </div>
 
@@ -648,11 +648,11 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
 
         <form noValidate onSubmit={saveTenant} className="platform-panel mt-6 grid gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
-            <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">Workspace setup</p>
-            <h2 className="m-0 text-xl font-extrabold">Canteen settings</h2>
+            <p className="mb-1 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">ওয়ার্কস্পেস সেটআপ</p>
+            <h2 className="m-0 text-xl font-extrabold">মসজিদ সেটিংস</h2>
           </div>
           <div className="auth-field">
-            <label htmlFor="tenant-name">Canteen name</label>
+            <label htmlFor="tenant-name">মসজিদের নাম</label>
             <input id="tenant-name" name="name" required className={`form-control${tenantErrors.name ? ' is-invalid' : ''}`}
               value={tenantForm.name} aria-invalid={Boolean(tenantErrors.name)}
               aria-describedby={tenantErrors.name ? 'tenant-name-error' : undefined}
@@ -663,7 +663,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
             {fieldError(tenantErrors, 'name', 'tenant-name')}
           </div>
           <div className="auth-field">
-            <label htmlFor="tenant-slug">Workspace slug</label>
+            <label htmlFor="tenant-slug">ওয়ার্কস্পেস স্লাগ</label>
             <input id="tenant-slug" name="slug" required className={`form-control${tenantErrors.slug ? ' is-invalid' : ''}`}
               value={tenantForm.slug} aria-invalid={Boolean(tenantErrors.slug)}
               aria-describedby={tenantErrors.slug ? 'tenant-slug-error' : undefined}
@@ -674,18 +674,18 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
             {fieldError(tenantErrors, 'slug', 'tenant-slug')}
           </div>
           <div className="auth-field">
-            <label htmlFor="tenant-status">Status</label>
+            <label htmlFor="tenant-status">অবস্থা</label>
             <select id="tenant-status" name="status" required className={`form-control${tenantErrors.status ? ' is-invalid' : ''}`}
               value={tenantForm.status} aria-invalid={Boolean(tenantErrors.status)}
               aria-describedby={tenantErrors.status ? 'tenant-status-error' : undefined}
               onChange={(event) => setTenantForm((current) => ({ ...current, status: event.target.value as TenantForm['status'] }))}>
-              <option value="active">Active</option>
-              <option value="suspended">Suspended</option>
+              <option value="active">সক্রিয়</option>
+              <option value="suspended">স্থগিত</option>
             </select>
             {fieldError(tenantErrors, 'status', 'tenant-status')}
           </div>
           <div className="auth-field">
-            <label htmlFor="tenant-plan">Subscription plan</label>
+            <label htmlFor="tenant-plan">সাবস্ক্রিপশন প্যাকেজ</label>
             <select id="tenant-plan" name="plan_id" required className={`form-control${tenantErrors.plan_id ? ' is-invalid' : ''}`}
               value={tenantForm.plan_id} aria-invalid={Boolean(tenantErrors.plan_id)}
               aria-describedby={tenantErrors.plan_id ? 'tenant-plan-error' : undefined}
@@ -693,7 +693,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
                 setTenantForm((current) => ({ ...current, plan_id: event.target.value }));
                 setTenantErrors((current) => ({ ...current, plan_id: undefined }));
               }}>
-              <option value="">Select a plan</option>
+              <option value="">প্যাকেজ নির্বাচন করুন</option>
               {plans.filter((plan) => plan.active || plan.id === Number(tenantForm.plan_id)).map((plan) => (
                 <option key={plan.id} value={plan.id}>{plan.name} · {plan.currency} {Number(plan.price).toLocaleString()}</option>
               ))}
@@ -702,7 +702,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
           </div>
           <div className="flex justify-end md:col-span-2">
             <button type="submit" className="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-50" disabled={tenantPending}>
-              {tenantPending ? 'Saving…' : 'Save canteen settings'}
+              {tenantPending ? 'সংরক্ষণ হচ্ছে…' : 'মসজিদ সেটিংস সংরক্ষণ করুন'}
             </button>
           </div>
         </form>
@@ -710,30 +710,30 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
         <div className="platform-panel mt-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold">Tenant users</h2>
-              <p className="mt-1 text-sm text-slate-400">Manage tenant administrators and members.</p>
+              <h2 className="text-xl font-semibold">মসজিদ ব্যবহারকারী</h2>
+              <p className="mt-1 text-sm text-slate-400">মসজিদ অ্যাডমিনিস্ট্রেটর ও সদস্য পরিচালনা করুন।</p>
             </div>
             <button type="button" className="rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white" onClick={openCreateUser}>
               Create user
             </button>
           </div>
 
-          {usersLoading ? <p className="py-5 text-slate-400">Loading tenant users…</p> : (
+          {usersLoading ? <p className="py-5 text-slate-400">মসজিদ ব্যবহারকারী লোড হচ্ছে…</p> : (
             <ResponsiveDataTable columns={userColumns} data={users.data} keyField="id" pagination={false} paginationPerPage={5} />
           )}
           <div className="platform-pagination mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-400">
             <span>{users.total} users</span>
             <div className="platform-pagination-controls flex flex-wrap items-center gap-2">
-              <button type="button" className="rounded-lg border border-slate-700 px-3 py-2 disabled:opacity-50" disabled={usersLoading || usersPage <= 1} onClick={() => setUsersPage((current) => Math.max(1, current - 1))}>Previous</button>
-              <span>Page {users.current_page} of {users.last_page}</span>
-              <button type="button" className="rounded-lg border border-slate-700 px-3 py-2 disabled:opacity-50" disabled={usersLoading || usersPage >= users.last_page} onClick={() => setUsersPage((current) => Math.min(users.last_page, current + 1))}>Next</button>
+              <button type="button" className="rounded-lg border border-slate-700 px-3 py-2 disabled:opacity-50" disabled={usersLoading || usersPage <= 1} onClick={() => setUsersPage((current) => Math.max(1, current - 1))}              >পূর্ববর্তী</button>
+              <span>পৃষ্ঠা {users.current_page} / {users.last_page}</span>
+              <button type="button" className="rounded-lg border border-slate-700 px-3 py-2 disabled:opacity-50" disabled={usersLoading || usersPage >= users.last_page} onClick={() => setUsersPage((current) => Math.min(users.last_page, current + 1))}              >পরবর্তী</button>
             </div>
           </div>
         </div>
 
         <div className="platform-panel mt-8">
             <div className="mb-4">
-              <h2 className="text-xl font-semibold">Impersonation audit history</h2>
+              <h2 className="text-xl font-semibold">অনুকরণ অডিট ইতিহাস</h2>
               <p className="mt-1 text-sm text-slate-400">{audits.total} recorded support sessions.</p>
             </div>
             <div className="platform-date-filters mb-4">
@@ -752,15 +752,15 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
               <button type="button" className="platform-filter platform-date-reset" onClick={() => {
                 setAuditDateRange(getCurrentMonthDateRange());
                 setAuditsPage(1);
-              }}>Reset dates</button>
+              }}>তারিখ রিসেট করুন</button>
             </div>
             {auditError && <p className="mb-4 rounded-xl bg-red-950 px-4 py-3 text-red-200" role="alert">{auditError}</p>}
             <ResponsiveDataTable columns={auditColumns} data={auditError ? [] : auditRows} keyField="id" pagination={false} paginationPerPage={5} />
             <div className="platform-pagination mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-400">
-              <span>Page {audits.current_page} of {audits.last_page}</span>
+              <span>পৃষ্ঠা {audits.current_page} / {audits.last_page}</span>
               <div className="platform-pagination-controls flex flex-wrap items-center gap-2">
-                <button type="button" className="rounded-lg border border-slate-700 px-3 py-2 disabled:opacity-50" onClick={() => setAuditsPage((current) => Math.max(1, current - 1))} disabled={auditsPage <= 1}>Previous</button>
-                <button type="button" className="rounded-lg border border-slate-700 px-3 py-2 disabled:opacity-50" onClick={() => setAuditsPage((current) => Math.min(audits.last_page, current + 1))} disabled={auditsPage >= audits.last_page}>Next</button>
+                <button type="button" className="rounded-lg border border-slate-700 px-3 py-2 disabled:opacity-50" onClick={() => setAuditsPage((current) => Math.max(1, current - 1))} disabled={auditsPage <= 1}                >পূর্ববর্তী</button>
+                <button type="button" className="rounded-lg border border-slate-700 px-3 py-2 disabled:opacity-50" onClick={() => setAuditsPage((current) => Math.min(audits.last_page, current + 1))} disabled={auditsPage >= audits.last_page}                >পরবর্তী</button>
               </div>
             </div>
         </div>
@@ -777,13 +777,13 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
             aria-labelledby="tenant-user-dialog-title"
           >
             <div className="md:col-span-2">
-              <h2 id="tenant-user-dialog-title" className="text-xl font-semibold">{editingUser ? 'Edit tenant user' : 'Create tenant user'}</h2>
+              <h2 id="tenant-user-dialog-title" className="text-xl font-semibold">{editingUser ? 'মসজিদ ব্যবহারকারী সম্পাদনা করুন' : 'মসজিদ ব্যবহারকারী তৈরি করুন'}</h2>
             </div>
             {([
-              ['name', 'Name', 'text'],
-              ['username', 'Username', 'text'],
-              ['email', 'Email', 'email'],
-              ['phone', 'Phone', 'tel'],
+              ['name', 'নাম', 'text'],
+              ['username', 'ইউজারনেম', 'text'],
+              ['email', 'ইমেইল', 'email'],
+              ['phone', 'ফোন', 'tel'],
             ] as const).map(([key, label, type]) => {
               const id = `tenant-user-${key}`;
               return (
@@ -798,29 +798,29 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
               );
             })}
             <div className="auth-field">
-              <label htmlFor="tenant-user-role">Role</label>
+              <label htmlFor="tenant-user-role">ভূমিকা</label>
               <select id="tenant-user-role" name="role" required className={`form-control${userErrors.role ? ' is-invalid' : ''}`}
                 value={userForm.role} aria-invalid={Boolean(userErrors.role)}
                 aria-describedby={userErrors.role ? 'tenant-user-role-error' : undefined}
                 onChange={(event) => updateUserForm('role', event.target.value as UserForm['role'])}>
-                <option value="user">Member</option>
-                <option value="admin">Administrator</option>
+                <option value="user">সদস্য</option>
+                <option value="admin">অ্যাডমিনিস্ট্রেটর</option>
               </select>
               {userFieldError('role', 'tenant-user-role')}
             </div>
             <div className="auth-field">
-              <label htmlFor="tenant-user-status">Status</label>
+              <label htmlFor="tenant-user-status">অবস্থা</label>
               <select id="tenant-user-status" name="status" required className={`form-control${userErrors.status ? ' is-invalid' : ''}`}
                 value={userForm.status} aria-invalid={Boolean(userErrors.status)}
                 aria-describedby={userErrors.status ? 'tenant-user-status-error' : undefined}
                 onChange={(event) => updateUserForm('status', event.target.value as UserForm['status'])}>
-                <option value="active">Active</option>
-                <option value="inactive">Suspended</option>
+                <option value="active">সক্রিয়</option>
+                <option value="inactive">স্থগিত</option>
               </select>
               {userFieldError('status', 'tenant-user-status')}
             </div>
             <div className="auth-field md:col-span-2">
-              <label htmlFor="tenant-user-address">Address</label>
+              <label htmlFor="tenant-user-address">ঠিকানা</label>
               <textarea id="tenant-user-address" name="address" className={`form-control${userErrors.address ? ' is-invalid' : ''}`}
                 value={userForm.address} aria-invalid={Boolean(userErrors.address)}
                 aria-describedby={userErrors.address ? 'tenant-user-address-error' : undefined}
@@ -828,7 +828,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
               {userFieldError('address', 'tenant-user-address')}
             </div>
             <div className="auth-field">
-              <label htmlFor="tenant-user-password">{editingUser ? 'New password (optional)' : 'Password'}</label>
+              <label htmlFor="tenant-user-password">{editingUser ? 'নতুন পাসওয়ার্ড (ঐচ্ছিক)' : 'পাসওয়ার্ড'}</label>
               <input id="tenant-user-password" type="password" autoComplete="new-password"
                 className={`form-control${userErrors.password ? ' is-invalid' : ''}`}
                 value={userForm.password} aria-invalid={Boolean(userErrors.password)}
@@ -837,7 +837,7 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
               {userFieldError('password', 'tenant-user-password')}
             </div>
             <div className="auth-field">
-              <label htmlFor="tenant-user-password-confirmation">Confirm password</label>
+              <label htmlFor="tenant-user-password-confirmation">পাসওয়ার্ড নিশ্চিত করুন</label>
               <input id="tenant-user-password-confirmation" type="password" autoComplete="new-password"
                 className={`form-control${userErrors.password_confirmation ? ' is-invalid' : ''}`}
                 value={userForm.password_confirmation} aria-invalid={Boolean(userErrors.password_confirmation)}
@@ -846,9 +846,9 @@ export default function PlatformTenantDetails({ tenantId }: { tenantId: string }
               {userFieldError('password_confirmation', 'tenant-user-password-confirmation')}
             </div>
             <div className="platform-modal-actions md:col-span-2">
-              <button type="button" className="modal-action-cancel" onClick={() => setEditorOpen(false)} disabled={userPending}>Cancel</button>
+              <button type="button" className="modal-action-cancel" onClick={() => setEditorOpen(false)} disabled={userPending}>বাতিল</button>
               <button type="submit" className="modal-action-submit" disabled={userPending}>
-                {userPending ? 'Saving…' : editingUser ? 'Save changes' : 'Create user'}
+                {userPending ? 'সংরক্ষণ হচ্ছে…' : editingUser ? 'পরিবর্তন সংরক্ষণ করুন' : 'ব্যবহারকারী তৈরি করুন'}
               </button>
             </div>
           </form>

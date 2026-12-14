@@ -24,3 +24,5 @@
 /Canteen-Management-System-Admin-Panel/
 /Canteen-Management-System-User-Panel/
 /Canteen-Management-System-API/
+.vercel
+.env*

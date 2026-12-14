@@ -5,13 +5,13 @@ export default async function AdminInvitePrintPage({
 }: {
   searchParams: Promise<{ mosque?: string; token?: string; name?: string }>;
 }) {
-  const { mosque = '', token = '', name = 'Mosque administrator' } = await searchParams;
+  const { mosque = '', token = '', name = 'মসজিদ প্রশাসক' } = await searchParams;
   const targetPath = `/admin-invite?mosque=${encodeURIComponent(mosque)}&token=${encodeURIComponent(token)}`;
   return (
     <QrPrintPage
-      eyebrow="Private account setup"
+      eyebrow="নিরাপদ অ্যাকাউন্ট সেটআপ"
       title={name}
-      description="Scan to securely set up the first administrator account for this mosque."
+      description="এই মসজিদের প্রথম প্রশাসক অ্যাকাউন্ট নিরাপদে সেটআপ করতে কোডটি স্ক্যান করুন।"
       targetPath={targetPath}
     />
   );

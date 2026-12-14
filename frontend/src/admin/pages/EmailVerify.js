@@ -37,8 +37,8 @@ class EmailVerify extends Component {
         e.preventDefault();
         const email = this.state.email.trim();
         const errors = {};
-        if (!email) errors.email = 'Enter your email address.';
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Enter a valid email address.';
+        if (!email) errors.email = 'আপনার ইমেইল ঠিকানা লিখুন।';
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'সঠিক ইমেইল ঠিকানা লিখুন।';
         this.setState({errors, formError: ''});
         if (Object.keys(errors).length) return;
 
@@ -46,7 +46,7 @@ class EmailVerify extends Component {
             .then(response=>{
                 if(response.status==200 && response.data==1)
                 {
-                    cogoToast.success('Please colllect OTP from your mail');
+                    cogoToast.success('ইমেইল থেকে OTP সংগ্রহ করুন');
                     setTimeout(()=>{
                         localStorage.setItem('email_verified', email);
                         this.setState({status:true});
@@ -84,22 +84,22 @@ class EmailVerify extends Component {
     render(){
         return (
             <Fragment>
-                <SideBar title="Email Verification">
+                <SideBar title="ইমেইল যাচাই">
                     <Container className="login-page-card animated zoomIn">
 
-                                <h4 className="text-danger mb-4">Step 01 : Email Verification</h4>
+                                <h4 className="text-danger mb-4">ধাপ ০১ : ইমেইল যাচাই</h4>
                                 <Form noValidate onSubmit={this.EmailVerify}>
                                     <Form.Group className="mb-3" controlId="formBasicEmail">
-                                        <Form.Label>Email Address</Form.Label>
-                                        <Form.Control type="email" isInvalid={Boolean(this.state.errors.email)} aria-invalid={Boolean(this.state.errors.email)} onChange={(e)=>{this.setState({email : e.target.value, errors: {...this.state.errors, email: ''}, formError: ''})}} placeholder="Enter Your Email Address Here...."/>
+                                        <Form.Label>ইমেইল ঠিকানা</Form.Label>
+                                        <Form.Control type="email" isInvalid={Boolean(this.state.errors.email)} aria-invalid={Boolean(this.state.errors.email)} onChange={(e)=>{this.setState({email : e.target.value, errors: {...this.state.errors, email: ''}, formError: ''})}} placeholder="আপনার ইমেইল ঠিকানা লিখুন..."/>
                                         {this.state.errors.email && <Form.Control.Feedback type="invalid">{this.state.errors.email}</Form.Control.Feedback>}
                                     </Form.Group>
                                     {this.state.formError && <p className="field-error" role="alert">{this.state.formError}</p>}
                                     <Button className="btn form-control mb-2" variant="success" type="submit">
-                                        NEXT
+                                        পরবর্তী
                                     </Button>
                                     <div className="text-center text-danger">
-                                        <span ><Link to="/admin/login">Back to Login</Link></span>
+                                        <span ><Link to="/admin/login">লগইনে ফিরে যান</Link></span>
                                     </div>
                                 </Form>
                     </Container>

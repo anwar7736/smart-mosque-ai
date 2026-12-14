@@ -26,8 +26,8 @@ EmailVerify=(e)=>{
 	e.preventDefault();
 	const email = this.state.email.trim();
 	const errors = {};
-	if (!email) errors.email = 'Enter your email address.';
-	else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Enter a valid email address.';
+	if (!email) errors.email = 'আপনার ইমেইল ঠিকানা লিখুন।';
+	else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'একটি সঠিক ইমেইল ঠিকানা লিখুন।';
 	this.setState({errors, formError: ''});
 	if (Object.keys(errors).length) return;
 
@@ -41,7 +41,7 @@ EmailVerify=(e)=>{
 							email : '',
 							isDisabled : false, 
 						});
-						cogoToast.success('Please check your mail');
+						cogoToast.success('অনুগ্রহ করে আপনার ইমেইল দেখুন');
                         localStorage.setItem('email_verified', email);
 						setTimeout(()=>{
 							this.setState({redirectStatus : true});
@@ -81,10 +81,10 @@ RedirectToOTPVerifyPage=()=>{
             <Container className="login-page-card animated zoomIn">
 					    <span id="count_down" className="d-none"></span>
                 <Form noValidate onSubmit={this.EmailVerify}>
- 							<h2 className="text-center text-danger">Step 01 : Email Verification</h2>
+ 							<h2 className="text-center text-danger">ধাপ ০১: ইমেইল যাচাই</h2>
 						  <Form.Group className="mb-3" controlId="formBasicEmail">
-						    <Form.Label>Enter Email Address</Form.Label>
-						    <Form.Control value={this.state.email} isInvalid={Boolean(this.state.errors.email)} aria-invalid={Boolean(this.state.errors.email)} onChange={(e)=>{this.setState({email:e.target.value, errors: {...this.state.errors, email: ''}, formError: ''})}} type="email" autoComplete="email" placeholder="Enter email address..." />
+						    <Form.Label>ইমেইল ঠিকানা লিখুন</Form.Label>
+						    <Form.Control value={this.state.email} isInvalid={Boolean(this.state.errors.email)} aria-invalid={Boolean(this.state.errors.email)} onChange={(e)=>{this.setState({email:e.target.value, errors: {...this.state.errors, email: ''}, formError: ''})}} type="email" autoComplete="email" placeholder="আপনার ইমেইল ঠিকানা লিখুন..." />
 							{this.state.errors.email && <Form.Control.Feedback type="invalid">{this.state.errors.email}</Form.Control.Feedback>}
 						    <Form.Text className="text-muted">
 						    </Form.Text>
@@ -94,7 +94,7 @@ RedirectToOTPVerifyPage=()=>{
 						   {this.state.verifyBtn}	
 						  </Button>
                             <Link to="/login">
-                                <p className="forget-pass">Back to Login</p>
+                                <p className="forget-pass">লগইন পাতায় ফিরে যান</p>
 						    </Link>
 						   
 					</Form>

@@ -50,7 +50,7 @@ class LoginPage extends Component {
 			this.setState({
 				formError: result?.error === 'CredentialsSignin'
 					? 'Username or password is incorrect.'
-					: 'Unable to sign in. Please try again.',
+					: 'সাইন ইন করা যায়নি। আবার চেষ্টা করুন।',
 			});
 			return;
 		}
@@ -58,7 +58,7 @@ class LoginPage extends Component {
 		const session = await getSession();
 		const user = session?.user;
 		if (!user || user.role !== 'admin' || user.tenantSlug !== tenantSlug) {
-			this.setState({formError: 'Unable to load your admin account. Please sign in again.'});
+			this.setState({formError: 'আপনার অ্যাডমিন অ্যাকাউন্ট লোড করা যায়নি। আবার সাইন ইন করুন।'});
 			return;
 		}
 		localStorage.setItem('login', username.trim());
@@ -72,12 +72,12 @@ class LoginPage extends Component {
 		e.preventDefault();
 		const {username, password, showTenantSelection, selectedTenantSlug} = this.state;
 		if (showTenantSelection && !selectedTenantSlug) {
-			this.setState({formError: 'Select your canteen.'});
+			this.setState({formError: 'আপনার ক্যানটিন নির্বাচন করুন।'});
 			return;
 		}
 		const errors = {};
-		if (!username.trim()) errors.username = 'Enter your username.';
-		if (!password) errors.password = 'Enter your password.';
+		if (!username.trim()) errors.username = 'আপনার ইউজারনেম লিখুন।';
+		if (!password) errors.password = 'আপনার পাসওয়ার্ড লিখুন।';
 		this.setState({errors, formError: ''});
 		if (Object.keys(errors).length) return;
 
@@ -102,7 +102,7 @@ class LoginPage extends Component {
 			});
 			const result = await response.json().catch(() => null);
 			if (!response.ok) {
-				this.setState({formError: result?.message || 'Username or password is incorrect.'});
+				this.setState({formError: result?.message || 'ইউজারনেম বা পাসওয়ার্ড সঠিক নয়।'});
 				return;
 			}
 			const options = Array.isArray(result?.tenants)
@@ -110,7 +110,7 @@ class LoginPage extends Component {
 					tenant && typeof tenant.name === 'string' && typeof tenant.slug === 'string')
 				: [];
 			if (options.length === 0) {
-				this.setState({formError: 'No active canteen admin account was found for these credentials.'});
+				this.setState({formError: 'এই তথ্য দিয়ে কোনো সক্রিয় ক্যানটিন অ্যাডমিন অ্যাকাউন্ট পাওয়া যায়নি।'});
 			} else if (options.length === 1) {
 				await this.completeAdminLogin(options[0].slug);
 			} else {
@@ -118,8 +118,8 @@ class LoginPage extends Component {
 			}
 		} catch (error) {
 			console.error('Admin sign-in failed:', error);
-			this.setState({formError: 'Unable to sign in. Please try again.'});
-			cogoToast.error('Unable to sign in. Please try again.');
+			this.setState({formError: 'সাইন ইন করা যায়নি। আবার চেষ্টা করুন।'});
+			cogoToast.error('সাইন ইন করা যায়নি। আবার চেষ্টা করুন।');
 		} finally {
 			this.setState({isDisabled: false});
 		}
@@ -140,20 +140,20 @@ class LoginPage extends Component {
         const {username, password, errors, isDisabled, formError, showTenantSelection, tenantOptions, selectedTenantSlug} = this.state;
         return (
             <Fragment>
-                <SideBar title="Admin Login">
+                <SideBar title="অ্যাডমিন লগইন">
                     <Container className="login-page-card animated zoomIn">
-                                <p className="mb-2 text-center text-xs font-bold uppercase tracking-[.15em] text-emerald-700">Admin portal</p>
-                                <h2 className="mb-4 text-center text-2xl font-bold text-[var(--text-primary)]">Welcome back</h2>
+                                <p className="mb-2 text-center text-xs font-bold uppercase tracking-[.15em] text-emerald-700">অ্যাডমিন পোর্টাল</p>
+                                <h2 className="mb-4 text-center text-2xl font-bold text-[var(--text-primary)]">আবার স্বাগতম</h2>
                                 <Form noValidate onSubmit={this.AdminLogin}>
 									{showTenantSelection ? (
 										<Form.Group className="mb-3" controlId="adminTenant">
-											<Form.Label>Canteen</Form.Label>
+											<Form.Label>ক্যানটিন</Form.Label>
 											<Form.Select
 												value={selectedTenantSlug}
 												isInvalid={Boolean(formError)}
 												onChange={(e)=>this.setState({selectedTenantSlug: e.target.value, formError: ''})}
 											>
-												<option value="">Select your canteen</option>
+												<option value="">আপনার ক্যানটিন নির্বাচন করুন</option>
 												{tenantOptions.map((tenant) => (
 													<option key={tenant.slug} value={tenant.slug}>{tenant.name}</option>
 												))}
@@ -163,21 +163,21 @@ class LoginPage extends Component {
 									) : (
 										<>
 											<Form.Group className="mb-3" controlId="formBasicEmail">
-												<Form.Label>Username</Form.Label>
-												<Form.Control type="text" autoComplete="username" aria-invalid={Boolean(errors.username)} className={errors.username ? 'is-invalid' : ''} value={username} onChange={(e)=>{this.setState({username : e.target.value, errors: {...errors, username: ''}, formError: ''})}} placeholder="Enter your username"/>
+												<Form.Label>ইউজারনেম</Form.Label>
+												<Form.Control type="text" autoComplete="username" aria-invalid={Boolean(errors.username)} className={errors.username ? 'is-invalid' : ''} value={username} onChange={(e)=>{this.setState({username : e.target.value, errors: {...errors, username: ''}, formError: ''})}} placeholder="আপনার ইউজারনেম লিখুন"/>
 												{errors.username && <div className="field-error" role="alert">{errors.username}</div>}
 											</Form.Group>
 
 											<Form.Group className="mb-3" controlId="formBasicPassword">
-												<Form.Label>Password</Form.Label>
-												<PasswordField value={password} autoComplete="current-password" aria-invalid={Boolean(errors.password)} className={errors.password ? 'is-invalid' : ''} onChange={(e)=>{this.setState({password : e.target.value, errors: {...errors, password: ''}, formError: ''})}} placeholder="Enter your password" />
+												<Form.Label>পাসওয়ার্ড</Form.Label>
+												<PasswordField value={password} autoComplete="current-password" aria-invalid={Boolean(errors.password)} className={errors.password ? 'is-invalid' : ''} onChange={(e)=>{this.setState({password : e.target.value, errors: {...errors, password: ''}, formError: ''})}} placeholder="আপনার পাসওয়ার্ড লিখুন" />
 												{errors.password && <div className="field-error" role="alert">{errors.password}</div>}
 											</Form.Group>
 										</>
 									)}
 									{formError && !showTenantSelection && <p className="field-error" role="alert">{formError}</p>}
                                     <Button className="btn form-control mb-2" variant="success" type="submit" disabled={isDisabled}>
-                                        {isDisabled ? 'Signing in…' : showTenantSelection ? 'Continue to canteen' : 'Sign in'}
+                                        {isDisabled ? 'সাইন ইন হচ্ছে…' : showTenantSelection ? 'ক্যানটিনে চালিয়ে যান' : 'সাইন ইন'}
                                     </Button>
 									{showTenantSelection && (
 										<Button
@@ -187,11 +187,11 @@ class LoginPage extends Component {
 											onClick={()=>this.setState({showTenantSelection: false, tenantOptions: [], selectedTenantSlug: '', formError: ''})}
 											disabled={isDisabled}
 										>
-											Back
+											ফিরুন
 										</Button>
 									)}
                                     <div className="text-center text-danger">
-                                        <span ><Link to="/admin/email_verification">Forgotten Password?</Link></span>
+                                        <span ><Link to="/admin/email_verification">পাসওয়ার্ড ভুলে গেছেন?</Link></span>
                                     </div>
                                 </Form>
                     </Container>

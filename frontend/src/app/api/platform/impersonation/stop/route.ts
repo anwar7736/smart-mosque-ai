@@ -62,14 +62,14 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     console.error('Ending platform impersonation failed:', error instanceof Error ? error.message : 'Unknown error');
-    return NextResponse.json({ message: 'The API service is unavailable.' }, { status: 502 });
+    return NextResponse.json({ message: 'এপিআই সেবা সাময়িকভাবে পাওয়া যাচ্ছে না।' }, { status: 502 });
   }
 
   if (!backendResponse.ok) {
     const result: unknown = await backendResponse.json().catch(() => null);
     const message = result && typeof result === 'object' && 'message' in result
       ? String(result.message)
-      : 'Could not end impersonation.';
+      : 'অন্য অ্যাকাউন্টের সেশন শেষ করা যায়নি।';
     return NextResponse.json({ message }, { status: backendResponse.status });
   }
 

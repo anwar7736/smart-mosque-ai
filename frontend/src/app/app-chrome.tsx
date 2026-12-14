@@ -58,8 +58,8 @@ function getPanelApp(pathname: string): PanelApp | null {
     return {
       id: 'platform-admin',
       manifestId: '/platform/platform-admin-app',
-      installLabel: 'Install App',
-      installedLabel: 'Platform admin app is installed.',
+      installLabel: 'অ্যাপ ইনস্টল করুন',
+      installedLabel: 'প্ল্যাটফর্ম অ্যাডমিন অ্যাপ ইনস্টল হয়েছে।',
     };
   }
 
@@ -69,8 +69,8 @@ function getPanelApp(pathname: string): PanelApp | null {
       ? {
           id: 'mosque-member',
           manifestId: '/mosque-member-app',
-          installLabel: 'Install App',
-          installedLabel: 'Member app is installed.',
+          installLabel: 'অ্যাপ ইনস্টল করুন',
+          installedLabel: 'সদস্য অ্যাপ ইনস্টল হয়েছে।',
         }
       : null;
   }
@@ -83,8 +83,8 @@ function getPanelApp(pathname: string): PanelApp | null {
   return {
     id: 'mosque-member',
     manifestId: '/mosque-member-app',
-    installLabel: 'Install App',
-    installedLabel: 'Member app is installed.',
+    installLabel: 'অ্যাপ ইনস্টল করুন',
+    installedLabel: 'সদস্য অ্যাপ ইনস্টল হয়েছে।',
   };
 }
 
@@ -196,7 +196,7 @@ export default function AppChrome() {
 
   const installApp = async () => {
     if (!installPrompt) {
-      toast.info('To install, use your browser menu and select “Install app” or “Add to Home Screen”.');
+      toast.info('ইনস্টল করতে ব্রাউজারের মেনু থেকে “অ্যাপ ইনস্টল” অথবা “হোম স্ক্রিনে যোগ করুন” নির্বাচন করুন।');
       return;
     }
 
@@ -216,8 +216,8 @@ export default function AppChrome() {
           type="button"
           className="chrome-button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label="Scroll to top"
-          title="Scroll to top"
+          aria-label="পাতার উপরে যান"
+          title="পাতার উপরে যান"
         >
           ↑
         </button>
@@ -226,8 +226,8 @@ export default function AppChrome() {
         type="button"
         className="chrome-button"
         onClick={toggleTheme}
-        aria-label={`Switch to ${dark ? 'light' : 'dark'} theme`}
-        title={`Switch to ${dark ? 'light' : 'dark'} theme`}
+        aria-label={`${dark ? 'হালকা' : 'গাঢ়'} থিম চালু করুন`}
+        title={`${dark ? 'হালকা' : 'গাঢ়'} থিম চালু করুন`}
       >
         {dark ? '☀' : '☾'}
       </button>

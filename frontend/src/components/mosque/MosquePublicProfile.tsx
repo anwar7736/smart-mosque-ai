@@ -62,12 +62,12 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
     fetch(`/api/mosque/public/mosques/${encodeURIComponent(slug)}`, { cache: 'no-store' })
       .then(async (response) => {
         const data: unknown = await response.json();
-        if (!response.ok) throw new Error(readMessage(data, 'Mosque profile could not be loaded.'));
+        if (!response.ok) throw new Error(readMessage(data, 'মসজিদের প্রোফাইল লোড করা যায়নি।'));
         return data as MosqueProfileData;
       })
       .then((data) => { if (active) setMosque(data); })
       .catch((cause: unknown) => {
-        if (active) setError(cause instanceof Error ? cause.message : 'Mosque profile could not be loaded.');
+        if (active) setError(cause instanceof Error ? cause.message : 'মসজিদের প্রোফাইল লোড করা যায়নি।');
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -80,7 +80,7 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
     const validationErrors = validateFormFields(form);
     setFieldErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
-      cogoToast.error('Please correct the highlighted fields.');
+      cogoToast.error('চিহ্নিত ঘরগুলোর তথ্য ঠিক করুন।');
       return;
     }
     setDonating(true);
@@ -100,19 +100,19 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
       });
       const result: unknown = await response.json();
       if (!response.ok || !result || typeof result !== 'object' || !('checkoutUrl' in result) || typeof result.checkoutUrl !== 'string') {
-        throw new Error(readMessage(result, 'Online donation could not be started.'));
+        throw new Error(readMessage(result, 'অনলাইন অনুদান শুরু করা যায়নি।'));
       }
       window.location.assign(result.checkoutUrl);
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Online donation could not be started.';
+      const message = cause instanceof Error ? cause.message : 'অনলাইন অনুদান শুরু করা যায়নি।';
       setDonationError(message);
       cogoToast.error(message);
       setDonating(false);
     }
   }
 
-  if (loading) return <main className="mosque-profile-page"><p>Loading mosque information…</p></main>;
-  if (!mosque) return <main className="mosque-profile-page"><p className="mosque-inline-error" role="alert">{error || 'Mosque not found.'}</p><Link href="/">Back to search</Link></main>;
+  if (loading) return <main className="mosque-profile-page"><p>মসজিদের তথ্য লোড হচ্ছে…</p></main>;
+  if (!mosque) return <main className="mosque-profile-page"><p className="mosque-inline-error" role="alert">{error || 'মসজিদটি পাওয়া যায়নি।'}</p><Link href="/">খোঁজার পাতায় ফিরে যান</Link></main>;
 
   const directionsUrl = mosque.latitude !== null && mosque.longitude !== null
     ? `https://www.google.com/maps/dir/?api=1&destination=${mosque.latitude},${mosque.longitude}`
@@ -122,55 +122,55 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
     <main className="mosque-profile-page">
       <header className="mosque-nav">
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>
-        <nav><Link href="/">Find another mosque</Link><Link className="mosque-nav-cta" href="/login">Mosque workspace</Link></nav>
+        <nav><Link href="/">অন্য মসজিদ খুঁজুন</Link><Link className="mosque-nav-cta" href="/login">মসজিদ ওয়ার্কস্পেস</Link></nav>
       </header>
       <section className="mosque-profile-hero">
         <div>
-          <p className="mosque-eyebrow">{mosque.city}, Bangladesh</p>
+          <p className="mosque-eyebrow">{mosque.city}, বাংলাদেশ</p>
           <h1>{mosque.name}</h1>
           <p>{mosque.address}</p>
           {mosque.description && <p className="mosque-profile-description">{mosque.description}</p>}
           <div className="mosque-hero-actions">
-            <a href={directionsUrl} target="_blank" rel="noreferrer" className="mosque-primary-button">Get directions</a>
-            {mosque.phone && <a className="mosque-secondary-button" href={`tel:${mosque.phone}`}>Call mosque</a>}
+            <a href={directionsUrl} target="_blank" rel="noreferrer" className="mosque-primary-button">যাওয়ার পথ দেখুন</a>
+            {mosque.phone && <a className="mosque-secondary-button" href={`tel:${mosque.phone}`}>মসজিদে ফোন করুন</a>}
           </div>
         </div>
         <div className="mosque-qr-card">
           {origin && <QRCodeSVG value={`${origin}/mosques/${encodeURIComponent(mosque.slug)}`} size={150} level="M" includeMargin />}
-          <strong>Share this mosque</strong>
-          <span>Scan to view details, Jamaat schedule, and donation options.</span>
+          <strong>অত্র মসজিদ সম্পর্কে জানতে</strong>
+          <span>অত্র মসজিদ সম্পর্কে জানতে QR কোডটি স্ক্যান করুন</span>
         </div>
       </section>
       <div className="mosque-profile-grid">
         <section className="mosque-panel-card">
-          <p className="mosque-eyebrow">Prayer times</p>
-          <h2>Published Jamaat schedule</h2>
+          <p className="mosque-eyebrow">নামাজের সময়</p>
+          <h2>প্রকাশিত জামাতের সময়সূচি</h2>
           {mosque.prayerSchedules.length ? (
             <div className="mosque-schedule-list">
               {mosque.prayerSchedules.map((schedule) => (
                 <article key={schedule.date}>
                   <strong>{formatDate(schedule.date)}</strong>
                   <div className="mosque-prayer-times">
-                    <span>Fajr <b>{schedule.fajrJamaat || 'Not published'}</b></span>
-                    <span>Dhuhr <b>{schedule.dhuhrJamaat || 'Not published'}</b></span>
-                    <span>Asr <b>{schedule.asrJamaat || 'Not published'}</b></span>
-                    <span>Maghrib <b>{schedule.maghribJamaat || 'Not published'}</b></span>
-                    <span>Isha <b>{schedule.ishaJamaat || 'Not published'}</b></span>
-                    <span>Jumu&apos;ah <b>{schedule.jummahJamaat || 'Not published'}</b></span>
+                    <span>ফজর <b>{schedule.fajrJamaat || 'প্রকাশিত হয়নি'}</b></span>
+                    <span>যোহর <b>{schedule.dhuhrJamaat || 'প্রকাশিত হয়নি'}</b></span>
+                    <span>আসর <b>{schedule.asrJamaat || 'প্রকাশিত হয়নি'}</b></span>
+                    <span>মাগরিব <b>{schedule.maghribJamaat || 'প্রকাশিত হয়নি'}</b></span>
+                    <span>এশা <b>{schedule.ishaJamaat || 'প্রকাশিত হয়নি'}</b></span>
+                    <span>জুমার নামাজ <b>{schedule.jummahJamaat || 'প্রকাশিত হয়নি'}</b></span>
                   </div>
                   {schedule.notes && <small>{schedule.notes}</small>}
                 </article>
               ))}
             </div>
-          ) : <p className="mosque-empty-state">This mosque has not published a Jamaat schedule yet.</p>}
+          ) : <p className="mosque-empty-state">এই মসজিদ এখনও জামাতের সময়সূচি প্রকাশ করেনি।</p>}
         </section>
-        <section className="mosque-panel-card mosque-donation-card">
-          <p className="mosque-eyebrow">Support your community</p>
-          <h2>Make a donation</h2>
+        <section id="donation" className="mosque-panel-card mosque-donation-card">
+          <p className="mosque-eyebrow">নিজের সমাজকে সহায়তা করুন</p>
+          <h2>অনুদান দিন</h2>
           {mosque.sslCommerzEnabled ? (
             <form noValidate onSubmit={donate} className="mosque-donation-form">
               <label>
-                Donation amount (BDT)
+                অনুদানের পরিমাণ (BDT)
                 <input
                   name="amount"
                   type="number"
@@ -185,22 +185,22 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
                 {fieldErrors.amount && <span id={fieldErrorId('amount')} className="field-error" role="alert">{fieldErrors.amount}</span>}
               </label>
               <label>
-                Donation type
+                অনুদানের ধরন
                 <select name="type" value={type} onChange={(event) => setType(event.target.value)}>
-                  <option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option><option value="INDIVIDUAL">Individual</option>
+                  <option value="DAILY">দৈনিক</option><option value="WEEKLY">সাপ্তাহিক</option><option value="INDIVIDUAL">ব্যক্তিগত</option>
                 </select>
               </label>
               {mosque.donationFunds.length > 0 && (
                 <label>
-                  Fund
+                  তহবিল
                   <select name="fundId" value={fundId} onChange={(event) => setFundId(event.target.value)}>
-                    <option value="">General donation</option>
+                    <option value="">সাধারণ অনুদান</option>
                     {mosque.donationFunds.map((fund) => <option key={fund.id} value={fund.id}>{fund.name}</option>)}
                   </select>
                 </label>
               )}
               <label>
-                Your name
+                আপনার নাম
                 <input
                   name="donorName"
                   value={donorName}
@@ -213,7 +213,7 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
                 {fieldErrors.donorName && <span id={fieldErrorId('donorName')} className="field-error" role="alert">{fieldErrors.donorName}</span>}
               </label>
               <label>
-                Email
+                ইমেইল
                 <input
                   name="donorEmail"
                   type="email"
@@ -225,19 +225,19 @@ export default function MosquePublicProfile({ slug }: { slug: string }) {
                 />
                 {fieldErrors.donorEmail && <span id={fieldErrorId('donorEmail')} className="field-error" role="alert">{fieldErrors.donorEmail}</span>}
               </label>
-              <label>Phone (optional)<input name="donorPhone" type="tel" value={donorPhone} onChange={(event) => setDonorPhone(event.target.value)} /></label>
+              <label>ফোন (ঐচ্ছিক)<input name="donorPhone" type="tel" value={donorPhone} onChange={(event) => setDonorPhone(event.target.value)} /></label>
               {donationError && <p className="mosque-inline-error" role="alert">{donationError}</p>}
-              <button type="submit" className="mosque-primary-button" disabled={donating}>{donating ? 'Connecting to SSLCommerz…' : 'Continue to secure donation'}</button>
-              <small>Payment is verified by the mosque&apos;s SSLCommerz merchant account.</small>
+              <button type="submit" className="mosque-primary-button" disabled={donating}>{donating ? 'SSLCommerz-এ সংযোগ হচ্ছে…' : 'নিরাপদে অনুদান দিতে এগিয়ে যান'}</button>
+              <small>মসজিদের SSLCommerz মার্চেন্ট অ্যাকাউন্টের মাধ্যমে পেমেন্ট যাচাই করা হয়।</small>
             </form>
           ) : (
-            <p className="mosque-empty-state">Online donation is not currently enabled for this mosque. Contact the mosque directly to contribute.</p>
+            <p className="mosque-empty-state">এই মসজিদের জন্য অনলাইন অনুদান চালু নেই। অনুদান দিতে সরাসরি মসজিদের সঙ্গে যোগাযোগ করুন।</p>
           )}
         </section>
       </div>
       <section className="mosque-panel-card mosque-upcoming-events">
-        <p className="mosque-eyebrow">Community</p><h2>Upcoming events</h2>
-        {mosque.events.length ? <div className="mosque-event-list">{mosque.events.map((event) => <article key={event.id}><strong>{event.title}</strong><time>{new Date(event.startsAt).toLocaleString()}</time>{event.location && <span>{event.location}</span>}{event.description && <p>{event.description}</p>}</article>)}</div> : <p className="mosque-empty-state">No public events have been posted yet.</p>}
+        <p className="mosque-eyebrow">সমাজ</p><h2>আসন্ন আয়োজন</h2>
+        {mosque.events.length ? <div className="mosque-event-list">{mosque.events.map((event) => <article key={event.id}><strong>{event.title}</strong><time>{new Date(event.startsAt).toLocaleString()}</time>{event.location && <span>{event.location}</span>}{event.description && <p>{event.description}</p>}</article>)}</div> : <p className="mosque-empty-state">এখনও কোনো আয়োজন প্রকাশ করা হয়নি।</p>}
       </section>
       <footer className="mosque-footer"><Link href="/" className="mosque-brand">☾ Smart MosqueAI</Link></footer>
     </main>
