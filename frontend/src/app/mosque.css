@@ -2605,34 +2605,81 @@
     width: 210mm;
     height: 297mm;
     min-height: 297mm;
+    justify-content: flex-start;
     border: 0;
     border-radius: 0;
-    padding: 18mm;
+    box-sizing: border-box;
+    padding: 8mm 12mm 10mm;
     box-shadow: none;
     break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  .qr-print-brand {
+    min-height: 12mm;
+    font-size: 18pt;
+  }
+
+  .qr-print-brand span {
+    width: 38px;
+    height: 38px;
+    font-size: 24px;
+  }
+
+  .qr-print-content {
+    width: 100%;
+    flex: 1;
+    justify-content: center;
   }
 
   .qr-print-codes {
-    margin: 8mm 0 4mm;
-    gap: 10mm;
+    width: 100%;
+    margin: 4mm 0 2mm;
+    gap: 8mm;
   }
 
   .qr-print-code-card .qr-print-code {
-    min-width: 78mm;
-    min-height: 78mm;
+    min-width: 84mm;
+    min-height: 84mm;
+    margin-top: 5mm;
+    padding: 4mm;
   }
 
   .qr-print-code-card .qr-print-code svg {
-    width: 62mm;
-    height: 62mm;
+    width: 76mm;
+    height: 76mm;
   }
 
   .qr-print-code-card h1 {
-    font-size: 24pt;
+    max-width: 84mm;
+    margin-top: 3mm;
+    font-size: 26pt;
+    line-height: 1.12;
   }
 
   .qr-print-code-card .qr-print-instruction {
-    font-size: 14pt;
+    max-width: 84mm;
+    margin-top: 5mm;
+    font-size: 17pt;
+    line-height: 1.35;
+  }
+
+  .qr-print-code-card .qr-print-url {
+    max-width: 84mm;
+    font-size: 10pt;
+  }
+
+  .qr-print-description {
+    max-width: 150mm;
+    margin: 3mm auto 2mm;
+    font-size: 13pt;
+    line-height: 1.45;
+  }
+
+  .qr-print-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 11pt;
   }
 
   .qr-print-actions,

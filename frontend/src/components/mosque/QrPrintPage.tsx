@@ -37,11 +37,11 @@ export default function QrPrintPage({
     try {
       const result = await shareQrCode('print-qr-code', title, description, url);
       if (result === 'copied') {
-        setShareNotice('Link copied. Share it with the intended recipient.');
+        setShareNotice('লিংক কপি হয়েছে। যাঁর সঙ্গে শেয়ার করতে চান তাঁকে পাঠান।');
       }
     } catch (cause) {
       if (cause instanceof DOMException && cause.name === 'AbortError') return;
-      setShareError(cause instanceof Error ? cause.message : 'The link could not be shared.');
+      setShareError(cause instanceof Error ? cause.message : 'লিংক শেয়ার করা যায়নি।');
     }
   }
 
@@ -59,7 +59,7 @@ export default function QrPrintPage({
                   <div className="qr-print-code">
                     {origin && <QRCodeSVG id="print-qr-code-profile" value={new URL(targetPath, origin).toString()} size={280} level="H" includeMargin />}
                   </div>
-                  <p className="qr-print-instruction">Scan to view mosque information</p>
+                  <p className="qr-print-instruction">{secondEyebrow || 'মসজিদের তথ্য জানতে স্ক্যান করুন'}</p>
                   <p className="qr-print-url">{origin && new URL(targetPath, origin).toString()}</p>
                 </section>
                 <section className="qr-print-code-card">
@@ -82,19 +82,19 @@ export default function QrPrintPage({
               <div className="qr-print-code">
                 {origin && <QRCodeSVG id="print-qr-code" value={new URL(targetPath, origin).toString()} size={280} level="H" includeMargin />}
               </div>
-              <p className="qr-print-instruction">Open your camera and scan this QR code to continue.</p>
+              <p className="qr-print-instruction">ক্যামেরা দিয়ে QR কোডটি স্ক্যান করুন।</p>
               <p className="qr-print-url">{origin && new URL(targetPath, origin).toString()}</p>
             </>
           )}
         </div>
         <footer className="qr-print-footer">
-          <span>Secure · Simple · Community focused</span>
+          <span>নিরাপদ · সহজ · সমাজকেন্দ্রিক</span>
           <span>Smart MosqueAI</span>
         </footer>
       </article>
-      <div className="qr-print-actions" aria-label="QR code actions">
-        <button type="button" className="mosque-primary-button" onClick={() => window.print()} disabled={!origin}>Print A4 page</button>
-        <button type="button" className="mosque-secondary-button" onClick={() => void shareLink()} disabled={!origin}>Share QR</button>
+      <div className="qr-print-actions" aria-label="QR কোডের কাজ">
+        <button type="button" className="mosque-primary-button" onClick={() => window.print()} disabled={!origin}>A4 পেজ প্রিন্ট করুন</button>
+        <button type="button" className="mosque-secondary-button" onClick={() => void shareLink()} disabled={!origin}>QR শেয়ার করুন</button>
       </div>
       {shareNotice && <p className="qr-share-notice" role="status">{shareNotice}</p>}
       {shareError && <p className="mosque-inline-error" role="alert">{shareError}</p>}
