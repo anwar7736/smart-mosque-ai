@@ -2619,14 +2619,14 @@
     border: 0;
     border-radius: 0;
     box-sizing: border-box;
-    padding: 8mm 12mm 10mm;
+    padding: 3mm 10mm 6mm;
     box-shadow: none;
     break-after: avoid-page;
     page-break-after: avoid;
   }
 
   .qr-print-brand {
-    min-height: 12mm;
+    min-height: 8mm;
     font-size: 18pt;
   }
 
@@ -2644,7 +2644,7 @@
 
   .qr-print-codes {
     width: 100%;
-    margin: 2mm 0 1mm;
+    margin: 0;
     gap: 6mm;
   }
 
