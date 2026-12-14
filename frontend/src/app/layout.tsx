@@ -11,7 +11,7 @@ import Providers from './providers';
 
 export const metadata: Metadata = {
   title: 'Smart MosqueAI',
-  description: 'Mosque services, prayer schedules, and community giving.',
+  description: 'মসজিদের সেবা, নামাজের জামাতের সময়সূচি ও কমিউনিটির অনুদান।',
   manifest: '/manifest.json',
   icons: {
     icon: '/mosque-icon.svg',
@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="bn-BD" suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
       </body>

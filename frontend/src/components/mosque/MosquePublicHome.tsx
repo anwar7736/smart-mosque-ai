@@ -70,12 +70,12 @@ export default function MosquePublicHome() {
       });
       const data: unknown = await response.json();
       if (!response.ok || !Array.isArray(data)) {
-        throw new Error(readMessage(data, 'Could not load mosque search results.'));
+        throw new Error(readMessage(data, 'মসজিদ খোঁজার ফলাফল লোড করা যায়নি।'));
       }
       setMosques(data as MosqueSummary[]);
-      cogoToast.success('Mosque search completed.');
+      cogoToast.success('মসজিদ খোঁজা সম্পন্ন হয়েছে।');
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not search mosques.';
+      const message = error instanceof Error ? error.message : 'মসজিদ খোঁজা যায়নি।';
       setSearchError(message);
       cogoToast.error(message);
     } finally {
@@ -86,7 +86,7 @@ export default function MosquePublicHome() {
   function useMyLocation() {
     setSearchError('');
     if (!navigator.geolocation) {
-      const message = 'Location is not supported by this browser. Search by city or address instead.';
+      const message = 'এই ব্রাউজারে অবস্থান শনাক্ত করা যায় না। শহর বা ঠিকানা দিয়ে খুঁজুন।';
       setSearchError(message);
       cogoToast.error(message);
       return;
@@ -101,7 +101,7 @@ export default function MosquePublicHome() {
         void searchMosques(query, city, location);
       },
       () => {
-        const message = 'Location permission was not granted. You can still search by city or address.';
+        const message = 'অবস্থান ব্যবহারের অনুমতি দেওয়া হয়নি। তবু শহর বা ঠিকানা দিয়ে খুঁজতে পারবেন।';
         setSearchError(message);
         cogoToast.error(message);
       },
@@ -112,8 +112,8 @@ export default function MosquePublicHome() {
   async function askAssistant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (question.trim().length < 2) {
-      setAssistantQuestionError('Enter at least 2 characters.');
-      cogoToast.error('Please correct the highlighted field.');
+      setAssistantQuestionError('কমপক্ষে ২টি অক্ষর লিখুন।');
+      cogoToast.error('চিহ্নিত ঘরের তথ্য ঠিক করুন।');
       return;
     }
     setAssistantBusy(true);
@@ -131,12 +131,12 @@ export default function MosquePublicHome() {
       });
       const data: unknown = await response.json();
       if (!response.ok || !data || typeof data !== 'object' || !('answer' in data)) {
-        throw new Error(readMessage(data, 'The assistant could not answer right now.'));
+        throw new Error(readMessage(data, 'সহকারী এই মুহূর্তে উত্তর দিতে পারেনি।'));
       }
       setReply(data as AssistantReply);
-      cogoToast.success('Assistant response is ready.');
+      cogoToast.success('সহকারীর উত্তর প্রস্তুত।');
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'The assistant could not answer right now.';
+      const message = error instanceof Error ? error.message : 'সহকারী এই মুহূর্তে উত্তর দিতে পারেনি।';
       setAssistantError(message);
       cogoToast.error(message);
     } finally {
@@ -151,7 +151,7 @@ export default function MosquePublicHome() {
     };
     const Recognition = browserWindow.SpeechRecognition ?? browserWindow.webkitSpeechRecognition;
     if (!Recognition) {
-      const message = 'Voice input is not supported in this browser. Please type your question.';
+      const message = 'এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। অনুগ্রহ করে প্রশ্নটি লিখুন।';
       setAssistantError(message);
       cogoToast.error(message);
       return;
@@ -166,7 +166,7 @@ export default function MosquePublicHome() {
       setListening(false);
     };
     recognition.onerror = () => {
-      const message = 'Voice input could not be captured. Please try again or type your question.';
+      const message = 'ভয়েস ইনপুট নেওয়া যায়নি। আবার চেষ্টা করুন অথবা প্রশ্নটি লিখুন।';
       setAssistantError(message);
       cogoToast.error(message);
       setListening(false);
@@ -187,68 +187,71 @@ export default function MosquePublicHome() {
     <main className="mosque-home">
       <header className="mosque-nav">
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>
-        <nav aria-label="Main navigation">
-          <a href="#find-mosque">Find a mosque</a>
-          <a href="#assistant">AI assistant</a>
-          <Link className="mosque-nav-cta" href="/login">Mosque workspace</Link>
+        <nav aria-label="প্রধান নেভিগেশন">
+          <a href="#find-mosque">মসজিদ খুঁজুন</a>
+          <a href="#assistant">এআই সহকারী</a>
+          <Link className="mosque-nav-cta" href="/login">মসজিদ ওয়ার্কস্পেস</Link>
         </nav>
       </header>
 
       <section className="mosque-hero">
         <div className="mosque-hero-copy">
-          <p className="mosque-eyebrow">A connected mosque community</p>
-          <h1>Find your mosque.<br /><span>Stay close to your community.</span></h1>
+          <p className="mosque-eyebrow">সংযুক্ত মসজিদি সমাজ</p>
+          <h1>
+            <span className="mosque-hero-title-primary">আপনার মসজিদ খুঁজুন।</span>
+            <span className="mosque-hero-title-secondary">নিজের সমাজের সঙ্গে যুক্ত থাকুন।</span>
+          </h1>
           <p className="mosque-hero-description">
-            Explore mosque details, Jamaat schedules, community events, directions, and trusted ways to give.
+            মসজিদের বিবরণ, জামাতের সময়সূচি, সামাজিক আয়োজন, যাওয়ার পথ এবং অনুদানের নির্ভরযোগ্য উপায় জানুন।
           </p>
           <div className="mosque-hero-actions">
-            <a className="mosque-primary-button" href="#find-mosque">Explore mosques</a>
-            <Link className="mosque-secondary-button" href="/login">Sign in to your mosque</Link>
+            <a className="mosque-primary-button" href="#find-mosque">মসজিদ দেখুন</a>
+            <Link className="mosque-secondary-button" href="/login">মসজিদ ওয়ার্কস্পেসে সাইন ইন করুন</Link>
           </div>
-          <div className="mosque-hero-trust"><span>Prayer schedules</span><span>Community giving</span><span>Local events</span></div>
+          <div className="mosque-hero-trust"><span>নামাজের সময়সূচি</span><span>সমাজের জন্য অনুদান</span><span>স্থানীয় আয়োজন</span></div>
         </div>
-        <div className="mosque-hero-card" aria-label="Mosque community services">
+        <div className="mosque-hero-card" aria-label="মসজিদ ও সমাজের সেবা">
           <div className="mosque-hero-moon">☾</div>
-          <p className="mosque-hero-card-kicker">One place for your community</p>
-          <h2>Information that brings people together.</h2>
-          <div className="mosque-hero-card-row"><span>01</span><div><strong>Find nearby</strong><small>Search by location or mosque name</small></div></div>
-          <div className="mosque-hero-card-row"><span>02</span><div><strong>Know the schedule</strong><small>See verified Jamaat times</small></div></div>
-          <div className="mosque-hero-card-row"><span>03</span><div><strong>Give with confidence</strong><small>Donate directly through the mosque</small></div></div>
+          <p className="mosque-hero-card-kicker">আপনার সমাজের সব তথ্য এক জায়গায়</p>
+          <h2>যে তথ্য সবাইকে একত্র করে।</h2>
+          <div className="mosque-hero-card-row"><span>01</span><div><strong>কাছের মসজিদ খুঁজুন</strong><small>এলাকা বা মসজিদের নাম দিয়ে খুঁজুন</small></div></div>
+          <div className="mosque-hero-card-row"><span>02</span><div><strong>সময় জেনে নিন</strong><small>যাচাইকৃত জামাতের সময় দেখুন</small></div></div>
+          <div className="mosque-hero-card-row"><span>03</span><div><strong>নিশ্চিন্তে অনুদান দিন</strong><small>সরাসরি মসজিদে অনুদান দিন</small></div></div>
         </div>
       </section>
 
       <section className="mosque-section mosque-search-section" id="find-mosque">
         <div className="mosque-section-heading">
-          <div><p className="mosque-eyebrow">Search directory</p><h2>Find a mosque near you</h2></div>
-          <p>Use your location with permission, or search by mosque, area, and city.</p>
+          <div><p className="mosque-eyebrow">তালিকায় খুঁজুন</p><h2>আপনার কাছের মসজিদ খুঁজুন</h2></div>
+          <p>অনুমতি দিয়ে আপনার অবস্থান ব্যবহার করুন, অথবা মসজিদ, এলাকা ও শহর দিয়ে খুঁজুন।</p>
         </div>
         <form className="mosque-search-form" onSubmit={(event) => { event.preventDefault(); void searchMosques(); }}>
-          <label><span>Mosque or area</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="e.g. Mohammadpur, Road 4" /></label>
-          <label><span>City</span><input value={city} onChange={(event) => setCity(event.target.value)} placeholder="e.g. Dhaka" /></label>
-          <button className="mosque-primary-button" type="submit" disabled={searching}>{searching ? 'Searching…' : 'Search mosques'}</button>
-          <button className="mosque-location-button" type="button" onClick={useMyLocation}>Use my location</button>
+          <label><span>মসজিদ বা এলাকা</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="যেমন: মোহাম্মদপুর, রোড ৪" /></label>
+          <label><span>শহর</span><input value={city} onChange={(event) => setCity(event.target.value)} placeholder="যেমন: ঢাকা" /></label>
+          <button className="mosque-primary-button" type="submit" disabled={searching}>{searching ? 'খোঁজা হচ্ছে…' : 'মসজিদ খুঁজুন'}</button>
+          <button className="mosque-location-button" type="button" onClick={useMyLocation}>আমার অবস্থান ব্যবহার করুন</button>
         </form>
-        {coordinates && <p className="mosque-location-note">Showing nearest results. Your location is only used for this search and is not saved.</p>}
+        {coordinates && <p className="mosque-location-note">কাছের ফলাফল দেখানো হচ্ছে। আপনার অবস্থান শুধু এই অনুসন্ধানে ব্যবহার করা হবে, সংরক্ষণ করা হবে না।</p>}
         {searchError && <p className="mosque-inline-error" role="alert">{searchError}</p>}
         {mosques.length > 0 ? (
           <div className="mosque-result-grid">
             {mosques.map((mosque) => <MosqueCard key={mosque.slug} mosque={mosque} />)}
           </div>
         ) : !searching && !searchError ? (
-          <p className="mosque-empty-state">Search for a place to discover published mosques in your area.</p>
+          <p className="mosque-empty-state">আপনার এলাকার প্রকাশিত মসজিদ খুঁজতে কোনো জায়গার নাম লিখুন।</p>
         ) : null}
       </section>
 
       <section className="mosque-section mosque-assistant-section" id="assistant">
         <div className="mosque-assistant-intro">
-          <p className="mosque-eyebrow">Ask Smart MosqueAI</p>
-          <h2>Ask in your own words.</h2>
-          <p>Find a nearby mosque, ask about its published Jamaat times, and get directions. Voice input is available in supported browsers.</p>
-          <div className="mosque-assistant-example">“Mohammadpur Limited Road 4-er kachhe kon masjid? Eshar Jamaat koytay?”</div>
+          <p className="mosque-eyebrow">Smart MosqueAI-কে জিজ্ঞাসা করুন</p>
+          <h2>নিজের ভাষায় প্রশ্ন করুন।</h2>
+          <p>কাছের মসজিদ খুঁজুন, প্রকাশিত জামাতের সময় জিজ্ঞেস করুন এবং যাওয়ার পথ দেখুন। সমর্থিত ব্রাউজারে ভয়েসে প্রশ্ন করা যাবে।</p>
+          <div className="mosque-assistant-example">“মোহাম্মদপুর লিমিটেড রোড ৪-এর কাছে কোন মসজিদ? এশার জামাত কয়টায়?”</div>
         </div>
         <div className="mosque-assistant-card">
           <form noValidate onSubmit={askAssistant}>
-            <label htmlFor="mosque-assistant-question">Your question</label>
+            <label htmlFor="mosque-assistant-question">আপনার প্রশ্ন</label>
             <textarea
               id="mosque-assistant-question"
               rows={3}
@@ -259,7 +262,7 @@ export default function MosquePublicHome() {
                 setQuestion(event.target.value);
                 setAssistantQuestionError('');
               }}
-              placeholder="Ask about nearby mosques, directions, or Jamaat times…"
+              placeholder="কাছের মসজিদ, যাওয়ার পথ বা জামাতের সময় সম্পর্কে জিজ্ঞাসা করুন…"
               required
               minLength={2}
             />
@@ -269,14 +272,14 @@ export default function MosquePublicHome() {
               </span>
             )}
             <div className="mosque-assistant-controls">
-              <button type="button" className="mosque-location-button" onClick={startVoiceInput} disabled={listening}>{listening ? 'Listening…' : 'Use voice'}</button>
-              <button type="submit" className="mosque-primary-button" disabled={assistantBusy}>{assistantBusy ? 'Thinking…' : 'Ask assistant'}</button>
+              <button type="button" className="mosque-location-button" onClick={startVoiceInput} disabled={listening}>{listening ? 'শুনছি…' : 'ভয়েসে বলুন'}</button>
+              <button type="submit" className="mosque-primary-button" disabled={assistantBusy}>{assistantBusy ? 'ভাবছি…' : 'সহকারীকে জিজ্ঞাসা করুন'}</button>
             </div>
           </form>
           {assistantError && <p className="mosque-inline-error" role="alert">{assistantError}</p>}
           {reply && (
             <div className="mosque-assistant-answer" aria-live="polite">
-              <div><strong>Smart MosqueAI</strong><button type="button" onClick={speakAnswer} className="mosque-speak-button">Read aloud</button></div>
+              <div><strong>Smart MosqueAI</strong><button type="button" onClick={speakAnswer} className="mosque-speak-button">জোরে পড়ে শোনান</button></div>
               <p>{reply.answer}</p>
               {reply.nearbyMosques?.map((mosque) => <MosqueCard key={mosque.slug} mosque={mosque} />)}
             </div>
@@ -286,7 +289,7 @@ export default function MosquePublicHome() {
 
       <footer className="mosque-footer">
         <Link href="/" className="mosque-brand"><span aria-hidden="true">☾</span> Smart MosqueAI</Link>
-        <p>Better information. Stronger local communities.</p>
+        <p>আরও ভালো তথ্য, আরও শক্তিশালী স্থানীয় সমাজ।</p>
       </footer>
     </main>
   );
@@ -300,12 +303,12 @@ function MosqueCard({ mosque }: { mosque: MosqueSummary }) {
     <article className="mosque-result-card">
       <div className="mosque-card-mark" aria-hidden="true">☾</div>
       <div className="mosque-result-content">
-        <p className="mosque-result-city">{mosque.city}{mosque.distanceKm !== null ? ` · ${mosque.distanceKm.toFixed(1)} km away` : ''}</p>
+        <p className="mosque-result-city">{mosque.city}{mosque.distanceKm !== null ? ` · ${mosque.distanceKm.toFixed(1)} কিমি দূরে` : ''}</p>
         <h3>{mosque.name}</h3>
         <p>{mosque.address}</p>
         <div className="mosque-result-actions">
-          <Link href={`/mosques/${encodeURIComponent(mosque.slug)}`}>View mosque details</Link>
-          <a href={directionUrl} target="_blank" rel="noreferrer">Get directions</a>
+          <Link href={`/mosques/${encodeURIComponent(mosque.slug)}`}>মসজিদের বিবরণ দেখুন</Link>
+          <a href={directionUrl} target="_blank" rel="noreferrer">যাওয়ার পথ দেখুন</a>
         </div>
       </div>
     </article>
