@@ -983,6 +983,23 @@
   font-weight: 800;
 }
 
+.mosque-workspace-records-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mosque-workspace-records-header h3 {
+  margin: 0;
+}
+
+.mosque-workspace-records-header .mosque-primary-button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .mosque-workspace-form-card > p,
 .mosque-platform-form > p {
   color: var(--mosque-muted);
@@ -1041,7 +1058,9 @@
 
 .mosque-form-modal {
   width: min(100%, 620px);
+  height: auto;
   max-height: min(720px, calc(100dvh - 40px));
+  margin: auto;
   overflow-y: auto;
   padding: clamp(16px, 3vw, 22px);
   box-shadow: 0 24px 80px rgb(3 20 17 / 30%);
@@ -1090,14 +1109,14 @@
 .mosque-assistant-widget {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: 84px;
   z-index: 1090;
 }
 
 .mosque-assistant-widget.is-open {
   top: auto;
   right: 20px;
-  bottom: 20px;
+  bottom: 84px;
   display: flex;
   align-items: center;
 }
@@ -1693,6 +1712,266 @@
   font-size: clamp(26px, 5vw, 36px);
 }
 
+.mosque-donation-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.mosque-donation-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding-inline: 14px;
+}
+
+.mosque-donation-result-print {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.mosque-donation-receipt {
+  width: 100%;
+  max-width: 620px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #d7e2dc;
+  border-radius: 14px;
+  background: #fff;
+  color: #173a36;
+  box-shadow: 0 16px 40px rgb(18 56 46 / 10%);
+  font-family: "Nirmala UI", "Segoe UI", sans-serif;
+}
+
+.mosque-donation-receipt__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #123f3a;
+  padding: 14px 18px;
+  color: #fff;
+}
+
+.mosque-donation-receipt__mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 30%);
+  border-radius: 50%;
+  background: #fff;
+  color: #123f3a;
+  font-size: 28px;
+}
+
+.mosque-donation-receipt__header p {
+  margin: 0 0 2px;
+  color: #bfe8d7;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.mosque-donation-receipt__header h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.mosque-donation-receipt__header small {
+  display: block;
+  margin-top: 3px;
+  color: #d7e9e3;
+  font-size: 9px;
+}
+
+.mosque-donation-receipt__title {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f1f6f3;
+  padding: 8px 18px;
+  border-bottom: 1px solid #dfe7e2;
+}
+
+.mosque-donation-receipt__title span {
+  color: #123f3a;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.mosque-donation-receipt__title strong {
+  max-width: 55%;
+  overflow-wrap: anywhere;
+  color: #738078;
+  font-size: 10px;
+  text-align: right;
+}
+
+.mosque-donation-receipt__amount {
+  margin: 14px 18px 8px;
+  border: 1px solid #bcd7c8;
+  border-radius: 12px;
+  background: #f6fbf8;
+  padding: 12px;
+  text-align: center;
+}
+
+.mosque-donation-receipt__amount span {
+  display: block;
+  color: #60756b;
+  font-size: 11px;
+}
+
+.mosque-donation-receipt__amount strong {
+  display: block;
+  margin-top: 2px;
+  color: #07875e;
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+.mosque-donation-receipt__amount small {
+  display: inline-block;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: #dff3e8;
+  padding: 3px 8px;
+  color: #087052;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.mosque-donation-receipt__details {
+  display: grid;
+  gap: 0;
+  margin: 8px 18px;
+}
+
+.mosque-donation-receipt__details div {
+  display: grid;
+  grid-template-columns: 38% 62%;
+  gap: 8px;
+  border-bottom: 1px dashed #dbe4df;
+  padding: 7px 0;
+  font-size: 11px;
+}
+
+.mosque-donation-receipt__details dt {
+  color: #718078;
+}
+
+.mosque-donation-receipt__details dd {
+  margin: 0;
+  color: #173a36;
+  font-weight: 750;
+  text-align: right;
+}
+
+.mosque-donation-receipt__thanks {
+  margin: 10px 18px;
+  border-radius: 8px;
+  background: #fff7ea;
+  padding: 8px;
+  color: #7a5a26;
+  font-size: 10px;
+  text-align: center;
+}
+
+.mosque-donation-receipt footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #dfe7e2;
+  margin-top: 8px;
+  padding: 12px 18px;
+  color: #718078;
+  font-size: 9px;
+}
+
+.mosque-donation-receipt footer span:first-child {
+  min-width: 110px;
+  border-bottom: 1px solid #8e9a94;
+  text-align: center;
+}
+
+.mosque-donation-print-target {
+  display: none;
+}
+
+.mosque-donation-print-button {
+  margin-top: 10px;
+}
+
+.mosque-donation-record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.mosque-donation-record-actions .mosque-donation-action {
+  min-height: 38px;
+  padding: 7px 9px;
+  font-size: 11px;
+}
+
+@media (max-width: 680px) {
+  .mosque-payment-result {
+    width: calc(100% - 24px);
+    margin: 24px auto;
+  }
+
+  .mosque-donation-result-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mosque-donation-action {
+    min-width: 0;
+    min-height: 48px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+
+  .mosque-donation-receipt {
+    border-radius: 10px;
+  }
+
+  .mosque-donation-receipt__header {
+    padding: 11px 12px;
+  }
+
+  .mosque-donation-receipt__mark {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+
+  .mosque-donation-receipt__title,
+  .mosque-donation-receipt__details,
+  .mosque-donation-receipt__thanks,
+  .mosque-donation-receipt footer {
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+
+  .mosque-donation-receipt__amount {
+    margin-right: 12px;
+    margin-left: 12px;
+  }
+}
+
 .mosque-backup-warning {
   margin: 0 0 18px;
   border: 1px solid #f1dfae;
@@ -1753,12 +2032,12 @@
   }
   .mosque-assistant-widget {
     right: 12px;
-    bottom: 12px;
+    bottom: 76px;
   }
 
   .mosque-assistant-widget.is-open {
     right: 12px;
-    bottom: 12px;
+    bottom: 76px;
   }
 
   .mosque-assistant-widget-panel {
@@ -2275,13 +2554,13 @@
 .mosque-assistant-widget {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: 84px;
   z-index: 1090;
 }
 
 .mosque-assistant-widget.is-open {
   right: 20px;
-  bottom: 20px;
+  bottom: 84px;
   display: flex;
   align-items: flex-end;
 }
@@ -2306,7 +2585,9 @@
 
 .mosque-form-modal {
   width: min(100%, 620px);
+  height: auto;
   max-height: min(720px, calc(100dvh - 40px));
+  margin: auto;
   overflow-y: auto;
   padding: clamp(16px, 3vw, 22px);
   overscroll-behavior: contain;
@@ -2419,7 +2700,7 @@
   .mosque-assistant-widget,
   .mosque-assistant-widget.is-open {
     right: 12px;
-    bottom: 12px;
+    bottom: 76px;
   }
 
   .mosque-assistant-widget-panel {
@@ -2697,6 +2978,97 @@
   .qr-share-notice,
   .mosque-inline-error {
     display: none !important;
+  }
+}
+
+@media print {
+  html.mosque-donation-print-mode,
+  html.mosque-donation-print-mode body {
+    width: 210mm;
+    height: 297mm;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  html.mosque-donation-print-mode body * {
+    visibility: hidden !important;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-print-target,
+  html.mosque-donation-print-mode .mosque-donation-print-target * {
+    visibility: visible !important;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-print-target {
+    position: fixed !important;
+    inset: 0 !important;
+    display: grid !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    grid-template-columns: repeat(2, 98mm) !important;
+    align-content: center;
+    justify-content: center;
+    gap: 6mm;
+    margin: 0 !important;
+    background: #fff !important;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt {
+    width: 98mm !important;
+    min-height: 135mm;
+    max-width: none;
+    border: 1px solid #cdd9d3;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt__header {
+    padding: 9px 10px;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt__mark {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    font-size: 22px;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt__header h1 {
+    font-size: 13pt;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt__title {
+    min-height: 32px;
+    padding: 5px 10px;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt__amount {
+    margin: 8px 10px 5px;
+    padding: 8px;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt__amount strong {
+    font-size: 18pt;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt__details {
+    margin: 5px 10px;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt__details div {
+    grid-template-columns: 38% 62%;
+    padding: 5px 0;
+    font-size: 9pt;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt__thanks {
+    margin: 6px 10px;
+    padding: 6px;
+    font-size: 8pt;
+  }
+
+  html.mosque-donation-print-mode .mosque-donation-receipt footer {
+    padding: 8px 10px;
   }
 }
 

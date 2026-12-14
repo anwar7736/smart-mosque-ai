@@ -52,7 +52,7 @@ export class PaymentsService {
       },
     });
     if (!mosque?.sslCommerzStoreId || !mosque.sslCommerzPasswordCipher) {
-      throw new ServiceUnavailableException('Online donations are not configured for this mosque.');
+      throw new ServiceUnavailableException('এই মসজিদের জন্য অনলাইন অনুদান কনফিগার করা নেই।');
     }
 
     const transactionId = randomUUID();
@@ -66,7 +66,7 @@ export class PaymentsService {
     const apiUrlBase = this.config.get<string>('API_PUBLIC_URL')?.replace(/\/+$/, '');
     if (!apiUrlBase) {
       await this.donations.updateOnlineStatus(transactionId, DonationStatus.FAILED);
-      throw new ServiceUnavailableException('API_PUBLIC_URL must be configured for payment callbacks.');
+      throw new ServiceUnavailableException('পেমেন্ট কলব্যাকের জন্য API_PUBLIC_URL কনফিগার করতে হবে।');
     }
 
     const form = new URLSearchParams({
@@ -103,14 +103,14 @@ export class PaymentsService {
     } catch (error) {
       await this.donations.updateOnlineStatus(transactionId, DonationStatus.FAILED);
       throw new ServiceUnavailableException(
-        `Could not connect to SSLCommerz: ${error instanceof Error ? error.message : 'network error'}`,
+        `SSLCommerz-এর সাথে সংযোগ করা যায়নি: ${error instanceof Error ? error.message : 'network error'}`,
       );
     }
 
     const gateway = await response.json().catch(() => null) as GatewayInitResponse | null;
     if (!response.ok || !gateway?.GatewayPageURL || gateway.status !== 'SUCCESS') {
       await this.donations.updateOnlineStatus(transactionId, DonationStatus.FAILED);
-      throw new BadGatewayException(gateway?.failedreason || 'SSLCommerz did not return a payment session.');
+      throw new BadGatewayException(gateway?.failedreason || 'SSLCommerz কোনো পেমেন্ট সেশন ফেরত দেয়নি।');
     }
 
     return {
@@ -137,10 +137,10 @@ export class PaymentsService {
         },
       },
     });
-    if (!donation) throw new NotFoundException('Donation transaction not found.');
+    if (!donation) throw new NotFoundException('অনুদানের লেনদেনটি পাওয়া যায়নি।');
 
     if (status === 'success' || status === 'ipn') {
-      if (!validationId) throw new BadRequestException('SSLCommerz validation ID is required.');
+      if (!validationId) throw new BadRequestException('SSLCommerz validation ID প্রয়োজন।');
       const verified = await this.validatePayment(
         donation.mosque.sslCommerzStoreId,
         donation.mosque.sslCommerzPasswordCipher,
@@ -153,7 +153,7 @@ export class PaymentsService {
         || verified.currency !== donation.currency
         || new Prisma.Decimal(verified.amount ?? '0').comparedTo(donation.amount) !== 0
       ) {
-        throw new BadRequestException('SSLCommerz validation details do not match this donation.');
+        throw new BadRequestException('SSLCommerz যাচাইকরণের তথ্য এই অনুদানের সাথে মিলছে না।');
       }
       await this.donations.updateOnlineStatus(
         transactionId,
@@ -174,19 +174,19 @@ export class PaymentsService {
     input: SslCommerzSettingsDto,
   ) {
     if (typeof input.sandbox !== 'boolean') {
-      throw new BadRequestException('sandbox must be a boolean.');
+      throw new BadRequestException('sandbox অবশ্যই boolean হতে হবে।');
     }
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.mosque.findUnique({
         where: { id: mosqueId },
         select: { sslCommerzPasswordCipher: true },
       });
-      if (!existing) throw new NotFoundException('Mosque not found.');
+      if (!existing) throw new NotFoundException('মসজিদ পাওয়া যায়নি।');
       const encryptedPassword = input.storePassword?.trim()
         ? encryptSecret(input.storePassword.trim())
         : existing.sslCommerzPasswordCipher;
       if (!encryptedPassword) {
-        throw new BadRequestException('A merchant password is required before enabling online donations.');
+        throw new BadRequestException('অনলাইন অনুদান চালু করার আগে merchant password প্রয়োজন।');
       }
       const updated = await tx.mosque.update({
         where: { id: mosqueId },
@@ -214,14 +214,26 @@ export class PaymentsService {
         status: true,
         amount: true,
         currency: true,
-        mosque: { select: { name: true, slug: true } },
+        transactionId: true,
+        donatedAt: true,
+        donorName: true,
+        paymentMethod: true,
+        type: true,
+        fund: { select: { name: true } },
+        mosque: { select: { name: true, slug: true, address: true, city: true, phone: true } },
       },
     });
-    if (!donation) throw new NotFoundException('Donation transaction not found.');
+    if (!donation) throw new NotFoundException('অনুদানের লেনদেনটি পাওয়া যায়নি।');
     return {
       status: donation.status,
       amount: Number(donation.amount),
       currency: donation.currency,
+      transactionId: donation.transactionId,
+      donatedAt: donation.donatedAt,
+      donorName: donation.donorName,
+      paymentMethod: donation.paymentMethod,
+      type: donation.type,
+      fundName: donation.fund?.name ?? null,
       mosque: donation.mosque,
     };
   }
@@ -233,7 +245,7 @@ export class PaymentsService {
     validationId: string,
   ): Promise<GatewayValidationResponse> {
     if (!storeId || !encryptedPassword) {
-      throw new ServiceUnavailableException('Mosque merchant credentials are unavailable.');
+      throw new ServiceUnavailableException('মসজিদের merchant credentials উপলব্ধ নয়।');
     }
     const params = new URLSearchParams({
       val_id: validationId,
@@ -249,12 +261,12 @@ export class PaymentsService {
       );
     } catch (error) {
       throw new ServiceUnavailableException(
-        `Could not verify the SSLCommerz payment: ${error instanceof Error ? error.message : 'network error'}`,
+        `SSLCommerz পেমেন্ট যাচাই করা যায়নি: ${error instanceof Error ? error.message : 'network error'}`,
       );
     }
-    if (!response.ok) throw new BadGatewayException('SSLCommerz payment verification failed.');
+    if (!response.ok) throw new BadGatewayException('SSLCommerz পেমেন্ট যাচাইকরণ ব্যর্থ হয়েছে।');
     const result = await response.json().catch(() => null) as GatewayValidationResponse | null;
-    if (!result) throw new BadGatewayException('SSLCommerz returned an invalid validation response.');
+    if (!result) throw new BadGatewayException('SSLCommerz সঠিক validation response ফেরত দেয়নি।');
     return result;
   }
 
@@ -266,7 +278,7 @@ export class PaymentsService {
 
   private frontendResult(status: string, transactionId: string) {
     const frontend = this.config.get<string>('FRONTEND_URL')?.replace(/\/+$/, '');
-    if (!frontend) throw new ServiceUnavailableException('FRONTEND_URL must be configured.');
+    if (!frontend) throw new ServiceUnavailableException('FRONTEND_URL কনফিগার করতে হবে।');
     return {
       redirectUrl: `${frontend}/donation-result?status=${encodeURIComponent(status)}&tran_id=${encodeURIComponent(transactionId)}`,
     };
