@@ -3,7 +3,7 @@
 import { FormEvent, Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import Axios from 'axios';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faChevronDown, faComments, faMicrophone, faPaperPlane, faStop, faUtensils, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faBars, faCheck, faChevronDown, faComments, faMicrophone, faPaperPlane, faPaperclip, faFaceSmile, faStop, faUtensils, faXmark } from '@fortawesome/free-solid-svg-icons';
 import Image from 'next/image';
 import { Link } from 'react-router-dom';
 import API from '../api/API';
@@ -127,20 +127,20 @@ function isDeliveryPartner(value: unknown): value is DeliveryPartner {
 }
 
 const MEAL_SETTING_FIELDS: {key: keyof MealSettingsValues; label: string}[] = [
-  {key: 'lunch_item', label: 'Lunch menu'},
-  {key: 'dinner_item', label: 'Dinner menu'},
-  {key: 'lunch_rate', label: 'Lunch rate'},
-  {key: 'dinner_rate', label: 'Dinner rate'},
-  {key: 'total_rate', label: 'Total rate'},
-  {key: 'lunch_expiry_time', label: 'Lunch ordering deadline'},
-  {key: 'dinner_expiry_time', label: 'Dinner ordering deadline'},
+  {key: 'lunch_item', label: 'দুপুরের খাবারের তালিকা'},
+  {key: 'dinner_item', label: 'রাতের খাবারের তালিকা'},
+  {key: 'lunch_rate', label: 'দুপুরের খাবারের মূল্য'},
+  {key: 'dinner_rate', label: 'রাতের খাবারের মূল্য'},
+  {key: 'total_rate', label: 'মোট মূল্য'},
+  {key: 'lunch_expiry_time', label: 'দুপুরের খাবারের অর্ডারের শেষ সময়'},
+  {key: 'dinner_expiry_time', label: 'রাতের খাবারের অর্ডারের শেষ সময়'},
 ];
 
 const DELIVERY_SETTING_FIELDS: {key: keyof DeliveryPreviewValues; label: string}[] = [
-  {key: 'default_charge', label: 'Default delivery charge'},
-  {key: 'name', label: 'Partner name'},
-  {key: 'phone', label: 'Partner phone'},
-  {key: 'status', label: 'Partner status'},
+  {key: 'default_charge', label: 'নির্ধারিত ডেলিভারি চার্জ'},
+  {key: 'name', label: 'সহযোগীর নাম'},
+  {key: 'phone', label: 'সহযোগীর ফোন'},
+  {key: 'status', label: 'সহযোগীর অবস্থা'},
 ];
 
 function formatMealSettingValue(key: keyof MealSettingsValues, value: string | number | undefined): string {
@@ -297,39 +297,39 @@ function createMessage(role: ChatMessage['role'], content: string, extra: Partia
 function getActionLabel(action: ActionDraft['action']): string {
   switch (action) {
     case 'create_bazar_cost':
-      return 'Record bazar cost';
+      return 'বাজারের খরচ নথিভুক্ত করুন';
     case 'update_bazar_cost':
-      return 'Update bazar cost';
+      return 'বাজারের খরচ হালনাগাদ করুন';
     case 'archive_bazar_cost':
-      return 'Archive bazar cost';
+      return 'বাজারের খরচ আর্কাইভ করুন';
     case 'restore_bazar_cost':
-      return 'Restore bazar cost';
+      return 'বাজারের খরচ পুনরুদ্ধার করুন';
     case 'send_all_members_announcement':
-      return 'Send member announcement';
+      return 'সদস্যদের ঘোষণা পাঠান';
     case 'send_platform_admin_notice':
-      return 'Send platform admin notice';
+      return 'প্ল্যাটফর্ম অ্যাডমিনদের নোটিশ পাঠান';
     case 'send_selected_tenant_admin_notice':
-      return 'Send platform notice';
+      return 'প্ল্যাটফর্মের নোটিশ পাঠান';
     case 'set_tenant_status':
-      return 'Change tenant status';
+      return 'ওয়ার্কস্পেসের অবস্থা পরিবর্তন করুন';
     case 'list_members':
-      return 'List members';
+      return 'সদস্যদের তালিকা দেখুন';
     case 'set_member_status':
-      return 'Change member status';
+      return 'সদস্যের অবস্থা পরিবর্তন করুন';
     case 'update_meal_menu':
-      return 'Update meal menu';
+      return 'খাবারের তালিকা হালনাগাদ করুন';
     case 'update_meal_rate':
-      return 'Update meal rate';
+      return 'খাবারের মূল্য হালনাগাদ করুন';
     case 'update_delivery_rate':
-      return 'Update delivery rate';
+      return 'ডেলিভারি চার্জ হালনাগাদ করুন';
     case 'list_delivery_partners':
-      return 'List delivery partners';
+      return 'ডেলিভারি সহযোগীদের তালিকা দেখুন';
     case 'create_delivery_partner':
-      return 'Add delivery partner';
+      return 'ডেলিভারি সহযোগী যোগ করুন';
     case 'update_delivery_partner':
-      return 'Edit delivery partner';
+      return 'ডেলিভারি সহযোগী সম্পাদনা করুন';
     case 'set_delivery_partner_status':
-      return 'Change delivery partner status';
+      return 'ডেলিভারি সহযোগীর অবস্থা পরিবর্তন করুন';
   }
 }
 
@@ -345,10 +345,10 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
     createMessage(
       'assistant',
       isMember
-        ? 'Ask a canteen question, describe a meal order, or request a report. Orders and reports are only submitted after you confirm them.'
+        ? 'মসজিদ সম্পর্কে প্রশ্ন করুন, খাবারের অর্ডারের কথা জানান, অথবা প্রতিবেদন চান। আপনার নিশ্চিত করার পরই অর্ডার বা প্রতিবেদন জমা দেওয়া হবে।'
         : isTenantAdmin
-          ? 'Ask a canteen question, manage members, meal menus, delivery rates and partners, request a report, or draft a notice.'
-          : 'Ask for a platform notice or tenant status change. Select the target tenant and confirm the exact change.'
+          ? 'মসজিদ সম্পর্কে প্রশ্ন করুন, সদস্য, খাবারের তালিকা, ডেলিভারি চার্জ ও সহযোগী পরিচালনা করুন, প্রতিবেদন চান অথবা নোটিশের খসড়া তৈরি করুন।'
+          : 'প্ল্যাটফর্মের নোটিশ বা ওয়ার্কস্পেসের অবস্থা পরিবর্তনের অনুরোধ করুন। লক্ষ্য ওয়ার্কস্পেস নির্বাচন করে নির্দিষ্ট পরিবর্তনটি নিশ্চিত করুন।'
     ),
   ]);
   const [input, setInput] = useState('');
@@ -363,7 +363,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
     stop: stopVoiceInput,
   } = useVoiceToText(
     appendVoiceTranscript,
-    'Voice input is not supported by this browser. You can type your request instead.'
+    'এই ব্রাউজারে ভয়েস ইনপুট সমর্থিত নয়। অনুরোধটি লিখে পাঠাতে পারেন।'
   );
   const [busy, setBusy] = useState(false);
   const [deliveryCharge, setDeliveryCharge] = useState<number | null>(null);
@@ -422,14 +422,14 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       params.set('page', String(page));
       const {data} = await Axios.get(`${API.PlatformAssistantNoticeTenants}?${params.toString()}`);
       if (!data || !Array.isArray(data.data) || typeof data.last_page !== 'number' || typeof data.total !== 'number') {
-        throw new Error('The workspace list response was invalid.');
+        throw new Error('ওয়ার্কস্পেসের তালিকার তথ্য সঠিক নয়।');
       }
       setTenantOptions((current) => append ? [...current, ...data.data] : data.data);
       setTenantSearchPage(data.current_page);
       setTenantSearchLastPage(data.last_page);
       setTenantSearchTotal(data.total);
     } catch (error: unknown) {
-      setTenantSearchError(getErrorMessage(error, 'Unable to search active workspaces.'));
+      setTenantSearchError(getErrorMessage(error, 'সক্রিয় ওয়ার্কস্পেস খোঁজা যায়নি।'));
     } finally {
       setSearchingTenants(false);
     }
@@ -452,14 +452,14 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
           && typeof tenant.slug === 'string'
           && ['active', 'suspended'].includes(tenant.status)
         ))) {
-        throw new Error('The tenant status list response was invalid.');
+        throw new Error('ওয়ার্কস্পেসের অবস্থার তালিকার তথ্য সঠিক নয়।');
       }
       setTenantStatusOptions((current) => append ? [...current, ...data.data] : data.data);
       setTenantStatusPage(data.current_page);
       setTenantStatusLastPage(data.last_page);
       setTenantStatusTotal(data.total);
     } catch (error: unknown) {
-      setTenantStatusSearchError(getErrorMessage(error, 'Unable to search tenants.'));
+      setTenantStatusSearchError(getErrorMessage(error, 'ওয়ার্কস্পেস খোঁজা যায়নি।'));
     } finally {
       setSearchingTenantStatus(false);
     }
@@ -475,7 +475,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       if (!data || !Array.isArray(data.partners)
         || !data.partners.every(isDeliveryPartner)
         || !Number.isInteger(data.default_charge)) {
-        throw new Error('The delivery partner list response was invalid.');
+        throw new Error('ডেলিভারি সহযোগীদের তালিকার তথ্য সঠিক নয়।');
       }
 
       setMessages((current) => current.map((item) => item.id === messageId && item.deliveryManagement
@@ -496,7 +496,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
           deliveryManagement: {
             ...item.deliveryManagement,
             loading: false,
-            error: getErrorMessage(error, 'Unable to load delivery partners.'),
+            error: getErrorMessage(error, 'ডেলিভারি সহযোগীদের তথ্য লোড করা যায়নি।'),
           },
         }
         : item));
@@ -529,7 +529,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
     if (action === 'create_delivery_partner') {
       if (!form.name.trim() || !form.phone.trim()) {
         setMessages((current) => current.map((item) => item.id === message.id
-          ? {...item, actionError: 'Enter the partner name and phone number in this form.'}
+          ? {...item, actionError: 'এই ফর্মে সহযোগীর নাম ও ফোন নম্বর লিখুন।'}
           : item));
         return;
       }
@@ -537,7 +537,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
     } else {
       if (form.selectedPartnerId === null) {
         setMessages((current) => current.map((item) => item.id === message.id
-          ? {...item, actionError: 'Select a delivery partner first.'}
+          ? {...item, actionError: 'আগে একজন ডেলিভারি সহযোগী নির্বাচন করুন।'}
           : item));
         return;
       }
@@ -545,7 +545,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       if (action === 'set_delivery_partner_status') {
         if (!message.actionDraft?.status) {
           setMessages((current) => current.map((item) => item.id === message.id
-            ? {...item, actionError: 'The requested partner status is missing. Ask the assistant to prepare the action again.'}
+            ? {...item, actionError: 'অনুরোধ করা সহযোগীর অবস্থা পাওয়া যায়নি। সহকারীকে আবার কাজটি প্রস্তুত করতে বলুন।'}
             : item));
           return;
         }
@@ -553,7 +553,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       } else {
         if (!form.name.trim() || !form.phone.trim()) {
           setMessages((current) => current.map((item) => item.id === message.id
-            ? {...item, actionError: 'Enter the partner name and phone number in this form.'}
+            ? {...item, actionError: 'এই ফর্মে সহযোগীর নাম ও ফোন নম্বর লিখুন।'}
             : item));
           return;
         }
@@ -575,14 +575,14 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       if (!data || typeof data.draft_id !== 'string' || data.action !== action
         || !data.next
         || (action !== 'create_delivery_partner' && !data.previous)) {
-        throw new Error('The delivery partner preview response was invalid.');
+        throw new Error('ডেলিভারি সহযোগীর পূর্বরূপের তথ্য সঠিক নয়।');
       }
       setMessages((current) => current.map((item) => item.id === message.id
         ? {...item, actionPreview: data, actionError: undefined}
         : item));
     } catch (error: unknown) {
       setMessages((current) => current.map((item) => item.id === message.id
-        ? {...item, actionError: getErrorMessage(error, 'Could not prepare the delivery partner preview.')}
+        ? {...item, actionError: getErrorMessage(error, 'ডেলিভারি সহযোগীর পূর্বরূপ তৈরি করা যায়নি।')}
         : item));
     } finally {
       setPreparingActionId(null);
@@ -610,7 +610,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       const {data} = await Axios.get(API.TenantAssistantMembers, {params: {page}});
       if (!data || !Array.isArray(data.data) || typeof data.current_page !== 'number'
         || typeof data.last_page !== 'number' || typeof data.total !== 'number') {
-        throw new Error('The member list response was invalid.');
+        throw new Error('সদস্যদের তালিকার তথ্য সঠিক নয়।');
       }
       setMessages((current) => current.map((item) => item.id === messageId
         ? {
@@ -636,7 +636,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
             lastPage: item.memberList?.lastPage ?? 1,
             total: item.memberList?.total ?? 0,
             loading: false,
-            error: getErrorMessage(error, 'Unable to load members.'),
+            error: getErrorMessage(error, 'সদস্যদের তথ্য লোড করা যায়নি।'),
           },
         }
         : item));
@@ -666,14 +666,14 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       if (!data || typeof data.draft_id !== 'string' || data.member_id !== member.id
         || data.previous_status !== member.status || data.status !== status
         || typeof data.name !== 'string' || typeof data.username !== 'string') {
-        throw new Error('The member status preview response was invalid.');
+        throw new Error('সদস্যের অবস্থার পূর্বরূপের তথ্য সঠিক নয়।');
       }
       setMessages((current) => current.map((item) => item.id === messageId && item.memberList
         ? {...item, memberList: {...item.memberList, statusPreview: data, statusError: undefined}}
         : item));
     } catch (error: unknown) {
       setMessages((current) => current.map((item) => item.id === messageId && item.memberList
-        ? {...item, memberList: {...item.memberList, statusError: getErrorMessage(error, 'Could not prepare the member status preview.')}}
+        ? {...item, memberList: {...item.memberList, statusError: getErrorMessage(error, 'সদস্যের অবস্থার পূর্বরূপ তৈরি করা যায়নি。')}}
         : item));
     } finally {
       setPreparingActionId(null);
@@ -695,7 +695,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
         `${API.TenantAssistantMemberStatusDraft}/${preview.draft_id}/confirm`
       );
       if (data?.status !== preview.status || typeof data.message !== 'string') {
-        throw new Error('The member status confirmation response was invalid.');
+        throw new Error('সদস্যের অবস্থা নিশ্চিতকরণের তথ্য সঠিক নয়।');
       }
       setMessages((current) => current.map((item) => item.id === messageId && item.memberList
         ? {
@@ -713,7 +713,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
         : item));
     } catch (error: unknown) {
       setMessages((current) => current.map((item) => item.id === messageId && item.memberList
-        ? {...item, memberList: {...item.memberList, statusError: getErrorMessage(error, 'Could not update the member status.')}}
+        ? {...item, memberList: {...item.memberList, statusError: getErrorMessage(error, 'সদস্যের অবস্থা হালনাগাদ করা যায়নি।')}}
         : item));
     } finally {
       setConfirmingActionId(null);
@@ -755,13 +755,13 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
           const deliveryResponse = await Axios.get(API.GetDeliveryConfig);
           const charge = Number(deliveryResponse.data?.default_charge);
           if (!Number.isInteger(charge) || charge < 0) {
-            throw new Error('The delivery charge is not configured correctly.');
+            throw new Error('ডেলিভারি চার্জের সেটিংস সঠিক নয়।');
           }
           setDeliveryCharge(charge);
           setDeliveryChargeError('');
         } catch (error: unknown) {
           setDeliveryCharge(null);
-          setDeliveryChargeError(getErrorMessage(error, 'Unable to load the delivery charge.'));
+          setDeliveryChargeError(getErrorMessage(error, 'ডেলিভারি চার্জ লোড করা যায়নি।'));
         }
       }
 
@@ -817,7 +817,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       if (isMemberListRequest || isMemberStatusRequest) await loadMembers(assistantMessage.id, 1);
       if (hasDeliveryManagementRequest) await loadDeliveryManagement(assistantMessage.id);
     } catch (error: unknown) {
-      const message = getErrorMessage(error, 'I could not process that request. Please try again.');
+      const message = getErrorMessage(error, 'অনুরোধটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।');
       setMessages((current) => [
         ...current,
         createMessage('assistant', message),
@@ -839,7 +839,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
 
     try {
       const tokenNo = window.localStorage.getItem('token_no');
-      if (!tokenNo) throw new Error('Your member session is missing. Sign in again to place this order.');
+      if (!tokenNo) throw new Error('আপনার সদস্য সেশন পাওয়া যায়নি। অর্ডার দিতে আবার সাইন ইন করুন।');
 
       const formData = new FormData();
       formData.append('token_no', tokenNo);
@@ -850,7 +850,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       formData.append('notes', message.orderDraft.notes || '');
 
       const response = await Axios.post(API.OrderDailyMeal, formData);
-      if (response.data !== 1) throw new Error('The order was not confirmed. Please try again.');
+      if (response.data !== 1) throw new Error('অর্ডারটি নিশ্চিত হয়নি। আবার চেষ্টা করুন।');
 
       setMessages((current) => current.map((item) => (
         item.id === message.id ? {...item, orderConfirmed: true, orderError: undefined} : item
@@ -858,7 +858,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
     } catch (error: unknown) {
       setMessages((current) => current.map((item) => (
         item.id === message.id
-          ? {...item, orderError: getErrorMessage(error, 'Could not place this order. Please review it and try again.')}
+          ? {...item, orderError: getErrorMessage(error, 'অর্ডারটি দেওয়া যায়নি। পর্যালোচনা করে আবার চেষ্টা করুন।')}
           : item
       )));
     } finally {
@@ -885,7 +885,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
     } catch (error: unknown) {
       setMessages((current) => current.map((item) => (
         item.id === message.id
-          ? {...item, reportError: getErrorMessage(error, 'Could not generate this report. Please try again.')}
+          ? {...item, reportError: getErrorMessage(error, 'প্রতিবেদন তৈরি করা যায়নি। আবার চেষ্টা করুন।')}
           : item
       )));
     } finally {
@@ -920,8 +920,8 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
           ? {
             ...item,
             actionError: isTenantStatusAction
-              ? 'Select one tenant first.'
-              : 'Select at least one active workspace first.',
+              ? 'একটি ওয়ার্কস্পেস নির্বাচন করুন first.'
+              : 'আগে অন্তত একটি সক্রিয় ওয়ার্কস্পেস নির্বাচন করুন।',
           }
           : item
       )));
@@ -975,7 +975,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
               || data.previous_status !== selectedTenantStatusTarget?.status
               || data.next_status !== message.actionDraft.status
           : !Number.isInteger(data.recipient_count))) {
-        throw new Error('The action preview response was invalid.');
+        throw new Error('কাজের পূর্বরূপের তথ্য সঠিক নয়।');
       }
 
       setMessages((current) => current.map((item) => (
@@ -984,7 +984,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
     } catch (error: unknown) {
       setMessages((current) => current.map((item) => (
         item.id === message.id
-          ? {...item, actionError: getErrorMessage(error, 'Could not prepare this action preview.')}
+          ? {...item, actionError: getErrorMessage(error, 'কাজের পূর্বরূপ তৈরি করা যায়নি।')}
           : item
       )));
     } finally {
@@ -1039,7 +1039,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
     } catch (error: unknown) {
       setMessages((current) => current.map((item) => (
         item.id === message.id
-          ? {...item, actionError: getErrorMessage(error, 'Could not send this notice.')}
+          ? {...item, actionError: getErrorMessage(error, 'নোটিশ পাঠানো যায়নি।')}
           : item
       )));
     } finally {
@@ -1064,11 +1064,11 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
       const {data} = await Axios.get<PaymentOption[]>(
         isMember ? API.AssistantPayments : API.TenantAssistantPayments
       );
-      if (!Array.isArray(data)) throw new Error('The payment list response was invalid.');
+      if (!Array.isArray(data)) throw new Error('পেমেন্টের তালিকার তথ্য সঠিক নয়।');
       setPaymentOptions(data);
       setSelectedPaymentId(data[0] ? String(data[0].id) : '');
     } catch (error: unknown) {
-      setPaymentDiagnosisError(getErrorMessage(error, 'Unable to load your recent payments.'));
+      setPaymentDiagnosisError(getErrorMessage(error, 'সাম্প্রতিক পেমেন্ট লোড করা যায়নি।'));
     } finally {
       setLoadingPaymentOptions(false);
     }
@@ -1089,22 +1089,22 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
         }
       );
       const payment = data.payment as PaymentOption;
-      const memberReference = payment.token_no ? ` · Member ${payment.token_no}` : '';
+      const memberReference = payment.token_no ? ` · সদস্য ${payment.token_no}` : '';
       setMessages((current) => [
         ...current,
         createMessage(
           'assistant',
-          `${data.guidance}\n\nPayment${memberReference}: ${payment.month} ${payment.year} · ${payment.payment_date} · BDT ${Number(payment.amount).toLocaleString()} · ${payment.status}`,
+          `${data.guidance}\n\nপেমেন্ট${memberReference}: ${payment.month} ${payment.year} · ${payment.payment_date} · BDT ${Number(payment.amount).toLocaleString()} · ${payment.status}`,
           {actionLink: {
             to: data.support_path,
-            label: isMember ? 'Send a message to your canteen admin' : 'Review payment records',
+            label: isMember ? 'মসজিদ অ্যাডমিনকে বার্তা পাঠান' : 'পেমেন্টের নথি পর্যালোচনা',
           }}
         ),
       ]);
       setPaymentHelperOpen(false);
-      cogoToast.success('Payment diagnosis completed.');
+      cogoToast.success('পেমেন্টের সমস্যা নির্ণয় সম্পন্ন হয়েছে।');
     } catch (error: unknown) {
-      const message = getErrorMessage(error, 'Unable to diagnose this payment.');
+      const message = getErrorMessage(error, 'এই পেমেন্টের সমস্যা নির্ণয় করা যায়নি।');
       setPaymentDiagnosisError(message);
       cogoToast.error(message);
     } finally {
@@ -1116,35 +1116,48 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
     <div className={`assistant-widget${open ? ' assistant-widget--open' : ''}`}>
       {open && (
         <section
-          aria-label="Canteen assistant"
-          className="assistant-widget-panel flex min-h-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
+          aria-label="মসজিদ সহকারী"
+          className="assistant-widget-panel"
         >
-          <header className="flex shrink-0 items-center justify-between bg-[var(--sidebar)] px-4 py-3 text-white">
-            <div>
-              <h2 className="m-0 text-sm font-bold">Canteen assistant</h2>
-              <p className="m-0 text-xs text-slate-300">
-                {isMember
-                  ? 'FAQs, meal orders, and reports'
-                  : isTenantAdmin
-                    ? 'FAQs, reports, and announcements'
-                    : 'Draft notices for tenant admins'}
-              </p>
-            </div>
+          <header className="assistant-widget-header">
             <button
               type="button"
-              onClick={() => {
-                stopVoiceInput();
-                setOpen(false);
-              }}
-              className="assistant-widget-close grid h-9 w-9 place-items-center"
-              aria-label="Close assistant"
+              onClick={() => setOpen(false)}
+              className="assistant-widget-header-icon"
+              aria-label="সহকারী বন্ধ করুন"
             >
-              <FontAwesomeIcon icon={faXmark} />
+              <span aria-hidden="true">‹</span>
             </button>
+            <div className="assistant-widget-profile">
+              <span className="assistant-widget-avatar">
+                <Image src="/support.jpg" alt="" width={44} height={44} />
+                <i aria-hidden="true" />
+              </span>
+              <div>
+                <h2>মসজিদ সহকারী</h2>
+                <p><i aria-hidden="true" /> অনলাইনে আছে</p>
+              </div>
+            </div>
+            <div className="assistant-widget-header-actions">
+              <button type="button" className="assistant-widget-header-icon" aria-label="মেনু">
+                <FontAwesomeIcon icon={faBars} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  stopVoiceInput();
+                  setOpen(false);
+                }}
+                className="assistant-widget-close"
+                aria-label="সহকারী বন্ধ করুন"
+              >
+                <FontAwesomeIcon icon={faXmark} />
+              </button>
+            </div>
           </header>
 
-          <div className="shrink-0 border-b border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-[11px] leading-4 text-[var(--text-secondary)]">
-            Don’t include passwords, OTPs, or payment-card details. Messages are sent to Gemini through the configured n8n workflow; common emails, phone numbers, and codes are redacted first. Voice is transcribed by your browser before the text is sent.
+          <div className="assistant-widget-notice">
+            নিরাপদ সহায়তা · ব্যক্তিগত পেমেন্ট তথ্য লিখবেন না
           </div>
 
           {!isPlatformAdmin && (
@@ -1155,46 +1168,46 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                 className="assistant-payment-link"
                 aria-expanded={paymentHelperOpen}
               >
-                {isMember ? 'Payment issue? Diagnose a recent payment' : 'Payment issue? Review a recent payment'}
+                {isMember ? 'পেমেন্টে সমস্যা? সাম্প্রতিক পেমেন্টের কারণ জানুন' : 'পেমেন্টে সমস্যা? সাম্প্রতিক পেমেন্ট পর্যালোচনা করুন'}
               </button>
               {paymentHelperOpen && (
                 <form onSubmit={diagnosePayment} noValidate className="mt-2 grid gap-2">
                   {loadingPaymentOptions ? (
-                    <p role="status" className="m-0 text-xs text-[var(--text-secondary)]">Loading recent payments…</p>
+                    <p role="status" className="m-0 text-xs text-[var(--text-secondary)]">সাম্প্রতিক পেমেন্ট লোড হচ্ছে…</p>
                   ) : paymentOptions.length === 0 ? (
-                    <p className="m-0 text-xs text-[var(--text-secondary)]">No recent payment records were found.</p>
+                    <p className="m-0 text-xs text-[var(--text-secondary)]">সাম্প্রতিক কোনো পেমেন্টের তথ্য পাওয়া যায়নি।</p>
                   ) : (
                     <>
                       <select
                         value={selectedPaymentId}
                         onChange={(event) => setSelectedPaymentId(event.target.value)}
-                        aria-label="Select a payment to diagnose"
+                        aria-label="সমস্যা নির্ণয়ের জন্য একটি পেমেন্ট নির্বাচন করুন"
                         className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-2 text-xs text-[var(--text-primary)]"
                       >
                         {paymentOptions.map((payment) => (
                           <option key={payment.id} value={payment.id}>
                             {payment.month} {payment.year} · BDT {Number(payment.amount).toLocaleString()} · {payment.status}
-                            {payment.token_no ? ` · Member ${payment.token_no}` : ''}
+                            {payment.token_no ? ` · সদস্য ${payment.token_no}` : ''}
                           </option>
                         ))}
                       </select>
                       <select
                         value={paymentIssueType}
                         onChange={(event) => setPaymentIssueType(event.target.value)}
-                        aria-label="Select a payment issue"
+                        aria-label="পেমেন্টের সমস্যা নির্বাচন করুন"
                         className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-2 text-xs text-[var(--text-primary)]"
                       >
-                        <option value="debit_not_reflected">Money deducted but not reflected</option>
-                        <option value="pending_too_long">Payment is still pending</option>
-                        <option value="failed_but_debited">Payment failed but money was deducted</option>
-                        <option value="other">Other payment issue</option>
+                        <option value="debit_not_reflected">টাকা কেটে নেওয়া হয়েছে, কিন্তু হিসাবে দেখা যাচ্ছে না</option>
+                        <option value="pending_too_long">পেমেন্ট এখনও অপেক্ষমাণ</option>
+                        <option value="failed_but_debited">পেমেন্ট ব্যর্থ হয়েছে, কিন্তু টাকা কেটে নেওয়া হয়েছে</option>
+                        <option value="other">অন্যান্য পেমেন্ট সমস্যা</option>
                       </select>
                       <button
                         type="submit"
                         disabled={diagnosingPayment || !selectedPaymentId}
                         className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
                       >
-                        {diagnosingPayment ? 'Checking…' : 'Diagnose payment'}
+                        {diagnosingPayment ? 'যাচাই হচ্ছে…' : 'পেমেন্টের সমস্যা নির্ণয় করুন'}
                       </button>
                     </>
                   )}
@@ -1247,8 +1260,8 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <p className="m-0 text-xs font-semibold">
                         {requestedMemberStatus
-                          ? `Select a member to set ${requestedMemberStatus}`
-                          : 'Members'}
+                          ? `যে সদস্যের অবস্থা ${requestedMemberStatus} করতে চান, তাঁকে নির্বাচন করুন`
+                          : 'সদস্যরা'}
                         {message.memberList.total > 0 ? ` (${message.memberList.total})` : ''}
                       </p>
                       {message.memberList.rows.length > 0 && (
@@ -1256,7 +1269,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                           type="button"
                           className="btn btn-outline-success btn-sm whitespace-nowrap px-2 py-1 text-[11px]"
                           onClick={() => void downloadExcelFile({
-                            headers: ['Name / username', 'Token', 'Email / phone', 'Status'],
+                            headers: ['নাম / ব্যবহারকারীর নাম', 'টোকেন', 'ইমেইল / ফোন', 'অবস্থা'],
                             rows: message.memberList!.rows.map((member) => [
                               `${member.name}\n${member.username}`,
                               member.token_no,
@@ -1264,10 +1277,10 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                               member.status,
                             ]),
                             fileName: 'members.xlsx',
-                            sheetName: 'Members',
+                            sheetName: 'সদস্যরা',
                           })}
                         >
-                          Download Excel
+                          Excel ডাউনলোড করুন
                         </button>
                       )}
                     </div>
@@ -1279,12 +1292,12 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                         <table className="w-full min-w-[500px] text-left text-[11px]">
                           <thead>
                             <tr className="border-b border-[var(--border)] text-[var(--text-secondary)]">
-                              <th className="px-1 py-1 font-medium">Name / username</th>
-                              <th className="px-1 py-1 font-medium">Token</th>
-                              <th className="px-1 py-1 font-medium">Email / phone</th>
-                              <th className="px-1 py-1 font-medium">Status</th>
+                              <th className="px-1 py-1 font-medium">নাম / ব্যবহারকারীর নাম</th>
+                              <th className="px-1 py-1 font-medium">টোকেন</th>
+                              <th className="px-1 py-1 font-medium">ইমেইল / ফোন</th>
+                              <th className="px-1 py-1 font-medium">অবস্থা</th>
                               {requestedMemberStatus && (
-                                <th className="px-1 py-1 font-medium">Action</th>
+                                <th className="px-1 py-1 font-medium">করণীয়</th>
                               )}
                             </tr>
                           </thead>
@@ -1304,7 +1317,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                 {requestedMemberStatus && (
                                   <td className="px-1 py-1">
                                     {member.status === requestedMemberStatus ? (
-                                      <span className="text-[var(--text-secondary)]">Already set</span>
+                                      <span className="text-[var(--text-secondary)]">আগেই নির্ধারিত</span>
                                     ) : (
                                       <button
                                         type="button"
@@ -1315,14 +1328,14 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                         )}
                                         disabled={preparingActionId !== null || confirmingActionId !== null}
                                         className="whitespace-nowrap rounded border border-emerald-700 px-2 py-1 font-semibold text-emerald-700 disabled:opacity-60"
-                                        title={requestedMemberStatus === 'inactive' ? 'Select to deactivate' : 'Select to activate'}
+                                        title={requestedMemberStatus === 'inactive' ? 'নিষ্ক্রিয় করতে নির্বাচন করুন' : 'সক্রিয় করতে নির্বাচন করুন'}
                                       >
                                         <FontAwesomeIcon icon={faCheck} className="mr-1" aria-hidden="true" />
                                         {preparingActionId === message.id
-                                          ? 'Preparing…'
+                                          ? 'প্রস্তুত হচ্ছে…'
                                           : requestedMemberStatus === 'inactive'
-                                            ? 'Select to deactivate'
-                                            : 'Select to activate'}
+                                            ? 'নিষ্ক্রিয় করতে নির্বাচন করুন'
+                                            : 'সক্রিয় করতে নির্বাচন করুন'}
                                       </button>
                                     )}
                                   </td>
@@ -1334,13 +1347,13 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                       </div>
                     )}
                     {message.memberList.rows.length === 0 && !message.memberList.loading && !message.memberList.error && (
-                      <p className="m-0 text-xs text-[var(--text-secondary)]">No members found.</p>
+                      <p className="m-0 text-xs text-[var(--text-secondary)]">কোনো সদস্য পাওয়া যায়নি।</p>
                     )}
                     <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
                       <span>
                         {message.memberList.rows.length > 0
-                          ? `Showing ${message.memberList.rows.length} of ${message.memberList.total}`
-                          : message.memberList.loading ? 'Loading members…' : ''}
+                          ? `মোট ${message.memberList.total} জনের মধ্যে ${message.memberList.rows.length} জন দেখানো হচ্ছে`
+                          : message.memberList.loading ? 'সদস্যদের তথ্য লোড হচ্ছে…' : ''}
                       </span>
                       {message.memberList.currentPage < message.memberList.lastPage && (
                         <button
@@ -1349,7 +1362,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                           disabled={message.memberList.loading}
                           className="font-semibold text-emerald-700 underline disabled:opacity-60"
                         >
-                          {message.memberList.loading ? 'Loading…' : 'Load more'}
+                          {message.memberList.loading ? 'লোড হচ্ছে…' : 'আরও দেখুন'}
                         </button>
                       )}
                     </div>
@@ -1358,13 +1371,13 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                     )}
                     {message.memberList.statusPreview && (
                       <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-slate-800">
-                        <p className="m-0 font-semibold">Confirm member status change</p>
+                        <p className="m-0 font-semibold">সদস্যের অবস্থা পরিবর্তন নিশ্চিত করুন</p>
                         <p className="mb-2 mt-1">
-                          {message.memberList.statusPreview.name} · token {message.memberList.statusPreview.token_no}
+                          {message.memberList.statusPreview.name} · টোকেন {message.memberList.statusPreview.token_no}
                           {' — '}{message.memberList.statusPreview.previous_status}
                           {' → '}{message.memberList.statusPreview.status}
                         </p>
-                        <p className="mb-2">No change is saved until you confirm this exact status change.</p>
+                        <p className="mb-2">আপনি এই নির্দিষ্ট পরিবর্তনটি নিশ্চিত না করা পর্যন্ত কিছুই সংরক্ষিত হবে না।</p>
                         <div className="flex gap-2">
                           <button
                             type="button"
@@ -1372,7 +1385,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                             disabled={confirmingActionId !== null || preparingActionId !== null}
                             className="flex-1 rounded-lg bg-emerald-600 px-3 py-2 font-semibold text-white disabled:opacity-60"
                           >
-                            {confirmingActionId === message.id ? 'Applying…' : 'Confirm status change'}
+                            {confirmingActionId === message.id ? 'প্রয়োগ হচ্ছে…' : 'অবস্থা পরিবর্তন নিশ্চিত করুন'}
                           </button>
                           <button
                             type="button"
@@ -1382,7 +1395,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                             disabled={confirmingActionId === message.id}
                             className="rounded-lg border border-[var(--border)] px-3 py-2 font-semibold disabled:opacity-60"
                           >
-                            Cancel
+                            বাতিল
                           </button>
                         </div>
                       </div>
@@ -1399,47 +1412,47 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                   <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-[var(--text-primary)]">
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <p className="m-0 text-xs font-semibold">
-                        Delivery partners ({message.deliveryManagement.partners.length})
+                        ডেলিভারি সহযোগী ({message.deliveryManagement.partners.length})
                       </p>
                       {message.deliveryManagement.partners.length > 0 && (
                         <button
                           type="button"
                           className="btn btn-outline-success btn-sm whitespace-nowrap px-2 py-1 text-[11px]"
                           onClick={() => void downloadExcelFile({
-                            headers: ['Name', 'Phone', 'Status'],
+                            headers: ['নাম', 'ফোন', 'অবস্থা'],
                             rows: message.deliveryManagement!.partners.map((partner) => [
                               partner.name,
                               partner.phone,
                               partner.status,
                             ]),
                             fileName: 'delivery-partners.xlsx',
-                            sheetName: 'Delivery partners',
+                            sheetName: 'ডেলিভারি সহযোগী',
                           })}
                         >
-                          Download Excel
+                          Excel ডাউনলোড করুন
                         </button>
                       )}
                     </div>
                     {!message.deliveryManagement.loading && !message.deliveryManagement.error && (
                       <p className="mb-2 text-xs">
-                        Default delivery charge: BDT {message.deliveryManagement.default_charge.toLocaleString()}
+                        নির্ধারিত ডেলিভারি চার্জ: BDT {message.deliveryManagement.default_charge.toLocaleString()}
                       </p>
                     )}
                     {message.deliveryManagement.error && (
                       <p role="alert" className="mb-2 text-xs text-rose-600">{message.deliveryManagement.error}</p>
                     )}
                     {message.deliveryManagement.loading ? (
-                      <p role="status" className="m-0 text-xs">Loading delivery partners…</p>
+                      <p role="status" className="m-0 text-xs">ডেলিভারি সহযোগীদের তথ্য লোড হচ্ছে…</p>
                     ) : message.deliveryManagement.partners.length === 0 ? (
-                      <p className="m-0 text-xs text-[var(--text-secondary)]">No delivery partners found.</p>
+                      <p className="m-0 text-xs text-[var(--text-secondary)]">কোনো ডেলিভারি সহযোগী পাওয়া যায়নি।</p>
                     ) : (
                       <div className="max-h-52 overflow-auto">
                         <table className="w-full text-left text-xs">
                           <thead>
                             <tr className="border-b border-[var(--border)] text-[var(--text-secondary)]">
-                              <th className="px-1 py-1 font-medium">Name</th>
-                              <th className="px-1 py-1 font-medium">Phone</th>
-                              <th className="px-1 py-1 font-medium">Status</th>
+                              <th className="px-1 py-1 font-medium">নাম</th>
+                              <th className="px-1 py-1 font-medium">ফোন</th>
+                              <th className="px-1 py-1 font-medium">অবস্থা</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -1465,28 +1478,28 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                   <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-[var(--text-primary)]">
                     <div className="mb-2 flex items-center gap-2 font-semibold">
                       <FontAwesomeIcon icon={faUtensils} aria-hidden="true" />
-                      <span>Review meal order</span>
+                      <span>খাবারের অর্ডার পর্যালোচনা</span>
                     </div>
                     <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                      <dt className="text-[var(--text-secondary)]">Date</dt>
+                      <dt className="text-[var(--text-secondary)]">তারিখ</dt>
                       <dd className="m-0 text-right">{message.orderDraft.meal_given_date}</dd>
-                      <dt className="text-[var(--text-secondary)]">Lunch</dt>
+                      <dt className="text-[var(--text-secondary)]">দুপুরের খাবার</dt>
                       <dd className="m-0 text-right">{message.orderDraft.lunch}</dd>
-                      <dt className="text-[var(--text-secondary)]">Dinner</dt>
+                      <dt className="text-[var(--text-secondary)]">রাতের খাবার</dt>
                       <dd className="m-0 text-right">{message.orderDraft.dinner}</dd>
-                      <dt className="text-[var(--text-secondary)]">Parcel</dt>
-                      <dd className="m-0 text-right">{message.orderDraft.parcel ? 'Yes' : 'No'}</dd>
+                      <dt className="text-[var(--text-secondary)]">পার্সেল</dt>
+                      <dd className="m-0 text-right">{message.orderDraft.parcel ? 'হ্যাঁ' : 'না'}</dd>
                       {message.orderDraft.parcel && (
                         <>
-                          <dt className="text-[var(--text-secondary)]">Delivery charge</dt>
+                          <dt className="text-[var(--text-secondary)]">ডেলিভারি চার্জ</dt>
                           <dd className="m-0 text-right">
-                            {deliveryCharge === null ? 'Loading…' : `BDT ${deliveryCharge}`}
+                            {deliveryCharge === null ? 'লোড হচ্ছে…' : `BDT ${deliveryCharge}`}
                           </dd>
                         </>
                       )}
                     </dl>
                     {message.orderDraft.notes && (
-                      <p className="mb-0 mt-2 break-words text-xs">Notes: {message.orderDraft.notes}</p>
+                      <p className="mb-0 mt-2 break-words text-xs">নোট: {message.orderDraft.notes}</p>
                     )}
                     {message.orderDraft.parcel && deliveryChargeError && (
                       <p role="alert" className="mb-0 mt-2 text-xs text-rose-600">{deliveryChargeError}</p>
@@ -1497,7 +1510,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                     {message.orderConfirmed ? (
                       <p className="mb-0 mt-3 flex items-center gap-2 text-xs font-semibold text-emerald-700">
                         <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
-                        Order placed
+                        অর্ডার করা হয়েছে
                       </p>
                     ) : (
                       <button
@@ -1509,7 +1522,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                         }
                         className="mt-3 w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:cursor-wait disabled:opacity-60"
                       >
-                        {submittingOrderId === message.id ? 'Placing order…' : 'Confirm and place order'}
+                        {submittingOrderId === message.id ? 'অর্ডার দেওয়া হচ্ছে…' : 'নিশ্চিত করে অর্ডার দিন'}
                       </button>
                     )}
                   </div>
@@ -1526,9 +1539,9 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                           ? getActionLabel(message.actionDraft.action)
                         : isTenantAdmin
                           ? message.actionDraft.action === 'send_platform_admin_notice'
-                            ? 'Review platform notice draft'
-                            : 'Review member announcement draft'
-                          : 'Review platform notice draft'}
+                            ? 'প্ল্যাটফর্ম নোটিশের খসড়া পর্যালোচনা'
+                            : 'সদস্যদের ঘোষণার খসড়া পর্যালোচনা'
+                          : 'প্ল্যাটফর্ম নোটিশের খসড়া পর্যালোচনা'}
                     </div>
                     {message.actionDraft.title && (
                       <p className="mb-1 text-xs font-semibold">{message.actionDraft.title}</p>
@@ -1538,17 +1551,17 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                     )}
                     {message.actionDraft.date && (
                       <dl className="mb-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                        <dt className="text-[var(--text-secondary)]">Date</dt>
+                        <dt className="text-[var(--text-secondary)]">তারিখ</dt>
                         <dd className="m-0 text-right">{message.actionDraft.date}</dd>
                         {message.actionDraft.name && (
                           <>
-                            <dt className="text-[var(--text-secondary)]">Item</dt>
+                            <dt className="text-[var(--text-secondary)]">আইটেম</dt>
                             <dd className="m-0 text-right">{message.actionDraft.name}</dd>
                           </>
                         )}
                         {message.actionDraft.amount != null && (
                           <>
-                            <dt className="text-[var(--text-secondary)]">Amount</dt>
+                            <dt className="text-[var(--text-secondary)]">পরিমাণ</dt>
                             <dd className="m-0 text-right">BDT {message.actionDraft.amount.toLocaleString()}</dd>
                           </>
                         )}
@@ -1556,11 +1569,11 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                     )}
                     {message.actionDraft.action === 'update_meal_menu' && (
                       <dl className="mb-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                        <dt className="text-[var(--text-secondary)]">Day</dt>
+                        <dt className="text-[var(--text-secondary)]">দিন</dt>
                         <dd className="m-0 text-right">{message.actionDraft.day}</dd>
-                        <dt className="text-[var(--text-secondary)]">Lunch</dt>
+                        <dt className="text-[var(--text-secondary)]">দুপুরের খাবার</dt>
                         <dd className="m-0 text-right">{message.actionDraft.lunch_item}</dd>
-                        <dt className="text-[var(--text-secondary)]">Dinner</dt>
+                        <dt className="text-[var(--text-secondary)]">রাতের খাবার</dt>
                         <dd className="m-0 text-right">{message.actionDraft.dinner_item}</dd>
                       </dl>
                     )}
@@ -1568,25 +1581,25 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                       <dl className="mb-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                         {message.actionDraft.lunch_rate != null && (
                           <>
-                            <dt className="text-[var(--text-secondary)]">Lunch rate</dt>
+                            <dt className="text-[var(--text-secondary)]">দুপুরের খাবারের মূল্য</dt>
                             <dd className="m-0 text-right">BDT {message.actionDraft.lunch_rate.toLocaleString()}</dd>
                           </>
                         )}
                         {message.actionDraft.dinner_rate != null && (
                           <>
-                            <dt className="text-[var(--text-secondary)]">Dinner rate</dt>
+                            <dt className="text-[var(--text-secondary)]">রাতের খাবারের মূল্য</dt>
                             <dd className="m-0 text-right">BDT {message.actionDraft.dinner_rate.toLocaleString()}</dd>
                           </>
                         )}
                         {message.actionDraft.lunch_expiry_time && (
                           <>
-                            <dt className="text-[var(--text-secondary)]">Lunch deadline</dt>
+                            <dt className="text-[var(--text-secondary)]">দুপুরের খাবারের শেষ সময়</dt>
                             <dd className="m-0 text-right">{message.actionDraft.lunch_expiry_time}</dd>
                           </>
                         )}
                         {message.actionDraft.dinner_expiry_time && (
                           <>
-                            <dt className="text-[var(--text-secondary)]">Dinner deadline</dt>
+                            <dt className="text-[var(--text-secondary)]">রাতের খাবারের শেষ সময়</dt>
                             <dd className="m-0 text-right">{message.actionDraft.dinner_expiry_time}</dd>
                           </>
                         )}
@@ -1595,7 +1608,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                     {message.actionDraft.action === 'update_delivery_rate'
                       && message.actionDraft.default_charge != null && (
                       <p className="mb-3 text-xs">
-                        Requested default delivery charge: BDT {message.actionDraft.default_charge.toLocaleString()}
+                        অনুরোধ করা ডিফল্ট ডেলিভারি চার্জ: BDT {message.actionDraft.default_charge.toLocaleString()}
                       </p>
                     )}
                     {isDeliveryPartnerAction && message.deliveryManagement && (
@@ -1604,18 +1617,18 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                           <p role="alert" className="m-0 text-rose-600">{message.deliveryManagement.error}</p>
                         )}
                         {message.deliveryManagement.loading ? (
-                          <p role="status" className="m-0">Loading delivery partners…</p>
+                          <p role="status" className="m-0">ডেলিভারি সহযোগীদের তথ্য লোড হচ্ছে…</p>
                         ) : (
                           <>
                             {message.actionDraft.action !== 'create_delivery_partner' && (
                               <label className="grid gap-1 font-semibold">
-                                Select partner
+                                সহযোগী নির্বাচন করুন
                                 <select
                                   value={message.deliveryManagement.selectedPartnerId ?? ''}
                                   onChange={(event) => selectDeliveryPartner(message.id, event.target.value)}
                                   className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-2 font-normal"
                                 >
-                                  <option value="">Choose a delivery partner</option>
+                                  <option value="">একজন ডেলিভারি সহযোগী নির্বাচন করুন</option>
                                   {message.deliveryManagement.partners.map((partner) => (
                                     <option key={partner.id} value={partner.id}>
                                       {partner.name} · {partner.phone} · {partner.status}
@@ -1627,7 +1640,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                             {message.actionDraft.action !== 'set_delivery_partner_status' && (
                               <>
                                 <label className="grid gap-1 font-semibold">
-                                  Partner name
+                                  সহযোগীর নাম
                                   <input
                                     value={message.deliveryManagement.name}
                                     onChange={(event) => updateDeliveryPartnerForm(message.id, {name: event.target.value})}
@@ -1636,7 +1649,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                   />
                                 </label>
                                 <label className="grid gap-1 font-semibold">
-                                  Partner phone
+                                  সহযোগীর ফোন
                                   <input
                                     value={message.deliveryManagement.phone}
                                     onChange={(event) => updateDeliveryPartnerForm(message.id, {phone: event.target.value})}
@@ -1646,7 +1659,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                 </label>
                                 {message.actionDraft.action === 'update_delivery_partner' && (
                                   <label className="grid gap-1 font-semibold">
-                                    Status
+                                    অবস্থা
                                     <select
                                       value={message.deliveryManagement.status}
                                       onChange={(event) => updateDeliveryPartnerForm(
@@ -1655,8 +1668,8 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                       )}
                                       className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-2 font-normal"
                                     >
-                                      <option value="active">Active</option>
-                                      <option value="inactive">Inactive</option>
+                                      <option value="active">সক্রিয়</option>
+                                      <option value="inactive">নিষ্ক্রিয়</option>
                                     </select>
                                   </label>
                                 )}
@@ -1664,11 +1677,11 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                             )}
                             {message.actionDraft.action === 'set_delivery_partner_status' && (
                               <p className="m-0">
-                                Selected partner will be set to <b>{message.actionDraft.status}</b>.
+                                নির্বাচিত সহযোগীর অবস্থা হবে <b>{message.actionDraft.status}</b>।
                               </p>
                             )}
                             <p className="m-0 text-[var(--text-secondary)]">
-                              Partner name and phone are entered and sent only through this authenticated app form.
+                              সহযোগীর নাম ও ফোন নম্বর এই প্রমাণীকৃত অ্যাপ ফর্মের মাধ্যমেই লিখে পাঠানো হবে।
                             </p>
                           </>
                         )}
@@ -1678,7 +1691,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                       && message.actionDraft.action === 'set_tenant_status' && (
                       <div className="mb-3 grid gap-2">
                         <label className="text-xs font-semibold" htmlFor={`tenant-status-search-${message.id}`}>
-                          Select one tenant
+                          একটি ওয়ার্কস্পেস নির্বাচন করুন
                         </label>
                         <div className="flex gap-2">
                           <input
@@ -1692,7 +1705,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                               }
                             }}
                             maxLength={120}
-                            placeholder="Search by tenant name or slug"
+                            placeholder="ওয়ার্কস্পেসের নাম বা স্লাগ দিয়ে খুঁজুন"
                             className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-2 text-xs text-[var(--text-primary)]"
                           />
                           <button
@@ -1701,7 +1714,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                             disabled={searchingTenantStatus}
                             className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold disabled:opacity-60"
                           >
-                            {searchingTenantStatus ? 'Searching…' : 'Search'}
+                            {searchingTenantStatus ? 'খোঁজা হচ্ছে…' : 'খুঁজুন'}
                           </button>
                         </div>
                         {tenantStatusSearchError && (
@@ -1722,14 +1735,14 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                   <span>
                                     {tenant.name} <span className="text-[var(--text-secondary)]">({tenant.slug})</span>
                                     <span className="block text-[var(--text-secondary)]">
-                                      Current status: {tenant.status}
+                                      বর্তমান অবস্থা: {tenant.status}
                                     </span>
                                   </span>
                                 </label>
                               ))}
                             </div>
                             <div className="mt-1 flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
-                              <span>Showing {tenantStatusOptions.length} of {tenantStatusTotal}</span>
+                              <span>মোট {tenantStatusTotal}টির মধ্যে {tenantStatusOptions.length}টি দেখানো হচ্ছে</span>
                               {tenantStatusPage < tenantStatusLastPage && (
                                 <button
                                   type="button"
@@ -1737,7 +1750,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                   disabled={searchingTenantStatus}
                                   className="font-semibold text-emerald-700 underline disabled:opacity-60"
                                 >
-                                  {searchingTenantStatus ? 'Loading…' : 'More tenants'}
+                                  {searchingTenantStatus ? 'লোড হচ্ছে…' : 'আরও ওয়ার্কস্পেস'}
                                 </button>
                               )}
                             </div>
@@ -1745,7 +1758,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                         )}
                         {selectedTenantStatusTarget && (
                           <p className="m-0 text-xs text-[var(--text-secondary)]">
-                            Selected {selectedTenantStatusTarget.name}; requested status: {message.actionDraft.status}.
+                            নির্বাচিত: {selectedTenantStatusTarget.name}; অনুরোধ করা অবস্থা: {message.actionDraft.status}।
                           </p>
                         )}
                       </div>
@@ -1754,7 +1767,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                       && message.actionDraft.action !== 'set_tenant_status' && (
                       <div className="mb-3 grid gap-2">
                         <label className="text-xs font-semibold" htmlFor={`tenant-search-${message.id}`}>
-                          Select active workspaces
+                          সক্রিয় ওয়ার্কস্পেস নির্বাচন করুন
                         </label>
                         <div className="flex gap-2">
                           <input
@@ -1768,7 +1781,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                               }
                             }}
                             maxLength={120}
-                            placeholder="Search by workspace name or slug"
+                            placeholder="ওয়ার্কস্পেসের নাম বা স্লাগ দিয়ে খুঁজুন"
                             className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-2 text-xs text-[var(--text-primary)]"
                           />
                           <button
@@ -1777,7 +1790,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                             disabled={searchingTenants}
                             className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold disabled:opacity-60"
                           >
-                            {searchingTenants ? 'Searching…' : 'Search'}
+                            {searchingTenants ? 'খোঁজা হচ্ছে…' : 'খুঁজুন'}
                           </button>
                         </div>
                         {tenantSearchError && (
@@ -1798,14 +1811,14 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                   <span>
                                     {tenant.name} <span className="text-[var(--text-secondary)]">({tenant.slug})</span>
                                     <span className="block text-[var(--text-secondary)]">
-                                      {tenant.active_admin_count} active admin(s)
+                                      {tenant.active_admin_count} জন সক্রিয় অ্যাডমিন
                                     </span>
                                   </span>
                                 </label>
                               ))}
                             </div>
                             <div className="mt-1 flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
-                              <span>Showing {tenantOptions.length} of {tenantSearchTotal}</span>
+                              <span>মোট {tenantSearchTotal}টির মধ্যে {tenantOptions.length}টি দেখানো হচ্ছে</span>
                               {tenantSearchPage < tenantSearchLastPage && (
                                 <button
                                   type="button"
@@ -1813,7 +1826,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                   disabled={searchingTenants}
                                   className="font-semibold text-emerald-700 underline disabled:opacity-60"
                                 >
-                                  {searchingTenants ? 'Loading…' : 'More workspaces'}
+                                  {searchingTenants ? 'লোড হচ্ছে…' : 'আরও ওয়ার্কস্পেস'}
                                 </button>
                               )}
                             </div>
@@ -1821,7 +1834,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                         )}
                         {selectedTenants.length > 0 && (
                           <p className="m-0 text-xs text-[var(--text-secondary)]">
-                            Selected {selectedTenants.length} workspace(s), {selectedTenants.reduce((total, tenant) => total + tenant.active_admin_count, 0)} active admin(s).
+                            {selectedTenants.length}টি ওয়ার্কস্পেস নির্বাচিত, মোট {selectedTenants.reduce((total, tenant) => total + tenant.active_admin_count, 0)} জন সক্রিয় অ্যাডমিন।
                           </p>
                         )}
                       </div>
@@ -1835,12 +1848,12 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                           <>
                             <p className="m-0 font-semibold">{getActionLabel(message.actionPreview.action)}</p>
                             <p className="mb-0 mt-2">
-                              Tenant: {message.actionPreview.tenant?.name} ({message.actionPreview.tenant?.slug})
+                              ওয়ার্কস্পেস: {message.actionPreview.tenant?.name} ({message.actionPreview.tenant?.slug})
                             </p>
                             <p className="mb-0 mt-1">
-                              Status: {message.actionPreview.previous_status} → {message.actionPreview.next_status}
+                              অবস্থা: {message.actionPreview.previous_status} → {message.actionPreview.next_status}
                             </p>
-                            <p className="mb-0 mt-2">No change is saved until you confirm.</p>
+                            <p className="mb-0 mt-2">আপনি নিশ্চিত না করা পর্যন্ত কোনো পরিবর্তন সংরক্ষিত হবে না।</p>
                           </>
                         ) : isDeliverySettingsPreview ? (
                           <>
@@ -1855,20 +1868,20 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                   <Fragment key={key}>
                                     <dt className="text-[var(--text-secondary)]">{label}</dt>
                                     <dd className="m-0 text-right">
-                                      {previous === undefined ? 'New' : formatDeliverySettingValue(key, previous)}
+                                      {previous === undefined ? 'নতুন' : formatDeliverySettingValue(key, previous)}
                                       {' → '}{formatDeliverySettingValue(key, next)}
                                     </dd>
                                   </Fragment>
                                 );
                               })}
                             </dl>
-                            <p className="mb-0 mt-2">No change is saved until you confirm.</p>
+                            <p className="mb-0 mt-2">আপনি নিশ্চিত না করা পর্যন্ত কোনো পরিবর্তন সংরক্ষিত হবে না।</p>
                           </>
                         ) : isMealSettingsPreview ? (
                           <>
                             <p className="m-0 font-semibold">{getActionLabel(message.actionPreview.action)}</p>
                             {message.actionPreview.day && (
-                              <p className="mb-0 mt-1">Day: {message.actionPreview.day}</p>
+                              <p className="mb-0 mt-1">দিন: {message.actionPreview.day}</p>
                             )}
                             <dl className="mb-0 mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
                               {MEAL_SETTING_FIELDS.map(({key, label}) => {
@@ -1886,57 +1899,57 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                 );
                               })}
                             </dl>
-                            <p className="mb-0 mt-2">No change is saved until you confirm.</p>
+                            <p className="mb-0 mt-2">আপনি নিশ্চিত না করা পর্যন্ত কোনো পরিবর্তন সংরক্ষিত হবে না।</p>
                           </>
                         ) : message.actionPreview.date ? (
                           <>
                             <p className="m-0 font-semibold">{getActionLabel(message.actionPreview.action)}</p>
                             <dl className="mb-0 mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
-                              <dt className="text-[var(--text-secondary)]">Date</dt>
+                              <dt className="text-[var(--text-secondary)]">তারিখ</dt>
                               <dd className="m-0 text-right">{message.actionPreview.date}</dd>
                               {message.actionPreview.name && (
                                 <>
-                                  <dt className="text-[var(--text-secondary)]">Item</dt>
+                                  <dt className="text-[var(--text-secondary)]">আইটেম</dt>
                                   <dd className="m-0 text-right">{message.actionPreview.name}</dd>
                                 </>
                               )}
                               {message.actionPreview.amount != null && (
                                 <>
-                                  <dt className="text-[var(--text-secondary)]">Amount</dt>
+                                  <dt className="text-[var(--text-secondary)]">পরিমাণ</dt>
                                   <dd className="m-0 text-right">BDT {message.actionPreview.amount.toLocaleString()}</dd>
                                 </>
                               )}
                               {message.actionPreview.previous_name && (
                                 <>
-                                  <dt className="text-[var(--text-secondary)]">Previous item</dt>
+                                  <dt className="text-[var(--text-secondary)]">আগের আইটেম</dt>
                                   <dd className="m-0 text-right">{message.actionPreview.previous_name}</dd>
-                                  <dt className="text-[var(--text-secondary)]">Previous amount</dt>
+                                  <dt className="text-[var(--text-secondary)]">আগের পরিমাণ</dt>
                                   <dd className="m-0 text-right">
                                     BDT {message.actionPreview.previous_amount?.toLocaleString()}
                                   </dd>
                                 </>
                               )}
                             </dl>
-                            <p className="mb-0 mt-2">No change is saved until you confirm.</p>
+                            <p className="mb-0 mt-2">আপনি নিশ্চিত না করা পর্যন্ত কোনো পরিবর্তন সংরক্ষিত হবে না।</p>
                           </>
                         ) : (
                           <>
                             <p className="m-0 font-semibold">
-                              {message.actionPreview.recipient_count} recipient(s)
+                              {message.actionPreview.recipient_count} জন প্রাপক
                               {message.actionPreview.tenant_count !== undefined
-                                ? ` across ${message.actionPreview.tenant_count} workspace(s)`
+                                ? ` জুড়ে ${message.actionPreview.tenant_count}টি ওয়ার্কস্পেসে`
                                   : message.actionPreview.action === 'send_platform_admin_notice'
-                                    ? ' (active platform administrators)'
-                                    : ' (active members in this workspace)'}
+                                    ? ' (সক্রিয় প্ল্যাটফর্ম অ্যাডমিন)'
+                                    : ' (এই ওয়ার্কস্পেসের সক্রিয় সদস্য)'}
                             </p>
                             {message.actionPreview.tenants && (
                               <ul className="mb-0 mt-1 list-disc pl-5">
                                 {message.actionPreview.tenants.map((tenant) => (
-                                  <li key={tenant.id}>{tenant.name} — {tenant.active_admin_count} active admin(s)</li>
+                                  <li key={tenant.id}>{tenant.name} — {tenant.active_admin_count} জন সক্রিয় অ্যাডমিন</li>
                                 ))}
                               </ul>
                             )}
-                            <p className="mb-0 mt-2">Only this displayed message and audience will be used.</p>
+                            <p className="mb-0 mt-2">শুধু প্রদর্শিত বার্তা ও প্রাপকগোষ্ঠী ব্যবহার করা হবে।</p>
                           </>
                         )}
                       </div>
@@ -1953,12 +1966,12 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                         className="w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:cursor-wait disabled:opacity-60"
                       >
                         {confirmingActionId === message.id
-                          ? 'Applying…'
+                          ? 'প্রয়োগ হচ্ছে…'
                           : isTenantStatusPreview
-                            ? `Confirm ${message.actionPreview.next_status === 'suspended' ? 'suspension' : 'reactivation'}`
+                            ? `নিশ্চিত করুন: ${message.actionPreview.next_status === 'suspended' ? 'স্থগিতকরণ' : 'পুনরায় সক্রিয়করণ'}`
                           : message.actionPreview.date || message.actionPreview.previous || message.actionPreview.next
-                            ? `Confirm ${getActionLabel(message.actionPreview.action).toLowerCase()}`
-                            : `Confirm and send to ${message.actionPreview.recipient_count} recipient(s)`}
+                            ? `নিশ্চিত করুন: ${getActionLabel(message.actionPreview.action).toLowerCase()}`
+                            : `${message.actionPreview.recipient_count} জন প্রাপককে পাঠানো নিশ্চিত করুন`}
                       </button>
                     ) : (
                       <button
@@ -1974,18 +1987,18 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                         className="w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {preparingActionId === message.id
-                          ? 'Preparing preview…'
+                          ? 'পূর্বরূপ তৈরি হচ্ছে…'
                           : isTenantAdmin
                             ? message.actionDraft.action.endsWith('_bazar_cost')
-                              ? 'Review cost change'
+                              ? 'খরচের পরিবর্তন পর্যালোচনা'
                               : ['update_meal_menu', 'update_meal_rate'].includes(message.actionDraft.action)
-                                ? `Review ${getActionLabel(message.actionDraft.action).toLowerCase()}`
+                                ? `পর্যালোচনা: ${getActionLabel(message.actionDraft.action).toLowerCase()}`
                                 : message.actionDraft.action === 'update_delivery_rate' || isDeliveryPartnerAction
-                                  ? `Review ${getActionLabel(message.actionDraft.action).toLowerCase()}`
+                                  ? `পর্যালোচনা: ${getActionLabel(message.actionDraft.action).toLowerCase()}`
                                 : message.actionDraft.action === 'send_platform_admin_notice'
-                                  ? 'Review platform admin audience'
-                                  : 'Review announcement audience'
-                            : 'Review selected recipients'}
+                                  ? 'প্ল্যাটফর্ম অ্যাডমিনদের প্রাপকগোষ্ঠী পর্যালোচনা'
+                                  : 'ঘোষণার প্রাপকগোষ্ঠী পর্যালোচনা'
+                            : 'নির্বাচিত প্রাপকদের পর্যালোচনা'}
                       </button>
                     )}
                   </div>
@@ -1993,15 +2006,15 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                 {canReport && message.reportDraft && (
                   <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-[var(--text-primary)]">
                     <div className="mb-2 flex items-center gap-2 font-semibold">
-                      <span>Review report request</span>
+                      <span>রিপোর্টের অনুরোধ পর্যালোচনা</span>
                     </div>
                     <p className="mb-2 text-xs">
                       {message.reportDraft.report_type === 'meal_activity'
-                        ? 'Meal activity'
+                        ? 'খাবারের কার্যক্রম'
                         : message.reportDraft.report_type === 'payment_summary'
-                          ? 'Payment summary'
-                          : 'Bazar costs'}
-                      {' · '}{message.reportDraft.from_date} to {message.reportDraft.to_date}
+                          ? 'পেমেন্টের সারসংক্ষেপ'
+                          : 'বাজারের খরচ'}
+                      {' · '}{message.reportDraft.from_date} থেকে {message.reportDraft.to_date}
                     </p>
                     {message.reportError && (
                       <p role="alert" className="mb-2 text-xs text-rose-600">{message.reportError}</p>
@@ -2028,11 +2041,11 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                                     headers: keys.map((key) => key.replace(/_/g, ' ')),
                                     rows: message.reportResult!.rows.map((row) => Object.values(row)),
                                     fileName: 'assistant-report.xlsx',
-                                    sheetName: 'Report',
+                                    sheetName: 'প্রতিবেদন',
                                   });
                                 }}
                               >
-                                Download Excel
+                                Excel ডাউনলোড করুন
                               </button>
                             </div>
                             <div className="max-h-48 overflow-auto rounded-lg border border-[var(--border)]">
@@ -2063,7 +2076,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                         )}
                         {message.reportResult.rows_truncated && (
                           <p className="mb-0 mt-2 text-[11px] text-[var(--text-secondary)]">
-                            Showing the first 500 grouped rows.
+                            প্রথম ৫০০টি গ্রুপ করা সারি দেখানো হচ্ছে।
                           </p>
                         )}
                       </div>
@@ -2074,7 +2087,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                         disabled={submittingReportId !== null}
                         className="mt-2 w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:cursor-wait disabled:opacity-60"
                       >
-                        {submittingReportId === message.id ? 'Generating…' : 'Generate report'}
+                        {submittingReportId === message.id ? 'তৈরি হচ্ছে…' : 'প্রতিবেদন তৈরি করুন'}
                       </button>
                     )}
                   </div>
@@ -2084,7 +2097,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
             })}
             {busy && (
               <div className="m-0 mr-auto rounded-2xl bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--text-secondary)]">
-                <TypingIndicator label="Assistant is typing" />
+                <TypingIndicator label="সহকারী লিখছে" />
               </div>
             )}
             </div>
@@ -2093,24 +2106,24 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
                 type="button"
                 onClick={scrollToLatestMessage}
                 className="assistant-widget-scroll-bottom"
-                aria-label="Scroll to latest message"
-                title="Scroll to latest message"
+                aria-label="সর্বশেষ বার্তায় যান"
+                title="সর্বশেষ বার্তায় যান"
               >
                 <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
               </button>
             )}
           </div>
 
-          <form onSubmit={sendMessage} noValidate className="shrink-0 border-t border-[var(--border)] p-3">
+          <form onSubmit={sendMessage} noValidate className="assistant-widget-composer">
             {(voiceInputActive || voiceInterimText) && (
               <p role="status" className="mb-3 text-xs text-[var(--text-secondary)]">
-                {voiceInputActive ? 'Listening…' : 'Transcribing…'} {voiceInterimText}
+                {voiceInputActive ? 'শুনছি…' : 'লেখায় রূপান্তর হচ্ছে…'} {voiceInterimText}
               </p>
             )}
             {voiceInputError && (
               <p role="alert" className="mb-3 text-xs text-rose-600">{voiceInputError}</p>
             )}
-            <div className="flex items-end gap-2">
+            <div className="assistant-widget-compose-row">
             <textarea
               autoFocus
               value={input}
@@ -2125,22 +2138,28 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
               rows={2}
               placeholder={
                 isMember
-                  ? 'Ask a question or describe your order…'
+                  ? 'প্রশ্ন করুন অথবা আপনার অর্ডার সম্পর্কে জানান…'
                   : isPlatformAdmin
-                    ? 'Request a notice draft for tenant admins…'
-                    : 'Ask a question, request a report, or draft an announcement…'
+                    ? 'ওয়ার্কস্পেস অ্যাডমিনদের জন্য নোটিশের খসড়া তৈরি করতে বলুন…'
+                    : 'প্রশ্ন করুন, প্রতিবেদন চান অথবা ঘোষণার খসড়া তৈরি করুন…'
               }
-              aria-label="Message the canteen assistant"
+              aria-label="মসজিদ সহকারীকে বার্তা পাঠান"
               disabled={busy}
-              className="min-h-11 flex-1 resize-none rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-emerald-500 disabled:opacity-60"
+              className="assistant-widget-textarea"
             />
+            <button type="button" className="assistant-widget-tool" aria-label="সংযুক্তি" title="সংযুক্তি">
+              <FontAwesomeIcon icon={faPaperclip} />
+            </button>
+            <button type="button" className="assistant-widget-tool" aria-label="ইমোজি" title="ইমোজি">
+              <FontAwesomeIcon icon={faFaceSmile} />
+            </button>
             <button
               type="button"
               onClick={toggleVoiceInput}
               disabled={busy}
-              aria-label={voiceInputActive ? 'Stop voice input' : 'Start voice input'}
+              aria-label={voiceInputActive ? 'ভয়েস ইনপুট বন্ধ করুন' : 'ভয়েস ইনপুট চালু করুন'}
               aria-pressed={voiceInputActive}
-              title={voiceInputActive ? 'Stop voice input' : 'Speak in Bangla'}
+              title={voiceInputActive ? 'ভয়েস ইনপুট বন্ধ করুন' : 'বাংলায় বলুন'}
               className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white disabled:cursor-not-allowed disabled:opacity-50 ${
                 voiceInputActive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-slate-600 hover:bg-slate-700'
               }`}
@@ -2150,7 +2169,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
             <button
               type="submit"
               disabled={busy || !input.trim()}
-              aria-label="Send message"
+              aria-label="বার্তা পাঠান"
               className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               <FontAwesomeIcon icon={faPaperPlane} />
@@ -2164,7 +2183,7 @@ export default function AssistantWidget({panel = 'member'}: {panel?: AssistantPa
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={false}
-          aria-label="Open canteen assistant"
+          aria-label="মসজিদ সহকারী খুলুন"
           className="assistant-widget-launcher"
         >
           <span className="assistant-widget-launcher-image">
